@@ -1,0 +1,176 @@
+---
+title: "List Partnerships"
+description: "List the partnerships your credentials can access, optionally filtered by partner, merchant, or partnership IDs"
+sidebarTitle: "List Partnerships"
+api: "GET https://api-staging.withbenji.com/partnerships"
+---
+
+<Note>
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key, generated through the dashboard. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
+</ParamField>
+
+<ParamField query="partner_ids" type="string">
+  A comma-separated list of partner IDs. When provided, only partnerships associated with these partners are returned.
+</ParamField>
+
+<ParamField query="merchant_ids" type="string">
+  A comma-separated list of merchant IDs. When provided, only partnerships associated with these merchants are returned.
+</ParamField>
+
+<ParamField query="ids" type="string">
+  A comma-separated list of partnership integer IDs. When provided, only those partnerships are returned, still subject to the `include` filters below. This parameter accepts integer IDs, not partnership UUIDs. To look up a single partnership by UUID or integer ID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
+</ParamField>
+
+<ParamField query="include" type="string">
+  A comma-separated list of modifiers that change which partnerships are returned:
+
+  <Expandable title="supported include values">
+    - **inactive** : Also return inactive partnerships. By default, only active partnerships (`is_active` 1) are returned. <br />
+    - **demo** : Return only demo partnerships (`is_demo` 1). By default, both demo and non-demo partnerships are returned.
+  </Expandable>
+</ParamField>
+
+### Response
+
+<ResponseField name="partnerships" type="array" required>
+  The partnerships that match the request. The list is empty when no partnerships match. Deleted partnerships are not returned.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ResponseField name="id" type="integer" required>
+      The unique integer identifier of the partnership.
+    </ResponseField>
+
+    <ResponseField name="uuid_id" type="string">
+      The UUID identifier of the partnership. May be null. This is the identifier used on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) and [Get Partnership](/api-reference/endpoint/partnerships/get).
+    </ResponseField>
+
+    <ResponseField name="name" type="string" required>
+      The name of the partnership displayed to users and administrators.
+    </ResponseField>
+
+    <ResponseField name="description" type="string">
+      A description of the partnership. May be null if no description is provided.
+    </ResponseField>
+
+    <ResponseField name="img" type="string">
+      The URL of the partnership logo or image. May be null if no image is provided.
+    </ResponseField>
+
+    <ResponseField name="merchant_id" type="integer">
+      The identifier of the merchant in this partnership. When present, this is a positive integer.
+    </ResponseField>
+
+    <ResponseField name="related_partner_id" type="integer">
+      The identifier of the related partner in this partnership. May be null. When present, this is a positive integer.
+    </ResponseField>
+
+    <ResponseField name="partner_id" type="integer">
+      The identifier of the partner in this partnership. When present, this is a positive integer.
+    </ResponseField>
+
+    <ResponseField name="is_active" type="integer">
+      Whether this partnership is currently active. Values: 1 = active, 0 = inactive.
+    </ResponseField>
+
+    <ResponseField name="is_deleted" type="integer">
+      Whether this partnership has been marked as deleted. Values: 1 = deleted, 0 = not deleted.
+    </ResponseField>
+
+    <ResponseField name="owner_id" type="integer">
+      The identifier of the user who created or owns this partnership.
+    </ResponseField>
+
+    <ResponseField name="is_demo" type="integer">
+      Whether this partnership is for demonstration purposes only. Values: 1 = demo, 0 = real.
+    </ResponseField>
+
+    <ResponseField name="created_date" type="string">
+      The date and time when this partnership was created, in ISO 8601 format. May be null.
+    </ResponseField>
+
+    <ResponseField name="campaigns" type="array">
+      Campaigns associated with this partnership, when present. May be null.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://api-staging.withbenji.com/partnerships?partner_ids=61&include=inactive' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --header 'Authorization: Bearer <user-access-token>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "code": "ok",
+  "data": {
+    "partnerships": [
+      {
+        "id": 42,
+        "uuid_id": "550e8400-e29b-41d4-a716-446655440000",
+        "name": "Test Partnership",
+        "description": "A partnership between merchant and loyalty partner",
+        "img": "https://example.com/partnership-logo.png",
+        "merchant_id": 1,
+        "related_partner_id": null,
+        "partner_id": 61,
+        "is_active": 1,
+        "is_deleted": 0,
+        "owner_id": 5,
+        "is_demo": 0,
+        "created_date": "2024-11-20T00:30:57.256493+00:00",
+        "campaigns": null
+      }
+    ]
+  }
+}
+```
+
+```json 400
+{
+  "code": "invalid_request_parameters",
+  "message": "{'ids': {0: ['Not a valid integer.']}}"
+}
+```
+
+```json 401
+{
+  "code": "unauthorized_error",
+  "message": "Unauthorized."
+}
+```
+
+```json 401
+{
+  "code": "method_not_allowed_error",
+  "message": "Method is not allowed for this user"
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+</ResponseExample>
+
+<Tip>
+  This endpoint lists partnerships. To retrieve a single partnership by integer ID or UUID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
+</Tip>

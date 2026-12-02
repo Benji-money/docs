@@ -124,6 +124,7 @@
           {
             "group": "Partnerships",
             "pages": [
+              "api-reference/endpoint/partnerships/list",
               "api-reference/endpoint/partnerships/get",
               "api-reference/endpoint/triggers/send",
               "api-reference/endpoint/campaigns/eligibility"

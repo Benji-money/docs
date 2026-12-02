@@ -18,11 +18,30 @@ api: 'POST https://notificationservice-staging.withbenji.com/webhooks/subscribe'
         <Expandable title="possible entity type values" type="enum">
             - **USER (1)** : Indicating a user entity <br/>
             - **CAMPAIGN (2)** : Indicating a campaign entity  <br/>
-            - **TRANSACTION (3)** : Indicating a reward transaction entity
+            - **TRANSACTION (3)** : Indicating a reward transaction entity  <br />
+            - **CART (4)** : Indicating a cart entity
         </Expandable>
 </ParamField>
 
-<Note>If you do not specify an entity type or an event, you will be subscribing to all webhook events with the provided endpoint.</Note>
+<ParamField body="extra_data" type="object">
+  Optional filters for fraud alert subscriptions. If omitted, fraud alerts are delivered for every score from 0 through 1.
+
+  <Expandable title="properties">
+    <ParamField body="min_score" type="number">
+      Minimum fraud score (inclusive) that should trigger delivery. Must be between 0 and 1. Defaults to 0.
+    </ParamField>
+
+    <ParamField body="max_score" type="number">
+      Maximum fraud score (inclusive) that should trigger delivery. Must be between 0 and 1. Defaults to 1.
+    </ParamField>
+
+    <ParamField body="include_calibration" type="boolean">
+      Whether to include calibration data in fraud alert webhook payloads.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<Note>If you do not specify an entity type or an event, you will be subscribing to all webhook events with the provided endpoint. Fraud alert event names are `reward_transaction_fraud_alert` (`entity_type` 3) and `cart_fraud_alert` (`entity_type` 4). See [Webhook overview](/api-reference/webhooks/overview#fraud-alert-payloads).</Note>
 
 ### Return values
 <ResponseField name="subscribed" type="boolean" required>
@@ -67,9 +86,3 @@ api: 'POST https://notificationservice-staging.withbenji.com/webhooks/subscribe'
 }
 ```
 </ResponseExample>
-
-
-
-
-
-

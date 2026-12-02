@@ -115,7 +115,8 @@
           {
             "group": "Reward API",
             "pages": [
-              "api-reference/endpoint/transactions/get"
+              "api-reference/endpoint/transactions/get",
+              "api-reference/endpoint/transactions/redeem"
             ]
           },
           {

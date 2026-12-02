@@ -1,6 +1,6 @@
 ---
 title: "Get Partnership"
-description: "Get a single partnership by integer ID or UUID, optionally including its campaigns"
+description: "Get a single partnership by UUID, optionally including its campaigns"
 sidebarTitle: "Get Partnership"
 api: "GET https://api-staging.withbenji.com/partnerships/{id}"
 ---
@@ -12,7 +12,7 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
 </ParamField>
 
 <ParamField path="id" type="string" required>
-  The partnership identifier. Accepts either the partnership integer ID (for example, `42`) or the partnership UUID (for example, `550e8400-e29b-41d4-a716-446655440000`).
+  The UUID of the partnership to retrieve, for example `550e8400-e29b-41d4-a716-446655440000`.
 </ParamField>
 
 <ParamField query="include" type="string">
@@ -29,11 +29,11 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
 <ResponseField name="partnership" type="object" required>
   The partnership object.
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="id" type="integer" required>
-      The unique integer identifier of the partnership.
-    </ResponseField>
     <ResponseField name="uuid_id" type="string">
-      The UUID identifier of the partnership. May be null. This is the identifier used on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility).
+      The UUID of the partnership. Use this identifier on this endpoint and on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). May be null.
+    </ResponseField>
+    <ResponseField name="id" type="integer" required>
+      The numeric identifier of the partnership returned by the API.
     </ResponseField>
     <ResponseField name="name" type="string" required>
       The name of the partnership displayed to users and administrators.
@@ -244,13 +244,7 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
 
 ```bash cURL
 curl --request GET \
-  --url 'https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000?include=campaigns' \
-  --header 'x-api-key: <your-partner-api-key>'
-```
-
-```bash cURL integer ID
-curl --request GET \
-  --url 'https://api-staging.withbenji.com/partnerships/42?include=inactive,campaigns' \
+  --url 'https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000?include=inactive,campaigns' \
   --header 'x-api-key: <your-partner-api-key>'
 ```
 
@@ -322,11 +316,11 @@ curl --request GET \
 ```json 404
 {
   "code": "resource_not_found_error",
-  "message": "Partnership 42 does not exist."
+  "message": "Partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
 }
 ```
 </ResponseExample>
 
 <Tip>
-This endpoint retrieves a single partnership by integer ID or UUID. Pass `include=campaigns` to attach the partnership's campaigns, and `include=inactive` to retrieve an inactive partnership. To list partnerships, see [List Partnerships](/api-reference/endpoint/partnerships/list).
+This endpoint retrieves a single partnership by UUID. Pass `include=campaigns` to attach the partnership's campaigns, and `include=inactive` to retrieve an inactive partnership. To list partnerships, see [List Partnerships](/api-reference/endpoint/partnerships/list).
 </Tip>

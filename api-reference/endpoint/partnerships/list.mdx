@@ -22,7 +22,7 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 </ParamField>
 
 <ParamField query="ids" type="string">
-  A comma-separated list of partnership integer IDs. When provided, only those partnerships are returned, still subject to the `include` filters below. This parameter accepts integer IDs, not partnership UUIDs. To look up a single partnership by UUID or integer ID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
+  A comma-separated list of partnership integer IDs. When provided, only those partnerships are returned, still subject to the `include` filters below. This parameter accepts integer IDs, not partnership UUIDs. To look up a single partnership by UUID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
 </ParamField>
 
 <ParamField query="include" type="string">
@@ -41,12 +41,12 @@ api: "GET https://api-staging.withbenji.com/partnerships"
   The partnerships that match the request. The list is empty when no partnerships match. Deleted partnerships are not returned.
 
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="id" type="integer" required>
-      The unique integer identifier of the partnership.
+    <ResponseField name="uuid_id" type="string">
+      The UUID of the partnership. Use this identifier on [Get Partnership](/api-reference/endpoint/partnerships/get) and [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). May be null.
     </ResponseField>
 
-    <ResponseField name="uuid_id" type="string">
-      The UUID identifier of the partnership. May be null. This is the identifier used on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) and [Get Partnership](/api-reference/endpoint/partnerships/get).
+    <ResponseField name="id" type="integer" required>
+      The numeric identifier of the partnership returned by the API.
     </ResponseField>
 
     <ResponseField name="name" type="string" required>
@@ -285,5 +285,5 @@ curl --request GET \
 </ResponseExample>
 
 <Tip>
-  This endpoint lists partnerships. To retrieve a single partnership by integer ID or UUID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
+  This endpoint lists partnerships. To retrieve a single partnership by UUID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
 </Tip>

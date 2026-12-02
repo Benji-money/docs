@@ -6,15 +6,11 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 ---
 
 <Note>
-  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+  The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
-  Your partner API key, generated through the dashboard. Required together with `Authorization`.
-</ParamField>
-
-<ParamField header="Authorization" type="string" required>
-  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
+  Your partner API key, generated through the dashboard.
 </ParamField>
 
 <ParamField query="partner_ids" type="string">
@@ -34,7 +30,8 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 
   <Expandable title="supported include values">
     - **inactive** : Also return inactive partnerships. By default, only active partnerships (`is_active` 1) are returned. <br />
-    - **demo** : Return only demo partnerships (`is_demo` 1). By default, both demo and non-demo partnerships are returned.
+    - **demo** : Return only demo partnerships (`is_demo` 1). By default, both demo and non-demo partnerships are returned. <br />
+    - **campaigns** : Attach the campaigns associated with each returned partnership in that partnership's `campaigns` array.
   </Expandable>
 </ParamField>
 
@@ -97,7 +94,100 @@ api: "GET https://api-staging.withbenji.com/partnerships"
     </ResponseField>
 
     <ResponseField name="campaigns" type="array">
-      Campaigns associated with this partnership, when present. May be null.
+      Campaigns associated with this partnership. Returned when `include` contains `campaigns`. May be null when campaigns are not included.
+
+      <Expandable title="campaign properties">
+        <ResponseField name="id" type="integer" required>
+          The unique identifier of the campaign.
+        </ResponseField>
+
+        <ResponseField name="name" type="string" required>
+          The name of the campaign displayed to users and administrators, up to 255 characters.
+        </ResponseField>
+
+        <ResponseField name="description" type="string">
+          A description of the campaign. May be null.
+        </ResponseField>
+
+        <ResponseField name="campaign_logo" type="string">
+          The URL of the campaign logo. May be null.
+        </ResponseField>
+
+        <ResponseField name="campaign_type" type="integer" required>
+          The campaign type that determines how rewards are structured:
+
+          <Expandable title="possible campaign type values" type="enum">
+            - **EARN (1)** : Campaigns that reward users with points <br />
+            - **REDEEM (2)** : Campaigns that let users spend points on a perk or discount <br />
+            - **CONNECT_ONLY (3)** : Campaigns that only require connecting an account <br />
+            - **TRANSFER (4)** : Campaigns that transfer points between programs
+          </Expandable>
+        </ResponseField>
+
+        <ResponseField name="merchant_id" type="integer">
+          The identifier of the merchant associated with this campaign. When present, this is a positive integer.
+        </ResponseField>
+
+        <ResponseField name="partner_id" type="integer">
+          The identifier of the partner associated with this campaign. When present, this is a positive integer.
+        </ResponseField>
+
+        <ResponseField name="partnership_id" type="integer">
+          The identifier of the partnership this campaign belongs to. May be null. When present, this is a positive integer.
+        </ResponseField>
+
+        <ResponseField name="is_active" type="integer">
+          Whether the campaign is currently active. Values: 1 = active, 0 = inactive.
+        </ResponseField>
+
+        <ResponseField name="is_deleted" type="integer">
+          Whether the campaign has been deleted. Values: 1 = deleted, 0 = not deleted.
+        </ResponseField>
+
+        <ResponseField name="start_date" type="string">
+          The date and time when this campaign becomes available, in ISO 8601 format. May be null.
+        </ResponseField>
+
+        <ResponseField name="end_date" type="string">
+          The date and time when this campaign expires, in ISO 8601 format. May be null if the campaign has no expiration.
+        </ResponseField>
+
+        <ResponseField name="activation_date" type="string">
+          The date and time when this campaign was activated, in ISO 8601 format. May be null.
+        </ResponseField>
+
+        <ResponseField name="owner_id" type="integer">
+          The identifier of the user who created or owns this campaign.
+        </ResponseField>
+
+        <ResponseField name="is_template" type="integer">
+          Whether this campaign is a template. Values: 1 = template, 0 = not a template.
+        </ResponseField>
+
+        <ResponseField name="template_id" type="integer">
+          The template campaign ID this campaign is based on. May be null if it is not based on a template.
+        </ResponseField>
+
+        <ResponseField name="total_rewards" type="integer">
+          The total amount of rewards distributed through this campaign so far, in the smallest currency unit (for example, cents).
+        </ResponseField>
+
+        <ResponseField name="campaign_flows" type="array">
+          The campaign flows that define trigger conditions and reward structures for this campaign. May be null if no flows are defined. `offers` is an alias for this same list.
+        </ResponseField>
+
+        <ResponseField name="offers" type="array">
+          Alias for `campaign_flows`.
+        </ResponseField>
+
+        <ResponseField name="goals" type="array">
+          Goals for this campaign, such as targets or limits for campaign performance metrics. May be null.
+        </ResponseField>
+
+        <ResponseField name="messaging_templates" type="array">
+          Transactional messaging template associations for this campaign. May be null.
+        </ResponseField>
+      </Expandable>
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -106,9 +196,8 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 
 ```bash cURL
 curl --request GET \
-  --url 'https://api-staging.withbenji.com/partnerships?partner_ids=61&include=inactive' \
-  --header 'x-api-key: <your-partner-api-key>' \
-  --header 'Authorization: Bearer <user-access-token>'
+  --url 'https://api-staging.withbenji.com/partnerships?partner_ids=61&include=inactive,campaigns' \
+  --header 'x-api-key: <your-partner-api-key>'
 ```
 
 </RequestExample>
@@ -134,7 +223,31 @@ curl --request GET \
         "owner_id": 5,
         "is_demo": 0,
         "created_date": "2024-11-20T00:30:57.256493+00:00",
-        "campaigns": null
+        "campaigns": [
+          {
+            "id": 118,
+            "name": "Redeem perk campaign",
+            "description": null,
+            "campaign_logo": null,
+            "campaign_type": 2,
+            "merchant_id": 1,
+            "partner_id": 61,
+            "partnership_id": 42,
+            "is_active": 1,
+            "is_deleted": 0,
+            "start_date": null,
+            "end_date": null,
+            "activation_date": null,
+            "owner_id": 5,
+            "is_template": 0,
+            "template_id": null,
+            "total_rewards": 0,
+            "campaign_flows": [],
+            "offers": [],
+            "goals": [],
+            "messaging_templates": []
+          }
+        ]
       }
     ]
   }

@@ -1,0 +1,254 @@
+---
+title: "Add Item to Cart"
+description: "Add one or more redeemable offers to a user's active cart"
+sidebarTitle: "Add Item to Cart"
+api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_id}/cart/items"
+---
+
+{/* DRAFT for review. Source: Benji-money/services, user/application.py (UserCartItemsResource), user/routes/add_cart_item.py, user/routes/schemas/requests/add_cart_item.py, user/routes/schemas/responses/get_user_cart.py, user/commands/add_cart_item.py. The route is marked x_public=False in code, so it is not in the generated public OpenAPI spec. Confirm it is exposed on the partner gateway before publishing. */}
+
+<Note>
+  The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.
+</Note>
+
+<ParamField path="user_id" type="integer" required>
+  The Benji Platform identifier of the user who owns the cart.
+</ParamField>
+
+<ParamField path="partner_id" type="integer" required>
+  The Benji Platform identifier of the partner the cart belongs to. A user has one active cart per partner.
+</ParamField>
+
+<ParamField body="partnership_id" type="integer" required>
+  The identifier of the partnership the offer belongs to. It must match the partnership the `redemption_token` was issued for.
+</ParamField>
+
+<ParamField body="redemption_token" type="string" required>
+  The `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). It must have been issued for the same `user_id`, `partner_id`, and `partnership_id`, and cannot be empty. Adding an item to a cart does not consume the token; it is consumed when the cart is redeemed.
+</ParamField>
+
+<ParamField body="quantity" type="integer" default="1">
+  The number of cart items to add for this offer. Must be an integer greater than or equal to 1. Each unit is stored as its own cart item.
+</ParamField>
+
+<ParamField body="is_gift" type="integer">
+  Whether the added items are gifts. Must be `0` (for the user) or `1` (a gift). If you omit `is_gift` and the gift recipient fields, Benji fills personal slots first, up to the offer's personal limit, and marks the remaining units as gifts, up to the offer's gift limit.
+</ParamField>
+
+<ParamField body="gift_recipient_name" type="string">
+  The name of the gift recipient. Required, together with `gift_recipient_email`, whenever either recipient field is sent. A gift can be added with `is_gift` set to `1` and no recipient fields; the recipient must then be provided before the cart is validated.
+</ParamField>
+
+<ParamField body="gift_recipient_email" type="string">
+  The email address of the gift recipient. Must be a valid email address and cannot be blank when sent.
+</ParamField>
+
+### Response
+
+<ResponseField name="cart" type="object" required>
+  The user's active cart after the items were added.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ResponseField name="id" type="string" required>
+      UUID identifier of the cart.
+    </ResponseField>
+
+    <ResponseField name="user_id" type="integer" required>
+      The Benji Platform identifier of the user who owns the cart.
+    </ResponseField>
+
+    <ResponseField name="partner_id" type="integer" required>
+      The Benji Platform identifier of the partner the cart belongs to.
+    </ResponseField>
+
+    <ResponseField name="status" type="integer" required>
+      Integer representing an enum of one of the following cart status values:
+
+      <Expandable title="possible cart status values" type="enum">
+        - **ACTIVE (1)** : The cart is open and can be edited <br />
+        - **CANCELLED (2)** : The cart was cancelled <br />
+        - **CHECKED_OUT (3)** : The cart was redeemed <br />
+      </Expandable>
+    </ResponseField>
+
+    <ResponseField name="coupon_code" type="string">
+      The coupon code applied to the cart, if any.
+    </ResponseField>
+
+    <ResponseField name="created_date" type="string">
+      The date and time when the cart was created, in ISO 8601 format.
+    </ResponseField>
+
+    <ResponseField name="last_item_activity_at" type="string">
+      The date and time of the last change to the cart items, in ISO 8601 format.
+    </ResponseField>
+
+    <ResponseField name="items" type="array">
+      The items in the cart.
+
+      <Expandable title="cart item properties">
+        <ResponseField name="id" type="string" required>
+          UUID identifier of the cart item.
+        </ResponseField>
+
+        <ResponseField name="partnership_id" type="integer" required>
+          The identifier of the partnership the offer belongs to.
+        </ResponseField>
+
+        <ResponseField name="offer_id" type="string" required>
+          The identifier of the offer.
+        </ResponseField>
+
+        <ResponseField name="merchant_id" type="integer">
+          The identifier of the merchant that provides the offer.
+        </ResponseField>
+
+        <ResponseField name="eligible_price_cents" type="integer" required>
+          The price of the item at the time it was added, taken from the `reward_amount` the redemption token was issued for.
+        </ResponseField>
+
+        <ResponseField name="currency" type="string">
+          The currency of the price. Defaults to `USD`.
+        </ResponseField>
+
+        <ResponseField name="redemption_token" type="string" required>
+          The redemption token the item was added with.
+        </ResponseField>
+
+        <ResponseField name="eligibility_campaign_id" type="integer">
+          The ID of the campaign the item was found eligible under.
+        </ResponseField>
+
+        <ResponseField name="coupon_id" type="string">
+          The ID of the coupon applied to the item, if any.
+        </ResponseField>
+
+        <ResponseField name="eligibility_checked_at" type="string">
+          The date and time when the item was added to the cart, in ISO 8601 format.
+        </ResponseField>
+
+        <ResponseField name="is_gift" type="integer" required>
+          `1` if the item is a gift, `0` if it is for the user.
+        </ResponseField>
+
+        <ResponseField name="is_giftable" type="integer" required>
+          `1` if the offer can be gifted, `0` if it cannot.
+        </ResponseField>
+
+        <ResponseField name="gift_recipient_name" type="string">
+          The name of the item's recipient. For items that are not gifts, this defaults to the user's name when the user has a name and email on file.
+        </ResponseField>
+
+        <ResponseField name="gift_recipient_email" type="string">
+          The email address of the item's recipient. For items that are not gifts, this defaults to the user's email when the user has a name and email on file.
+        </ResponseField>
+
+        <ResponseField name="created_date" type="string">
+          The date and time when the cart item was created, in ISO 8601 format.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/users/155/partners/61/cart/items \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --data '{
+    "partnership_id": 42,
+    "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
+    "quantity": 1
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "code": "ok",
+    "data": {
+        "cart": {
+            "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
+            "user_id": 155,
+            "partner_id": 61,
+            "status": 1,
+            "coupon_code": null,
+            "created_date": "2026-12-02T15:04:11.482913+00:00",
+            "last_item_activity_at": "2026-12-02T15:04:11.601227+00:00",
+            "items": [
+                {
+                    "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
+                    "partnership_id": 42,
+                    "offer_id": "sku-1",
+                    "merchant_id": 93,
+                    "eligible_price_cents": 450,
+                    "currency": "USD",
+                    "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
+                    "eligibility_campaign_id": 118,
+                    "coupon_id": null,
+                    "eligibility_checked_at": "2026-12-02T15:04:11.590118+00:00",
+                    "is_gift": 0,
+                    "is_giftable": 1,
+                    "gift_recipient_name": "Test User",
+                    "gift_recipient_email": "test@test.com",
+                    "created_date": "2026-12-02T15:04:11.598402+00:00"
+                }
+            ]
+        }
+    }
+}
+```
+
+```json 400
+{
+  "code": "cart_missing_redemption_token_error",
+  "message": "Missing redemption token."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "user 155 does not exist."
+}
+```
+
+```json 409
+{
+  "code": "cart_redemption_token_scope_mismatch_error",
+  "message": "Redemption token does not belong to the requested user or partner."
+}
+```
+
+```json 409
+{
+  "code": "quantity_exceeds_purchase_limit",
+  "message": "You've exceeded the allowed quantity for this offer."
+}
+```
+
+```json 410
+{
+  "code": "cart_redemption_token_invalid_error",
+  "message": "Redemption token is invalid, expired, or already consumed."
+}
+```
+
+```json 422
+{
+  "code": "personal_limit_reached",
+  "message": "You've reached the personal limit for this offer. Additional items must be gifts."
+}
+```
+
+</ResponseExample>
+
+<Tip>
+  The same redemption token can be added more than once to buy several units of one offer. To redeem the cart, use the `cart_redemption_token` returned when the cart is validated with [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token).
+</Tip>

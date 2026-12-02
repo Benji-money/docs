@@ -1,0 +1,174 @@
+---
+title: "Redeem Cart by Token"
+description: "Redeem every item in a validated cart using a single cart redemption token"
+sidebarTitle: "Redeem Cart by Token"
+api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
+---
+
+{/* DRAFT for review. Source: Benji-money/services, reward/application.py (TransactionRedeemCartByTokenResource), reward/routes/redeem_cart_by_token.py, reward/routes/schemas/requests/redeem_cart_by_token.py, reward/routes/schemas/responses/redeem_cart_by_token.py, reward/commands/redeem_cart_by_token.py, reward/commands/redeem_transaction_by_token.py. The route is marked x_public=False in code, so it is not in the generated public OpenAPI spec. Confirm it is exposed on the partner gateway, and that partner API keys are meant to be rejected (route allowed_roles excludes PARTNER_API), before publishing. */}
+
+<Note>
+  The `x-api-key` header value to be used on this API must belong to a user with the **partner admin**, **merchant user**, or **super admin** role. Requests made with any other role receive a `403` response.
+</Note>
+
+<ParamField header="X-Fingerprint-Visitor-Id" type="string">
+  The Fingerprint visitor ID of the device the cart owner is redeeming from. Send it together with `X-Fingerprint-Event-Id` to register the device against the cart owner and attach it to the redemption transactions. Blank values are ignored.
+</ParamField>
+
+<ParamField header="X-Fingerprint-Event-Id" type="string">
+  The Fingerprint event ID of the request that identified the device. Send it together with `X-Fingerprint-Visitor-Id`. Blank values are ignored.
+</ParamField>
+
+<ParamField body="cart_redemption_token" type="string" required>
+  The single-use cart redemption token returned when the cart is validated. Cannot be empty.
+</ParamField>
+
+### Response
+
+<ResponseField name="cart_redemption_token" type="string" required>
+  The cart redemption token that was redeemed.
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  The overall result of the cart redemption:
+
+  <Expandable title="possible status values" type="enum">
+    - **SUCCESS** : Every item in the cart was redeemed <br />
+    - **PARTIAL_SUCCESS** : At least one item was redeemed and at least one item failed <br />
+    - **FAILED** : No item was redeemed <br />
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="results" type="array" required>
+  One result per cart item, in cart order.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ResponseField name="item_id" type="string" required>
+      UUID identifier of the cart item.
+    </ResponseField>
+
+    <ResponseField name="offer_id" type="string" required>
+      The identifier of the offer that was redeemed.
+    </ResponseField>
+
+    <ResponseField name="partnership_id" type="integer">
+      The identifier of the partnership the offer belongs to.
+    </ResponseField>
+
+    <ResponseField name="status" type="string" required>
+      The result for this item. Either `SUCCESS` or `FAILED`.
+    </ResponseField>
+
+    <ResponseField name="reward_transaction_id" type="string">
+      UUID of the reward transaction created for the item. `null` when the item failed.
+    </ResponseField>
+
+    <ResponseField name="error_code" type="string">
+      A code identifying why the item failed. `null` when the item succeeded.
+    </ResponseField>
+
+    <ResponseField name="error_message" type="string">
+      A human-readable description of why the item failed. `null` when the item succeeded.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/transactions/redeem_cart_by_token \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-api-key>' \
+  --header 'X-Fingerprint-Visitor-Id: <fingerprint-visitor-id>' \
+  --header 'X-Fingerprint-Event-Id: <fingerprint-event-id>' \
+  --data '{
+    "cart_redemption_token": "8c2d7a14-5e0b-4b7f-a1d9-3e6f0c9b2a58"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "code": "ok",
+    "data": {
+        "cart_redemption_token": "8c2d7a14-5e0b-4b7f-a1d9-3e6f0c9b2a58",
+        "status": "PARTIAL_SUCCESS",
+        "results": [
+            {
+                "item_id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
+                "offer_id": "sku-1",
+                "partnership_id": 42,
+                "status": "SUCCESS",
+                "reward_transaction_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
+                "error_code": null,
+                "error_message": null
+            },
+            {
+                "item_id": "5d2b9c60-1f47-4a3e-b8c2-7e0a4d6f1b93",
+                "offer_id": "sku-2",
+                "partnership_id": 42,
+                "status": "FAILED",
+                "reward_transaction_id": null,
+                "error_code": "external_transaction_error",
+                "error_message": "Failed to claim product sku-2 for user 155"
+            }
+        ]
+    }
+}
+```
+
+```json 401
+{
+  "code": "unauthorized_error",
+  "message": "Unauthorized."
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+```json 404
+{
+  "code": "cart_redemption_token_not_found_error",
+  "message": "Cart redemption token 8c2d7a14-5e0b-4b7f-a1d9-3e6f0c9b2a58 does not exist."
+}
+```
+
+```json 410
+{
+  "code": "cart_redemption_token_invalid_error",
+  "message": "Cart redemption token is invalid, expired, or already consumed."
+}
+```
+
+```json 422
+{
+  "code": "cart_redemption_token_payload_invalid_error",
+  "message": "Cart token payload must include at least one cart item."
+}
+```
+
+```json 502
+{
+  "code": "cart_redemption_token_service_error",
+  "message": "Unable to retrieve cart redemption token payload from userservice."
+}
+```
+
+</ResponseExample>
+
+<Warning>
+  Item-level failures do not change the HTTP status. A request returns `200` even when `status` is `FAILED`, so always check `status` and each item's `status` in the response. The cart redemption token is consumed as soon as the request is accepted and cannot be reused.
+</Warning>
+
+<Tip>
+  The cart is marked as checked out when at least one item is redeemed. If every item fails, the cart stays active. Items in the cart that share a redemption token are redeemed as separate units of the same offer.
+</Tip>

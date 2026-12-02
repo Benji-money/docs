@@ -6,15 +6,15 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
 ---
 
 <Note>
-  Authenticate with either your **partner API key** in the `x-api-key` header, or a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
 
-<ParamField header="x-api-key" type="string">
-  Your partner API key, generated through the dashboard. Use this or `Authorization`.
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key, generated through the dashboard. Required together with `Authorization`.
 </ParamField>
 
-<ParamField header="Authorization" type="string">
-  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token).
+<ParamField header="Authorization" type="string" required>
+  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
 </ParamField>
 
 <ParamField path="partnership_id" type="string" required>
@@ -242,6 +242,7 @@ curl --request POST \
   --url https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/campaigns/eligibility \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
+  --header 'Authorization: Bearer <user-access-token>' \
   --data '{
     "user_id": 155,
     "campaign_type": 2,

@@ -14,8 +14,12 @@ The Benji Platform webhooks allow you to receive updates in near real-time on ac
 
 ### Webhook Format
 
-All webhooks contain the following JSON body parameters:
-<ParamField body="event" type="string" required>The name of the event</ParamField>
+Deliveries from the standard webhook sender include the following JSON body parameters:
+
+<ParamField body="event_name" type="string" required>
+  The name of the event
+</ParamField>
+
 <ParamField body="entity_type" type="integer">
     Integer representing an enum of one of the following entity type values:
         <Expandable title="possible entity type values" type="enum">
@@ -26,6 +30,10 @@ All webhooks contain the following JSON body parameters:
         </Expandable>
 </ParamField>
 <ParamField body="entity_id" type="string">The ID of the entity</ParamField>
+
+<ParamField body="event_data" type="object">
+  Optional event-specific payload. Omitted when the event has no extra data.
+</ParamField>
 
 ### Webhook Authentication
 
@@ -49,16 +57,17 @@ The webhook will also contain a header including the datetime in GMT format of t
 
 ```json
 {
-    "event": "reward_transaction_updated",
-    "entity": 3,
-    "entity_id": "55af7b67-bf3c-4fbf-81bc-05db9426ca96"
+    "entity_id": "55af7b67-bf3c-4fbf-81bc-05db9426ca96",
+    "entity_type": 3,
+    "event_name": "reward_transaction_created"
 }
 ```
+
 ### Webhook Flow
 A typical webhook flow requires the following steps:
 - **[Subscribe to an event](/api-reference/webhooks/subscribe)** and register your webhook endpoint. The Benji Platform will send any updates to this event to this endpoint using a **POST** request.
 - **Listen to any webhooks** on your registered webhook event endpoint.
-- **Call the Benji Platform API** to retrieve additional information on the entity based on the event and the entity_type parameters in the webhook.
+- **Call the Benji Platform API** to retrieve additional information on the entity based on the event_name and the entity_type parameters in the webhook.
 
 ### Supported events
 The following events and their corresponding entity types are supported:
@@ -76,9 +85,9 @@ The following events and their corresponding entity types are supported:
 <Tip>Typically after receiving a campaign entity webhook event, you will interact with the [get campaign](/api-reference/endpoint/campaigns/get) endpoint using the entity_id from the webhook to receive additional campaign data.</Tip>
 #### Transaction Events
 <Expandable title="Transaction Events">
-    - transaction_authenticated : Indicating a [transaction authentication token](/api-reference/endpoint/transactions/authenticate) has been created
-    - transaction_created : Indicating a [transaction has been created](/api-reference/endpoint/transactions/create)
-    - transaction_status_updated : Indicating a transaction has been updated, typically meaning a status change on the transaction
+    - transaction_authenticated : Indicating a [transaction authentication token](/api-reference/endpoint/transactions/authenticate) has been created. This event currently delivers a custom body (`transaction_amount`, `reward_amount`, `redeem_amount`, `external_user_id`, `partner_id`) rather than the standard envelope above.
+    - reward_transaction_created : Indicating a [transaction has been created](/api-reference/endpoint/transactions/create)
+    - reward_transaction_status_changed : Indicating a transaction has been updated, typically meaning a status change on the transaction. This event currently delivers a custom body (`benji_transaction_id`, `status`, `merchant_transaction_id`, `external_partner_transaction_id`) rather than the standard envelope above.
     - reward_transaction_fraud_alert : Indicating a standalone reward transaction has been flagged for fraud. This event is not sent for transactions that belong to a cart; those are covered by `cart_fraud_alert`.
 </Expandable>
 <Tip>Typically after receiving a transaction entity webhook event, you will interact with the [get reward transaction](/api-reference/endpoint/transactions/get) endpoint using the entity_id from the webhook to receive additional transaction data.</Tip>
@@ -86,7 +95,7 @@ The following events and their corresponding entity types are supported:
 #### Cart Events
 
 <Expandable title="Cart Events">
-  - cart_redeemed : Indicating a cart has been redeemed. The payload includes the reward transaction IDs created for the cart items. Cart line items do not also generate a `transaction_created` webhook.
+  - cart_redeemed : Indicating a cart has been redeemed. The payload includes the reward transaction IDs created for the cart items. Cart line items do not also generate a `reward_transaction_created` webhook.
   - cart_fraud_alert : Indicating a redeemed cart has been flagged for fraud. One alert is sent per cart.
 </Expandable>
 
@@ -122,7 +131,3 @@ Delivered fraud (and cart) webhook bodies use `event_name`, `entity_type`, `enti
 - **cart_fraud_alert**: `entity_id` is the cart UUID. `event_data.reward_transaction_ids` is the list of completed reward transaction UUIDs for that cart.
 - **reward_transaction_fraud_alert**: `entity_id` is the reward transaction identifier as a string. `event_data` includes `fraud_score` only.
 - **cart_redeemed**: uses the same envelope as `cart_fraud_alert`, with `event_data.reward_transaction_ids` and no `fraud_score`.
-
-<Note>
-  The sample in [Webhook body sample](#webhook-body-sample) above uses the older `event` and `entity` field names. Current deliveries of these newer events use `event_name` and `entity_type` as shown here.
-</Note>

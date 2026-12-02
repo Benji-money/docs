@@ -319,22 +319,27 @@ curl --request POST \
 
 ```json 400
 {
-  "code": "unauthorized_error",
-  "message": "Unauthorized."
+  "code": "partnership_trigger_event_reward_transaction_already_exists_error",
+  "message": "Partnership trigger event reward transaction already exists"
 }
 ```
 
 ```json 401
 {
-  "code": "unauthorized_request",
-  "message": "Token is not authorized to make this request"
+  "code": "unauthorized_error",
+  "message": "Unauthorized."
 }
 ```
 
-```json 404
+```json 422
 {
-  "code": "partnership_trigger_event_not_found",
-  "message": "Partnership trigger event with id 12345 not found"
+  "code": 422,
+  "status": "Unprocessable Entity",
+  "errors": {
+    "json": {
+      "user_id": ["Missing data for required field."]
+    }
+  }
 }
 ```
 

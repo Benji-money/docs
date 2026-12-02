@@ -5,11 +5,17 @@ sidebarTitle: "Redeem Cart by Token"
 api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
 ---
 
-{/* DRAFT for review. Source: Benji-money/services, reward/application.py (TransactionRedeemCartByTokenResource), reward/routes/redeem_cart_by_token.py, reward/routes/schemas/requests/redeem_cart_by_token.py, reward/routes/schemas/responses/redeem_cart_by_token.py, reward/commands/redeem_cart_by_token.py, reward/commands/redeem_transaction_by_token.py. The route is marked x_public=False in code, so it is not in the generated public OpenAPI spec. Confirm it is exposed on the partner gateway, and that partner API keys are meant to be rejected (route allowed_roles excludes PARTNER_API), before publishing. */}
-
 <Note>
-  The `x-api-key` header value to be used on this API must belong to a user with the **partner admin**, **merchant user**, or **super admin** role. Requests made with any other role receive a `403` response.
+  Authenticate with either your **partner API key** in the `x-api-key` header, or a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
+
+<ParamField header="x-api-key" type="string">
+  Your partner API key, generated through the dashboard. Use this or `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string">
+  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token).
+</ParamField>
 
 <ParamField header="X-Fingerprint-Visitor-Id" type="string">
   The Fingerprint visitor ID of the device the cart owner is redeeming from. Send it together with `X-Fingerprint-Event-Id` to register the device against the cart owner and attach it to the redemption transactions. Blank values are ignored.
@@ -20,7 +26,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
 </ParamField>
 
 <ParamField body="cart_redemption_token" type="string" required>
-  The single-use cart redemption token returned when the cart is validated. Cannot be empty.
+  The single-use `cart_redemption_token` returned by [Validate Cart](/api-reference/endpoint/users/validate-cart). It lasts 600 seconds (10 minutes), the same as the perk `redemption_token` from [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility), and cannot be empty. It is not the perk `redemption_token` used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem).
 </ParamField>
 
 ### Response
@@ -166,9 +172,9 @@ curl --request POST \
 </ResponseExample>
 
 <Warning>
-  Item-level failures do not change the HTTP status. A request returns `200` even when `status` is `FAILED`, so always check `status` and each item's `status` in the response. The cart redemption token is consumed as soon as the request is accepted and cannot be reused.
+  Item-level failures do not change the HTTP status. A request returns `200` even when `status` is `FAILED`, so always check `status` and each item's `status` in the response. The cart redemption token lasts 600 seconds (10 minutes) and is consumed as soon as the request is accepted. It cannot be reused.
 </Warning>
 
 <Tip>
-  The cart is marked as checked out when at least one item is redeemed. If every item fails, the cart stays active. Items in the cart that share a redemption token are redeemed as separate units of the same offer.
+  The cart is marked as checked out when at least one item is redeemed. If every item fails, the cart stays active. Items in the cart that share a perk `redemption_token` are redeemed as separate units of the same offer. To get a new `cart_redemption_token`, call [Validate Cart](/api-reference/endpoint/users/validate-cart) again.
 </Tip>

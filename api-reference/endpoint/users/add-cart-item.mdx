@@ -5,11 +5,17 @@ sidebarTitle: "Add Item to Cart"
 api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_id}/cart/items"
 ---
 
-{/* DRAFT for review. Source: Benji-money/services, user/application.py (UserCartItemsResource), user/routes/add_cart_item.py, user/routes/schemas/requests/add_cart_item.py, user/routes/schemas/responses/get_user_cart.py, user/commands/add_cart_item.py. The route is marked x_public=False in code, so it is not in the generated public OpenAPI spec. Confirm it is exposed on the partner gateway before publishing. */}
-
 <Note>
-  The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.
+  Authenticate with either your **partner API key** in the `x-api-key` header, or a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
+
+<ParamField header="x-api-key" type="string">
+  Your partner API key, generated through the dashboard. Use this or `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string">
+  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token).
+</ParamField>
 
 <ParamField path="user_id" type="integer" required>
   The Benji Platform identifier of the user who owns the cart.
@@ -24,7 +30,7 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 </ParamField>
 
 <ParamField body="redemption_token" type="string" required>
-  The `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). It must have been issued for the same `user_id`, `partner_id`, and `partnership_id`, and cannot be empty. Adding an item to a cart does not consume the token; it is consumed when the cart is redeemed.
+  The `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). This is the same token used by [Redeem by Token](/api-reference/endpoint/transactions/redeem). It lasts 600 seconds (10 minutes), must have been issued for the same `user_id`, `partner_id`, and `partnership_id`, and cannot be empty. Adding an item to a cart does not consume the token.
 </ParamField>
 
 <ParamField body="quantity" type="integer" default="1">
@@ -250,5 +256,5 @@ curl --request POST \
 </ResponseExample>
 
 <Tip>
-  The same redemption token can be added more than once to buy several units of one offer. To redeem the cart, use the `cart_redemption_token` returned when the cart is validated with [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token).
+  The same redemption token can be added more than once to buy several units of one offer. After the cart is built, [Validate Cart](/api-reference/endpoint/users/validate-cart) issues a `cart_redemption_token`. Pass that token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token).
 </Tip>

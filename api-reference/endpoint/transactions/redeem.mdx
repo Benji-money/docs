@@ -5,14 +5,20 @@ sidebarTitle: "Redeem by Token"
 api: "POST https://api-staging.withbenji.com/transactions/redeem"
 ---
 
-{/* DRAFT for review. Source: Benji-money/services, reward/application.py (TransactionRedeemResource), reward/routes/redeem_transaction_by_token.py, reward/routes/schemas/requests/redeem_transaction_by_token.py, reward/routes/schemas/responses/redeem_transaction_by_token.py, reward/commands/redeem_transaction_by_token.py. The route is marked x_public=False in code, so it is not in the generated public OpenAPI spec. Confirm it is exposed on the partner gateway before publishing. The response schema is the full RewardTransaction model (minus extra_data); only the partner-relevant fields are documented here. */}
-
 <Note>
-  The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.
+  Authenticate with either your **partner API key** in the `x-api-key` header, or a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
 
+<ParamField header="x-api-key" type="string">
+  Your partner API key, generated through the dashboard. Use this or `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string">
+  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token).
+</ParamField>
+
 <ParamField body="token" type="string" required>
-  The single-use `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Cannot be empty.
+  The single-use `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). This is the same token used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item). It lasts 600 seconds (10 minutes) and cannot be empty. It is not the `cart_redemption_token` returned by [Validate Cart](/api-reference/endpoint/users/validate-cart).
 </ParamField>
 
 <ParamField body="partnership_id" type="integer" required>
@@ -216,9 +222,9 @@ curl --request POST \
 </ResponseExample>
 
 <Warning>
-  The redemption token is consumed as soon as the request is accepted and cannot be reused, even if the redemption later fails. If a request fails after the token was consumed, request eligibility again to get a new token.
+  The redemption token lasts 600 seconds (10 minutes) and is consumed as soon as the request is accepted. It cannot be reused, even if the redemption later fails. If a request fails after the token was consumed, or if the token has expired, request eligibility again to get a new token.
 </Warning>
 
 <Tip>
-  To redeem several offers at once, add them to a cart and use [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token).
+  To redeem several offers at once, add them to a cart with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), then [Validate Cart](/api-reference/endpoint/users/validate-cart) to get a `cart_redemption_token`, and pass that token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token).
 </Tip>

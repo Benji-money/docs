@@ -4,15 +4,20 @@ description: 'Authenticating your API requests with the Benji Platform APIs'
 sidebarTitle: 'Authentication'
 ---
 
-All API endpoints are authenticated using API keys via the `x-api-key` header. There are 2 types of API keys supported:
-- **User-based access tokens**, to initiate user-based activities such as earn, redeem and get status actions. These tokens are returned as part of the access/token/exchange API flow following the **Benji Connect SDK** `onSuccess` callback.
-- **Partner API keys**, which you can generate through the dashboard in your developer settings page on Pilot, for all non-user-based interactions like retrieving campaign and partner information.
+All API requests include your **partner API key** in the `x-api-key` header. User-based API calls also require a Bearer user access token in the `Authorization` header.
+
+- **Partner API keys**, which you can generate through the dashboard in your developer settings page on Pilot. Send this key in the `x-api-key` header on every request. General, non-user-based endpoints such as [Get Partnership](/api-reference/endpoint/partnerships/get) and [List Partnerships](/api-reference/endpoint/partnerships/list) require only this header.
+- **User-based access tokens**, to initiate user-based activities such as campaign eligibility, adding items to a cart, validating a cart, and redeeming. These tokens are returned as part of the [Exchange Token](/connect/exchange_token) (`access/token/exchange`) API flow following the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. User-based endpoints require this token in the `Authorization` header in addition to the partner API key.
 
 <Warning>
   Note that user tokens are short-lived and must be refreshed using the access/token/refresh API endpoint before they expire. User tokens are typically valid for 90 days. If a token has expired, you will get a 401 error from the relevant API endpoint. You can refresh the token using the access/token/refresh API endpoint.
 </Warning>
 
-<Tip>In APIs that support user_id or user_external_id, you can either use the Partner API key and explicitly specify the user_id, or use the user-based access token and omit these parameters since they are distinguished through the access token.</Tip>
+<Tip>User-based endpoints, including [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility), [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), [Validate Cart](/api-reference/endpoint/users/validate-cart), [Redeem by Token](/api-reference/endpoint/transactions/redeem), and [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token), require both the `x-api-key` and `Authorization` headers. General endpoints such as [Get Partnership](/api-reference/endpoint/partnerships/get) and [List Partnerships](/api-reference/endpoint/partnerships/list) require only the `x-api-key` header.</Tip>
 <ParamField header="x-api-key" type="string" required>
-  Partner API key or User access token
+  Partner API key
+</ParamField>
+
+<ParamField header="Authorization" type="string">
+  A Bearer user access token, in the format `Bearer <user-access-token>`. This header is mandatory for any user-based API call (for example, campaign eligibility, add to cart, validate cart, redeem, and redeem cart), in addition to `x-api-key`. Obtain the token after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token).
 </ParamField>

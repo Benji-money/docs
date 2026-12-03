@@ -1,0 +1,352 @@
+---
+title: "Get Campaign Eligibility"
+description: "Evaluate which campaigns and offers a user is eligible for within a partnership"
+sidebarTitle: "Campaign Eligibility"
+api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campaigns/eligibility"
+---
+
+<Note>
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key, generated through the dashboard. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
+</ParamField>
+
+<ParamField path="partnership_id" type="string" required>
+  The UUID of the partnership to evaluate. Only active campaigns that belong to this partnership are considered.
+</ParamField>
+
+<ParamField body="user_id" type="integer" required>
+  The Benji Platform identifier of the user to evaluate eligibility for.
+</ParamField>
+
+<ParamField body="campaign_type" type="integer">
+  Restricts the evaluation to one campaign type. If omitted, campaigns of every type are evaluated.
+
+  <Expandable title="possible campaign type values" type="enum">
+    - **EARN (1)** : Campaigns that reward users with points <br />
+    - **REDEEM (2)** : Campaigns that let users spend points on a perk or discount <br />
+    - **CONNECT_ONLY (3)** : Campaigns that only require connecting an account <br />
+    - **TRANSFER (4)** : Campaigns that transfer points between programs
+  </Expandable>
+</ParamField>
+
+<ParamField body="transaction_context" type="object">
+  Additional context used to evaluate the campaign conditions. For `REDEEM` perk flows, include the offers you want to evaluate.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ParamField body="offer_ids" type="array">
+      Non-empty list of unique offer IDs (strings) to evaluate, for example `["sku-1"]`. Required to evaluate `REDEEM` perk offers.
+    </ParamField>
+
+    <ParamField body="campaign_flow_ids" type="array">
+      Optional list of campaign flow IDs. When set, only these flows are evaluated. Use this when more than one active flow could match the same offer.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="coupon_code" type="string">
+  Optional coupon code to validate against the evaluated `REDEEM` perk offers. The result of the check is returned in `coupon_valid`.
+</ParamField>
+
+<ParamField body="trigger_id" type="integer">
+  Restricts the evaluation to campaign flows that use this trigger.
+</ParamField>
+
+<ParamField body="trigger_event_id" type="integer">
+  The ID of an existing trigger event. When sent together with `trigger_id`, the evaluation uses the transaction context stored on that trigger event.
+</ParamField>
+
+<ParamField body="extra_data" type="object">
+  Optional user payload, in the same shape as the [Get User](/api-reference/endpoint/users/get) response. When provided, Benji does not look the user up again before evaluating eligibility.
+</ParamField>
+
+### Response
+
+<ResponseField name="campaigns_eligibility" type="array" required>
+  One entry per evaluated campaign flow (or per offer, for `REDEEM` perk flows). An empty array is returned when the partnership does not exist or has no live campaign flows that match the request.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ResponseField name="campaign_id" type="integer" required>
+      The ID of the campaign that was evaluated.
+    </ResponseField>
+
+    <ResponseField name="campaign_flow_id" type="integer" required>
+      The ID of the campaign flow that was evaluated.
+    </ResponseField>
+
+    <ResponseField name="is_eligible" type="boolean" required>
+      Whether the user is eligible for this campaign flow.
+    </ResponseField>
+
+    <ResponseField name="failure_reasons" type="array" required>
+      Human-readable messages explaining why the user is not eligible. Empty when `is_eligible` is `true`.
+    </ResponseField>
+
+    <ResponseField name="failure_reason_id" type="integer">
+      Integer representing the reason the user is not eligible. `null` when the user is eligible.
+
+      <Expandable title="possible failure reason values" type="enum">
+        - **INCOMPLETE_TRANSACTION_CONTEXT (1)** <br />
+        - **TRANSACTION_AMOUNT_CONDITION_FAILED (2)** <br />
+        - **ITEM_PRICE_CONDITION_FAILED (3)** <br />
+        - **PRODUCT_CONDITION_FAILED (4)** <br />
+        - **STATUS_TIER_CONDITION_FAILED (5)** <br />
+        - **CUSTOM_ATTRIBUTE_CONDITION_FAILED (6)** <br />
+        - **TRANSACTION_SESSION_INCOMPLETE (7)** <br />
+        - **USER_LIMIT_EXCEEDED (8)** <br />
+        - **USER_LIMIT_MINIMUM_NOT_MET (9)** <br />
+        - **OUT_OF_STOCK (10)** <br />
+        - **INSUFFICIENT_FUNDS (11)** <br />
+        - **REQUIRES_LOGIN (12)** <br />
+        - **USER_BLOCKED (13)**
+      </Expandable>
+    </ResponseField>
+
+    <ResponseField name="base_reward_amount" type="number" required>
+      The reward amount of the flow before multipliers and discounts are applied. For `REDEEM` perk offers this is the points price.
+    </ResponseField>
+
+    <ResponseField name="reward_amount" type="number" required>
+      The reward amount after multipliers and discounts are applied. For `REDEEM` perk offers this is the points the user pays.
+    </ResponseField>
+
+    <ResponseField name="multiplier_id" type="integer">
+      The ID of the multiplier applied to the reward, if any.
+    </ResponseField>
+
+    <ResponseField name="trigger_event_id" type="integer">
+      The ID of the trigger event used for the evaluation, if any.
+    </ResponseField>
+
+    <ResponseField name="action_partner_id" type="integer">
+      The ID of the partner that owns the eligible action.
+    </ResponseField>
+
+    <ResponseField name="offer_id" type="string">
+      The ID of the evaluated offer. Only returned for `REDEEM` perk flows.
+    </ResponseField>
+
+    <ResponseField name="redemption_token" type="string">
+      A single-use token that authorizes the redemption of this offer. Only returned when `is_eligible` is `true` for a `REDEEM` perk offer, and expires after 600 seconds (10 minutes). Pass this token to [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem). It is not the token used by [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token).
+    </ResponseField>
+
+    <ResponseField name="points_price_after_discount" type="number">
+      The points price of the offer after discounts, if a discount applies.
+    </ResponseField>
+
+    <ResponseField name="coupon_valid" type="boolean" required>
+      Whether the `coupon_code` sent in the request is valid for this offer. `false` when no coupon code was sent.
+    </ResponseField>
+
+    <ResponseField name="coupon_id" type="string">
+      The ID of the coupon applied to the offer, if any.
+    </ResponseField>
+
+    <ResponseField name="coupon_group_name" type="string">
+      The name of the coupon group the applied coupon belongs to, if any.
+    </ResponseField>
+
+    <ResponseField name="user_max_limit" type="integer">
+      The number of units of this offer the user can still redeem.
+    </ResponseField>
+
+    <ResponseField name="user_personal_max_limit" type="integer">
+      The number of units of this offer the user can still redeem for themselves.
+    </ResponseField>
+
+    <ResponseField name="user_gift_max_limit" type="integer">
+      The number of units of this offer the user can still redeem as gifts.
+    </ResponseField>
+
+    <ResponseField name="available_count" type="integer">
+      The number of units of this offer currently in stock. `null` when the offer has no stock limit.
+    </ResponseField>
+
+    <ResponseField name="product_id" type="integer">
+      The ID of the product the offer belongs to. Only returned when the offer belongs to a product with a limit.
+    </ResponseField>
+
+    <ResponseField name="product_max_limit" type="integer">
+      The number of units of the product the user can still redeem. Only returned when the offer belongs to a product with a limit.
+    </ResponseField>
+
+    <ResponseField name="product_personal_max_limit" type="integer">
+      The number of units of the product the user can still redeem for themselves. Only returned when the offer belongs to a product with a limit.
+    </ResponseField>
+
+    <ResponseField name="product_gift_max_limit" type="integer">
+      The number of units of the product the user can still redeem as gifts. Only returned when the offer belongs to a product with a limit.
+    </ResponseField>
+
+    <ResponseField name="product_limit" type="object">
+      The limit configuration of the product the offer belongs to. Only returned when the offer belongs to a product with a limit.
+
+      <Expandable title="product limit properties">
+        <ResponseField name="product_category_id" type="integer" required>
+          The ID of the product.
+        </ResponseField>
+
+        <ResponseField name="product_name" type="string">
+          The name of the product.
+        </ResponseField>
+
+        <ResponseField name="variant_ids" type="array" required>
+          The IDs of the offers (variants) that belong to the product.
+        </ResponseField>
+
+        <ResponseField name="limit_value" type="integer">
+          The maximum number of units of the product a user can redeem in the limit window.
+        </ResponseField>
+
+        <ResponseField name="personal_limit_value" type="integer">
+          The maximum number of units of the product a user can redeem for themselves in the limit window.
+        </ResponseField>
+
+        <ResponseField name="trigger_time_range" type="integer">
+          Integer representing the time range the limit applies to.
+
+          <Expandable title="possible time range values" type="enum">
+            - **PER_DAY (1)** <br />
+            - **PER_WEEK (2)** <br />
+            - **PER_MONTH (3)** <br />
+            - **PER_QUARTER (4)** <br />
+            - **PER_YEAR (5)** <br />
+            - **CAMPAIGN_LIFETIME (6)** <br />
+            - **PER_SIX_MONTHS (7)**
+          </Expandable>
+        </ResponseField>
+
+        <ResponseField name="time_window_mode" type="integer">
+          Integer representing how the limit window is measured.
+
+          <Expandable title="possible time window mode values" type="enum">
+            - **CALENDAR (1)** : The window follows calendar boundaries (default) <br />
+            - **ELAPSED (2)** : A rolling window anchored on the time of the request
+          </Expandable>
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/campaigns/eligibility \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --header 'Authorization: Bearer <user-access-token>' \
+  --data '{
+    "user_id": 155,
+    "campaign_type": 2,
+    "transaction_context": {
+      "offer_ids": ["sku-1"]
+    }
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "code": "ok",
+    "data": {
+        "campaigns_eligibility": [
+            {
+                "campaign_id": 118,
+                "campaign_flow_id": 305,
+                "is_eligible": true,
+                "failure_reasons": [],
+                "failure_reason_id": null,
+                "base_reward_amount": 500.0,
+                "reward_amount": 450.0,
+                "multiplier_id": null,
+                "trigger_event_id": null,
+                "action_partner_id": 61,
+                "offer_id": "sku-1",
+                "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
+                "points_price_after_discount": 450.0,
+                "coupon_valid": false,
+                "coupon_id": null,
+                "coupon_group_name": null,
+                "user_max_limit": 3,
+                "user_personal_max_limit": null,
+                "user_gift_max_limit": null,
+                "available_count": 25
+            },
+            {
+                "campaign_id": 118,
+                "campaign_flow_id": 306,
+                "is_eligible": false,
+                "failure_reasons": [
+                    "Loyalty points balance 120 is too low for cost 800"
+                ],
+                "failure_reason_id": 11,
+                "base_reward_amount": 800.0,
+                "reward_amount": 800.0,
+                "multiplier_id": null,
+                "trigger_event_id": null,
+                "action_partner_id": 61,
+                "offer_id": "sku-2",
+                "redemption_token": null,
+                "points_price_after_discount": null,
+                "coupon_valid": false,
+                "coupon_id": null,
+                "coupon_group_name": null,
+                "user_max_limit": null,
+                "user_personal_max_limit": null,
+                "user_gift_max_limit": null,
+                "available_count": 25
+            }
+        ]
+    }
+}
+```
+
+```json 400
+{
+  "code": "partnership_trigger_event_reward_transaction_already_exists_error",
+  "message": "Partnership trigger event reward transaction already exists"
+}
+```
+
+```json 401
+{
+  "code": "unauthorized_error",
+  "message": "Unauthorized."
+}
+```
+
+```json 422
+{
+  "code": 422,
+  "status": "Unprocessable Entity",
+  "errors": {
+    "json": {
+      "user_id": ["Missing data for required field."]
+    }
+  }
+}
+```
+
+```json 500
+{
+  "code": "user_eligibility_data_unavailable",
+  "message": "Unable to load eligibility data for user 155."
+}
+```
+
+</ResponseExample>
+
+<Tip>
+  Evaluating eligibility for a `REDEEM` perk offer issues a new `redemption_token` for every eligible offer. Each token is single-use and lasts 600 seconds (10 minutes). Use it with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem). Request eligibility again if a token expires or has already been consumed.
+</Tip>

@@ -1,0 +1,288 @@
+---
+title: "List Partnerships"
+description: "List the partnerships your credentials can access, optionally filtered by partner, merchant, or partnership IDs"
+sidebarTitle: "List Partnerships"
+api: "GET https://api-staging.withbenji.com/partnerships"
+---
+
+<Note>
+  The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.
+</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key, generated through the dashboard.
+</ParamField>
+
+<ParamField query="partner_ids" type="string">
+  A comma-separated list of partner IDs. When provided, only partnerships associated with these partners are returned.
+</ParamField>
+
+<ParamField query="merchant_ids" type="string">
+  A comma-separated list of merchant IDs. When provided, only partnerships associated with these merchants are returned.
+</ParamField>
+
+<ParamField query="ids" type="string">
+  A comma-separated list of partnership integer IDs. When provided, only those partnerships are returned, still subject to the `include` filters below. This parameter accepts integer IDs, not partnership UUIDs. To look up a single partnership by UUID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
+</ParamField>
+
+<ParamField query="include" type="string">
+  A comma-separated list of modifiers that change which partnerships are returned:
+
+  <Expandable title="supported include values">
+    - **inactive** : Also return inactive partnerships. By default, only active partnerships (`is_active` 1) are returned. <br />
+    - **campaigns** : Attach the campaigns associated with each returned partnership in that partnership's `campaigns` array.
+  </Expandable>
+</ParamField>
+
+### Response
+
+<ResponseField name="partnerships" type="array" required>
+  The partnerships that match the request. The list is empty when no partnerships match. Deleted partnerships are not returned.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ResponseField name="uuid_id" type="string">
+      The UUID of the partnership. Use this identifier on [Get Partnership](/api-reference/endpoint/partnerships/get) and [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). May be null.
+    </ResponseField>
+
+    <ResponseField name="id" type="integer" required>
+      The numeric identifier of the partnership returned by the API.
+    </ResponseField>
+
+    <ResponseField name="name" type="string" required>
+      The name of the partnership displayed to users and administrators.
+    </ResponseField>
+
+    <ResponseField name="description" type="string">
+      A description of the partnership. May be null if no description is provided.
+    </ResponseField>
+
+    <ResponseField name="img" type="string">
+      The URL of the partnership logo or image. May be null if no image is provided.
+    </ResponseField>
+
+    <ResponseField name="merchant_id" type="integer">
+      The identifier of the merchant in this partnership. When present, this is a positive integer.
+    </ResponseField>
+
+    <ResponseField name="related_partner_id" type="integer">
+      The identifier of the related partner in this partnership. May be null. When present, this is a positive integer.
+    </ResponseField>
+
+    <ResponseField name="partner_id" type="integer">
+      The identifier of the partner in this partnership. When present, this is a positive integer.
+    </ResponseField>
+
+    <ResponseField name="is_active" type="integer">
+      Whether this partnership is currently active. Values: 1 = active, 0 = inactive.
+    </ResponseField>
+
+    <ResponseField name="is_deleted" type="integer">
+      Whether this partnership has been marked as deleted. Values: 1 = deleted, 0 = not deleted.
+    </ResponseField>
+
+    <ResponseField name="owner_id" type="integer">
+      The identifier of the user who created or owns this partnership.
+    </ResponseField>
+
+    <ResponseField name="is_demo" type="integer">
+      Whether this partnership is for demonstration purposes only. Values: 1 = demo, 0 = real.
+    </ResponseField>
+
+    <ResponseField name="created_date" type="string">
+      The date and time when this partnership was created, in ISO 8601 format. May be null.
+    </ResponseField>
+
+    <ResponseField name="campaigns" type="array">
+      Campaigns associated with this partnership. Returned when `include` contains `campaigns`. May be null when campaigns are not included.
+
+      <Expandable title="campaign properties">
+        <ResponseField name="id" type="integer" required>
+          The unique identifier of the campaign.
+        </ResponseField>
+
+        <ResponseField name="name" type="string" required>
+          The name of the campaign displayed to users and administrators, up to 255 characters.
+        </ResponseField>
+
+        <ResponseField name="description" type="string">
+          A description of the campaign. May be null.
+        </ResponseField>
+
+        <ResponseField name="campaign_logo" type="string">
+          The URL of the campaign logo. May be null.
+        </ResponseField>
+
+        <ResponseField name="campaign_type" type="integer" required>
+          The campaign type that determines how rewards are structured:
+
+          <Expandable title="possible campaign type values" type="enum">
+            - **EARN (1)** : Campaigns that reward users with points <br />
+            - **REDEEM (2)** : Campaigns that let users spend points on a perk or discount <br />
+            - **CONNECT_ONLY (3)** : Campaigns that only require connecting an account <br />
+            - **TRANSFER (4)** : Campaigns that transfer points between programs
+          </Expandable>
+        </ResponseField>
+
+        <ResponseField name="merchant_id" type="integer">
+          The identifier of the merchant associated with this campaign. When present, this is a positive integer.
+        </ResponseField>
+
+        <ResponseField name="partner_id" type="integer">
+          The identifier of the partner associated with this campaign. When present, this is a positive integer.
+        </ResponseField>
+
+        <ResponseField name="partnership_id" type="integer">
+          The identifier of the partnership this campaign belongs to. May be null. When present, this is a positive integer.
+        </ResponseField>
+
+        <ResponseField name="is_active" type="integer">
+          Whether the campaign is currently active. Values: 1 = active, 0 = inactive.
+        </ResponseField>
+
+        <ResponseField name="is_deleted" type="integer">
+          Whether the campaign has been deleted. Values: 1 = deleted, 0 = not deleted.
+        </ResponseField>
+
+        <ResponseField name="start_date" type="string">
+          The date and time when this campaign becomes available, in ISO 8601 format. May be null.
+        </ResponseField>
+
+        <ResponseField name="end_date" type="string">
+          The date and time when this campaign expires, in ISO 8601 format. May be null if the campaign has no expiration.
+        </ResponseField>
+
+        <ResponseField name="activation_date" type="string">
+          The date and time when this campaign was activated, in ISO 8601 format. May be null.
+        </ResponseField>
+
+        <ResponseField name="owner_id" type="integer">
+          The identifier of the user who created or owns this campaign.
+        </ResponseField>
+
+        <ResponseField name="is_template" type="integer">
+          Whether this campaign is a template. Values: 1 = template, 0 = not a template.
+        </ResponseField>
+
+        <ResponseField name="template_id" type="integer">
+          The template campaign ID this campaign is based on. May be null if it is not based on a template.
+        </ResponseField>
+
+        <ResponseField name="total_rewards" type="integer">
+          The total amount of rewards distributed through this campaign so far, in the smallest currency unit (for example, cents).
+        </ResponseField>
+
+        <ResponseField name="campaign_flows" type="array">
+          The campaign flows that define trigger conditions and reward structures for this campaign. May be null if no flows are defined. `offers` is an alias for this same list.
+        </ResponseField>
+
+        <ResponseField name="offers" type="array">
+          Alias for `campaign_flows`.
+        </ResponseField>
+
+        <ResponseField name="goals" type="array">
+          Goals for this campaign, such as targets or limits for campaign performance metrics. May be null.
+        </ResponseField>
+
+        <ResponseField name="messaging_templates" type="array">
+          Transactional messaging template associations for this campaign. May be null.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://api-staging.withbenji.com/partnerships?partner_ids=61&include=inactive,campaigns' \
+  --header 'x-api-key: <your-partner-api-key>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "code": "ok",
+  "data": {
+    "partnerships": [
+      {
+        "id": 42,
+        "uuid_id": "550e8400-e29b-41d4-a716-446655440000",
+        "name": "Test Partnership",
+        "description": "A partnership between merchant and loyalty partner",
+        "img": "https://example.com/partnership-logo.png",
+        "merchant_id": 1,
+        "related_partner_id": null,
+        "partner_id": 61,
+        "is_active": 1,
+        "is_deleted": 0,
+        "owner_id": 5,
+        "is_demo": 0,
+        "created_date": "2024-11-20T00:30:57.256493+00:00",
+        "campaigns": [
+          {
+            "id": 118,
+            "name": "Redeem perk campaign",
+            "description": null,
+            "campaign_logo": null,
+            "campaign_type": 2,
+            "merchant_id": 1,
+            "partner_id": 61,
+            "partnership_id": 42,
+            "is_active": 1,
+            "is_deleted": 0,
+            "start_date": null,
+            "end_date": null,
+            "activation_date": null,
+            "owner_id": 5,
+            "is_template": 0,
+            "template_id": null,
+            "total_rewards": 0,
+            "campaign_flows": [],
+            "offers": [],
+            "goals": [],
+            "messaging_templates": []
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```json 400
+{
+  "code": "invalid_request_parameters",
+  "message": "{'ids': {0: ['Not a valid integer.']}}"
+}
+```
+
+```json 401
+{
+  "code": "unauthorized_error",
+  "message": "Unauthorized."
+}
+```
+
+```json 401
+{
+  "code": "method_not_allowed_error",
+  "message": "Method is not allowed for this user"
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+</ResponseExample>
+
+<Tip>
+  This endpoint lists partnerships. To retrieve a single partnership by UUID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
+</Tip>

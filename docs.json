@@ -108,20 +108,26 @@
           {
             "group": "Member API",
             "pages": [
-              "api-reference/endpoint/users/get"
+              "api-reference/endpoint/users/get",
+              "api-reference/endpoint/users/add-cart-item",
+              "api-reference/endpoint/users/validate-cart"
             ]
           },
           {
             "group": "Reward API",
             "pages": [
-              "api-reference/endpoint/transactions/get"
+              "api-reference/endpoint/transactions/get",
+              "api-reference/endpoint/transactions/redeem",
+              "api-reference/endpoint/transactions/redeem-cart-by-token"
             ]
           },
           {
             "group": "Partnerships",
             "pages": [
+              "api-reference/endpoint/partnerships/list",
               "api-reference/endpoint/partnerships/get",
-              "api-reference/endpoint/triggers/send"
+              "api-reference/endpoint/triggers/send",
+              "api-reference/endpoint/campaigns/eligibility"
             ]
           },
           {

@@ -14,6 +14,11 @@ All API requests include your **partner API key** in the `x-api-key` header. Use
 </Warning>
 
 <Tip>User-based endpoints, including [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility), [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), [Validate Cart](/api-reference/endpoint/users/validate-cart), [Redeem by Token](/api-reference/endpoint/transactions/redeem), and [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token), require both the `x-api-key` and `Authorization` headers. General endpoints such as [Get Partnership](/api-reference/endpoint/partnerships/get) and [List Partnerships](/api-reference/endpoint/partnerships/list) require only the `x-api-key` header.</Tip>
+
+<Tip>
+  In APIs that support `user_id` or `user_external_id`, you can omit these parameters when the Bearer user access token is sent in the `Authorization` header, because the user is identified through the access token. This does not replace the partner API key: user-based calls still require both the `x-api-key` and `Authorization` headers.
+</Tip>
+
 <ParamField header="x-api-key" type="string" required>
   Partner API key
 </ParamField>

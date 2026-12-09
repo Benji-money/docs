@@ -17,8 +17,8 @@ api: 'GET https://api-staging.withbenji.com/users/{user_id}'
   `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
 </ParamField>
 
-<ParamField path="user_id" type="integer" required>
-  The integer `user_id` returned by [Exchange Token](/connect/exchange_token). For example, `155`.
+<ParamField path="user_id" type="string" required>
+  The member's UUID. For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
 </ParamField>
 
 <ParamField query="include" type="string">
@@ -28,7 +28,7 @@ api: 'GET https://api-staging.withbenji.com/users/{user_id}'
 ### What you can read
 
 - You can read only the member the access token was issued for. Any other `user_id` returns `403` (`forbidden_error`). That is not an expired member token.
-- Put the integer `user_id` from [Exchange Token](/connect/exchange_token) in the path.
+- Put the member's UUID in the path.
 
 ### Response
 
@@ -88,7 +88,7 @@ api: 'GET https://api-staging.withbenji.com/users/{user_id}'
 
 ```bash cURL
 curl --request GET \
-  --url 'https://api-staging.withbenji.com/users/155?include=partner_status_tiers' \
+  --url 'https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58?include=partner_status_tiers' \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <member-access-token>'
 ```

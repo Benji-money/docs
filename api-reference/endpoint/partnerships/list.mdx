@@ -41,11 +41,11 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 
   <Expandable title="properties" defaultOpen="true">
     <ResponseField name="uuid_id" type="string">
-      The UUID of the partnership. Use this identifier on [Get Partnership](/api-reference/endpoint/partnerships/get). May be null.
+      The UUID of the partnership. Use this identifier on [Get Partnership](/api-reference/endpoint/partnerships/get), as `partnership_id` on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) and [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility), and in `partnership_ids` on [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). May be null.
     </ResponseField>
 
     <ResponseField name="id" type="integer" required>
-      The integer ID of the partnership. Use this value as `partnership_id` on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility), and in `partnership_ids` on [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility).
+      The internal identifier of the partnership.
     </ResponseField>
 
     <ResponseField name="name" type="string" required>

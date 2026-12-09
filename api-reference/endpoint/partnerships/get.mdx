@@ -30,10 +30,10 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
   The partnership object.
   <Expandable title="properties" defaultOpen="true">
     <ResponseField name="uuid_id" type="string">
-      The UUID of the partnership. Use this identifier on this endpoint. May be null.
+      The UUID of the partnership. Use this identifier on this endpoint, as `partnership_id` on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) and [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility), and in `partnership_ids` on [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). May be null.
     </ResponseField>
     <ResponseField name="id" type="integer" required>
-      The integer ID of the partnership. Use this value as `partnership_id` on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility).
+      The internal identifier of the partnership.
     </ResponseField>
     <ResponseField name="name" type="string" required>
       The name of the partnership displayed to users and administrators.

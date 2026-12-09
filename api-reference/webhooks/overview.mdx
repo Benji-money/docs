@@ -63,7 +63,7 @@ The following events and their corresponding entity types are supported:
 <Expandable title="User Events">
     - user_partner_authentication_created : Indicating a user has successfully connected with a partner through the Benji Platform
 </Expandable>
-<Tip>Typically after receiving a user entity webhook event, you will interact with [Get User](/api-reference/endpoint/users/get) using the integer `user_id` from Exchange Token to receive additional user data.</Tip>
+<Tip>Typically after receiving a user entity webhook event, you will interact with [Get User](/api-reference/endpoint/users/get) using the member's UUID to receive additional user data.</Tip>
 #### Campaign Events
 <Expandable title="Campaign Events">
     - campaign_updated : Indicating a campaign that you are associated with has been updated
@@ -89,7 +89,12 @@ The following events and their corresponding entity types are supported:
 
 #### Fraud alert payloads
 
-Fraud alerts are not a separate webhook entity type. They are events on the **transaction** (`entity_type` 3) and **cart** (`entity_type` 4) types. A subscription is delivered only when the assessment's `fraud_score` falls within that subscription's optional score range (`min_score` and `max_score`, inclusive, from 0 to 1; defaults are 0 and 1). See [Subscribe](/api-reference/webhooks/subscribe).
+Fraud alerts are not a separate webhook entity type. They are events on the **transaction** (`entity_type` 3) and **cart** (`entity_type` 4) types. A fraud alert is delivered to a subscription only when the assessment's `fraud_score` falls within that subscription's score range. Benji sets the range when it configures the subscription:
+
+- `min_score`: the minimum fraud score (inclusive) that triggers delivery. Between 0 and 1. Defaults to 0.
+- `max_score`: the maximum fraud score (inclusive) that triggers delivery. Between 0 and 1. Defaults to 1.
+
+If no range is set, fraud alerts are delivered for every score from 0 through 1.
 
 Delivered fraud (and cart) webhook bodies use `event_name`, `entity_type`, `entity_id`, and an `event_data` object:
 

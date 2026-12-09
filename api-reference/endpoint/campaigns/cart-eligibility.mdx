@@ -23,8 +23,8 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
   Your Benji partner ID (the `partner_id` returned on your partnerships by [List Partnerships](/api-reference/endpoint/partnerships/list)). The partner is read from the path only; do not send `partner_id` in the body.
 </ParamField>
 
-<ParamField body="user_id" type="integer" required>
-  The Benji Platform identifier of the member. It must be the member the access token was issued for.
+<ParamField body="user_id" type="string" required>
+  The UUID of the member. It must be the member the access token was issued for.
 </ParamField>
 
 <ParamField body="lines" type="array" required>
@@ -35,8 +35,8 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
       Your identifier for the line. It is returned on the matching response line.
     </ParamField>
 
-    <ParamField body="partnership_id" type="integer" required>
-      The numeric `id` of the partnership the offer belongs to. The partnership must belong to the partner in the path.
+    <ParamField body="partnership_id" type="string" required>
+      The UUID of the partnership the offer belongs to, the `uuid_id` returned by [List Partnerships](/api-reference/endpoint/partnerships/list). The partnership must belong to the partner in the path.
     </ParamField>
 
     <ParamField body="offer_id" type="string" required>
@@ -75,8 +75,8 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
       The `line_id` you sent.
     </ResponseField>
 
-    <ResponseField name="partnership_id" type="integer" required>
-      The partnership of the line.
+    <ResponseField name="partnership_id" type="string" required>
+      The UUID of the partnership of the line.
     </ResponseField>
 
     <ResponseField name="quantity" type="integer" required>
@@ -132,10 +132,10 @@ curl --request POST \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <member-access-token>' \
   --data '{
-    "user_id": 155,
+    "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
     "coupon_code": "WELCOME10",
     "lines": [
-      { "line_id": "50:sku-1", "partnership_id": 50, "offer_id": "sku-1", "quantity": 2 }
+      { "line_id": "550e8400-e29b-41d4-a716-446655440000:sku-1", "partnership_id": "550e8400-e29b-41d4-a716-446655440000", "offer_id": "sku-1", "quantity": 2 }
     ]
   }'
 ```
@@ -155,8 +155,8 @@ curl --request POST \
         "discount_value": 10.0,
         "lines": [
             {
-                "line_id": "50:sku-1",
-                "partnership_id": 50,
+                "line_id": "550e8400-e29b-41d4-a716-446655440000:sku-1",
+                "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
                 "quantity": 2,
                 "campaign_id": 118,
                 "campaign_flow_id": 305,

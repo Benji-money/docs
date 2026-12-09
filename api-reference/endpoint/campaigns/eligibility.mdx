@@ -17,12 +17,12 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
   A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
 </ParamField>
 
-<ParamField path="partnership_id" type="integer" required>
-  The integer ID of the partnership to evaluate, the `id` returned by [List Partnerships](/api-reference/endpoint/partnerships/list) and [Get Partnership](/api-reference/endpoint/partnerships/get). Only active campaigns that belong to this partnership are considered.
+<ParamField path="partnership_id" type="string" required>
+  The UUID of the partnership to evaluate, the `uuid_id` returned by [List Partnerships](/api-reference/endpoint/partnerships/list) and [Get Partnership](/api-reference/endpoint/partnerships/get). For example, `550e8400-e29b-41d4-a716-446655440000`. Only active campaigns that belong to this partnership are considered.
 </ParamField>
 
-<ParamField body="user_id" type="integer" required>
-  The Benji Platform identifier of the user to evaluate eligibility for.
+<ParamField body="user_id" type="string" required>
+  The UUID of the user to evaluate eligibility for.
 </ParamField>
 
 <ParamField body="campaign_type" type="integer">
@@ -247,12 +247,12 @@ A request that breaks one of these rules is refused with `403` (`forbidden_error
 
 ```bash cURL
 curl --request POST \
-  --url https://api-staging.withbenji.com/partnerships/42/campaigns/eligibility \
+  --url https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/campaigns/eligibility \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <user-access-token>' \
   --data '{
-    "user_id": 155,
+    "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
     "campaign_type": 2,
     "transaction_context": {
       "offer_ids": ["sku-1"]
@@ -356,7 +356,7 @@ curl --request POST \
 ```json 500
 {
   "code": "user_eligibility_data_unavailable",
-  "message": "Unable to load eligibility data for user 155."
+  "message": "Unable to load eligibility data for user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58."
 }
 ```
 

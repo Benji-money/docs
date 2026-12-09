@@ -38,8 +38,8 @@ The rule that drives the whole design: **the browser never holds a Benji credent
 
 ## Before you start
 
-- Benji pre-provisions your partner record, funded and unfunded test members, point balances, integer partnership IDs, and offer IDs during onboarding.
-- In Pilot, the partnership page shows each partnership's **Partnership ID** (its `uuid_id`) and the Campaigns list shows campaign IDs. Pass the `uuid_id` to [Get Partnership](/api-reference/endpoint/partnerships/get) and use the integer `id` it returns. Benji gives you your integer `partner_id` during onboarding. API keys are on the [Developer](/pilot/developer) page.
+- Benji pre-provisions your partner record, funded and unfunded test members, point balances, partnership IDs, and offer IDs during onboarding.
+- In Pilot, the partnership page shows each partnership's **Partnership ID** (its `uuid_id`) and the Campaigns list shows campaign IDs. Use that `uuid_id` as the partnership ID on [Get Partnership](/api-reference/endpoint/partnerships/get) and on the eligibility endpoints. Benji gives you your integer `partner_id` during onboarding. API keys are on the [Developer](/pilot/developer) page.
 - Pilot does not create members, reset balances, show offer IDs, or show live balances. The Developer page does not show partner, campaign, or partnership IDs.
 - Benji enables these endpoints for your sandbox API key during onboarding and confirms when your key is ready.
 - Access to the [Benji Connect SDK](/connect/initialization).
@@ -167,11 +167,11 @@ The member access token lasts 30 minutes. Track `expiresAt` on the session, and 
   The 30-minute lifetime may change before general availability. Read `access_token_expires_at` from Exchange Token instead of hard-coding the duration.
 </Note>
 
-Exchange returns an integer `user_id`, plus `merchant_id` and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with that integer, `include=partner_status_tiers`, your `x-api-key`, and the member access token. For example, `/users/155`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the same integer `user_id` on `GET /users/{user_id}/products` and on the cart routes under `/users/{user_id}/partners/{partner_id}/cart`.
+Exchange returns `user_id`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's UUID, `include=partner_status_tiers`, your `x-api-key`, and the member access token. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the `user_id` from Exchange Token on `GET /users/{user_id}/products` and on the cart routes under `/users/{user_id}/partners/{partner_id}/cart`.
 
 ```typescript
 const user = await benji<{ user: { partner_status_tiers: { partner_id: number; total_rewards: number; total_rewards_earned: number; total_rewards_redeemed: number }[] } }>(
-  `/users/${session.userId}?include=partner_status_tiers`,
+  `/users/${session.memberUuid}?include=partner_status_tiers`, // the member's UUID
   { memberToken: session.memberToken },
 );
 const balance = user.user.partner_status_tiers.find((row) => row.partner_id === Number(process.env.BENJI_PARTNER_ID));
@@ -185,13 +185,13 @@ const balance = user.user.partner_status_tiers.find((row) => row.partner_id === 
 const partnerships = await benji<{ partnerships: Partnership[] }>("/partnerships");
 ```
 
-**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, `partnership_ids`, and `{partner_id}` on these calls are integers: the `user_id` from Exchange Token, the partnership `id` from List Partnerships (for example `50`), and your integer partner ID. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
+**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, and `partnership_ids` on these calls are UUID strings: the member's UUID and the partnership `uuid_id` from List Partnerships (for example `550e8400-e29b-41d4-a716-446655440000`). `{partner_id}` is the partner ID Benji gives you during onboarding. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
 
 ```typescript
 const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligibility/bulk", {
   method: "POST",
   memberToken: session.memberToken,
-  body: { user_id: session.userId, partnership_ids: partnershipIds.slice(0, 10), campaign_type: 2 },
+  body: { user_id: session.memberUuid, partnership_ids: partnershipUuids.slice(0, 10), campaign_type: 2 },
 });
 ```
 
@@ -199,12 +199,12 @@ For a product page, call [Campaign Eligibility](/api-reference/endpoint/campaign
 
 ```typescript
 const eligibility = await benji<{ campaigns_eligibility: EligibilityRow[] }>(
-  `/partnerships/${partnershipId}/campaigns/eligibility`,
+  `/partnerships/${partnershipUuid}/campaigns/eligibility`,
   {
     method: "POST",
     memberToken: session.memberToken,
     body: {
-      user_id: session.userId,
+      user_id: session.memberUuid,
       campaign_type: 2, // REDEEM
       transaction_context: { offer_ids: ["sku-1", "sku-2"] },
     },
@@ -255,7 +255,7 @@ This is the Partner Marketplace checkout. The cart lives on Benji, keyed by memb
    const pricing = await benji<CartEligibility>(`/partners/${partnerId}/cart_eligibility`, {
      method: "POST",
      memberToken: session.memberToken,
-     body: { user_id: session.userId, coupon_code: couponCode, lines: [...lines.values()] },
+     body: { user_id: session.memberUuid, coupon_code: couponCode, lines: [...lines.values()] },
    });
    ```
 
@@ -286,7 +286,7 @@ After a successful redemption, drop any eligibility and member data you cached, 
 | `401` `redemption_token_user_mismatch` on `POST /transactions/redeem` | The redemption token belongs to a different member | Do not re-run Connect. The member token is still valid |
 | `401` `cart_redemption_token_scope_mismatch` on `POST /transactions/redeem_cart_by_token` | The cart token belongs to a different member | Do not re-run Connect. The member token is still valid |
 | `401` on the API key | Your API key is missing, expired, or revoked | Alert your team. Do not retry |
-| `403` `forbidden_error` | Another member's integer `user_id` on `GET /users/{user_id}`, `GET /users/{user_id}/products`, Campaign Eligibility, Bulk Eligibility, or the cart routes under `/users/{user_id}/partners/{partner_id}/cart`. The path `user_id` is the integer from Exchange Token. Also a partnership you do not own, a blocked link, or an IP outside an allowlist Benji applied | Do not re-run Connect. Fix the IDs |
+| `403` `forbidden_error` | Another member's `user_id` on `GET /users/{user_id}`, `GET /users/{user_id}/products`, Campaign Eligibility, Bulk Eligibility, or the cart routes under `/users/{user_id}/partners/{partner_id}/cart`. Also a partnership you do not own, a blocked link, or an IP outside an allowlist Benji applied | Do not re-run Connect. Fix the IDs |
 | `404` `resource_not_found_error` | A reused single-offer `token` | Do not send that token again |
 | `409` | `out_of_stock`, `quantity_exceeds_stock`, `quantity_exceeds_purchase_limit`, `insufficient_funds`, `cart_redemption_token_scope_mismatch_error`, or `reservation_sold_out_error` | Show the reason. Do not mint a new token to retry the same redeem |
 | `410` `cart_redemption_token_invalid_error` | A reused `cart_redemption_token` | Do not send that token again |

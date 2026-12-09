@@ -57,7 +57,7 @@ Use this endpoint to load offers and prices for a page that lists several partne
 - **Ownership is checked for every ID.** A partnership you do not own, an unknown partnership ID, or another member's `user_id` refuses the whole call with `403` (`forbidden_error`).
 - **Inactive partnerships.** An inactive partnership is not an error. It returns an empty `campaigns_eligibility` row.
 - **Redemption tokens.** Eligible perk rows include `offer_id` and a single-use `redemption_token`. An out-of-stock perk is a row that is not eligible.
-- **Timeouts.** A `504` means the 29 second limit was hit. Do not send the call again. Tokens may already have been issued.
+- **Retries.** A failed call (for example a `504`) can be retried, ideally with a short backoff and fewer partnership IDs. A retry issues new redemption tokens, and tokens from the failed call expire unused. If eligibility fails, let the member retry.
 
 <RequestExample>
 

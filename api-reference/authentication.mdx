@@ -4,7 +4,7 @@ description: 'Authenticating your API requests with the Benji Platform APIs'
 sidebarTitle: 'Authentication'
 ---
 
-Every request to the Benji Platform APIs carries your **partner API key** in the `x-api-key` header. Requests that act on a specific member also carry that member's **access token** in the `Authorization` header.
+Every request to the Benji Platform APIs carries your **partner API key** in the `x-api-key` header. Member endpoints also carry that member's **access token** in the `Authorization` header.
 
 | Credential | Header | Where it comes from | Sent on |
 | --- | --- | --- | --- |
@@ -17,19 +17,19 @@ Every request to the Benji Platform APIs carries your **partner API key** in the
 
 ## General endpoints: partner API key only
 
-General endpoints read your program's configuration and do not act on one member. They need only `x-api-key`.
+These endpoints need only `x-api-key`.
 
 - [Create Connect Token](/connect/create_token)
 - [Exchange Token](/connect/exchange_token)
 - [Get Partnership](/api-reference/endpoint/partnerships/get)
 - [List Partnerships](/api-reference/endpoint/partnerships/list)
 - [Send Trigger Event](/api-reference/endpoint/triggers/send)
+- [Get User](/api-reference/endpoint/users/get). Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned.
 
 ## Member endpoints: partner API key and member access token
 
 Member endpoints price, hold, or spend points for one member. They need **both** `x-api-key` and `Authorization: Bearer <member-access-token>`. A partner API key on its own is refused.
 
-- [Get User](/api-reference/endpoint/users/get)
 - [Get User Products](/api-reference/endpoint/users/products)
 - [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility)
 - [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility)

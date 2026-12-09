@@ -365,3 +365,7 @@ curl --request POST \
 <Tip>
   Evaluating eligibility for a `REDEEM` perk offer issues a new `redemption_token` for every eligible offer. Each token is single-use and lasts 600 seconds (10 minutes). Use it with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem). Request eligibility again if a token expires or has already been consumed.
 </Tip>
+
+<Note>
+  A failed eligibility call (for example `504`) can be retried, ideally with a short backoff. A retry issues new redemption tokens, and tokens from the failed call expire unused. If eligibility fails, let the member retry.
+</Note>

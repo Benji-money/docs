@@ -6,15 +6,11 @@ api: 'GET https://api-staging.withbenji.com/users/{user_id}'
 ---
 
 <Note>
-  This is a member endpoint. It requires both your **partner API key** in the `x-api-key` header and the member's access token in the `Authorization` header. See [API Authentication](/api-reference/authentication).
+  Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
-  Your partner API key. Required together with `Authorization`.
-</ParamField>
-
-<ParamField header="Authorization" type="string" required>
-  `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
+  Your partner API key.
 </ParamField>
 
 <ParamField path="user_id" type="string" required>
@@ -22,18 +18,17 @@ api: 'GET https://api-staging.withbenji.com/users/{user_id}'
 </ParamField>
 
 <ParamField query="include" type="string">
-  `partner_status_tiers` includes each partner's points on `data.user.partner_status_tiers`. Read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed` on the row whose `partner_id` is yours. Send `x-api-key` and the member access token.
+  `partner_status_tiers` includes your program's points on `data.user.partner_status_tiers`. Read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed` on the row whose `partner_id` is yours. Send your partner API key.
 </ParamField>
 
 ### What you can read
 
-- You can read only the member the access token was issued for. Any other `user_id` returns `403` (`forbidden_error`). That is not an expired member token.
-- Put the member's UUID in the path.
+Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. Put the member's UUID in the path.
 
 ### Response
 
 <ResponseField name="user" type="object" required>
-  The requested user object containing all user details including personal information, partner statuses, and merchant associations.
+  The member linked to your program, including personal information and that program's status and merchant fields. Fields for other programs are not returned.
   <Expandable title="properties" defaultOpen="true">
     <ResponseField name="first_name" type="string" required>
       The user's first name.
@@ -89,8 +84,7 @@ api: 'GET https://api-staging.withbenji.com/users/{user_id}'
 ```bash cURL
 curl --request GET \
   --url 'https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58?include=partner_status_tiers' \
-  --header 'x-api-key: <your-partner-api-key>' \
-  --header 'Authorization: Bearer <member-access-token>'
+  --header 'x-api-key: <your-partner-api-key>'
 ```
 
 </RequestExample>
@@ -171,5 +165,5 @@ curl --request GET \
 </ResponseExample>
 
 <Tip>
-This endpoint retrieves detailed information about a specific user, including their loyalty status with all connected partners and merchants.
+This endpoint retrieves a member who is linked to your program. Send your partner API key. Fields for other programs are not returned.
 </Tip>

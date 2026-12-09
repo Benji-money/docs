@@ -160,7 +160,7 @@ export async function exchange(exchangeToken: string, res: Response) {
 }
 ```
 
-From here on, every member call reads `memberUuid` and `memberToken` from the session. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token, but your site should not let one member's page ask about another member in the first place.
+From here on, member endpoints read `memberUuid` and `memberToken` from the session. Get User needs only `memberUuid` and your API key. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token on member endpoints, but your site should not let one member's page ask about another member in the first place.
 
 Member tokens expire. Track `expiresAt` on the session, and treat the member as signed out once that time has passed. There is no refresh route. When one expires, or a member endpoint returns `401`, clear the session and mint a new one: create a Login token, open the SDK, and exchange the new `exchange_token`.
 
@@ -168,12 +168,11 @@ Member tokens expire. Track `expiresAt` on the session, and treat the member as 
   Read `access_token_expires_at` from Exchange Token instead of assuming a fixed lifetime.
 </Note>
 
-Exchange returns the member's `user_uuid`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token, `include=partner_status_tiers`, your `x-api-key`, and the member access token. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the same `user_uuid` on `GET /users/{user_id}/products` and on the cart routes under `/users/{user_id}/partners/{partner_id}/cart`.
+Exchange returns the member's `user_uuid`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the same `user_uuid` on `GET /users/{user_id}/products` and on the cart routes under `/users/{user_id}/partners/{partner_id}/cart`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
 
 ```typescript
 const user = await benji<{ user: { partner_status_tiers: { partner_id: number; total_rewards: number; total_rewards_earned: number; total_rewards_redeemed: number }[] } }>(
-  `/users/${session.memberUuid}?include=partner_status_tiers`, // the member's UUID
-  { memberToken: session.memberToken },
+  `/users/${session.memberUuid}?include=partner_status_tiers`, // the member's user_uuid; x-api-key only
 );
 const balance = user.user.partner_status_tiers.find((row) => row.partner_id === Number(process.env.BENJI_PARTNER_ID));
 ```
@@ -220,6 +219,8 @@ Each row tells you whether the member can redeem the offer (`is_eligible`), why 
 </Tip>
 
 Do not send a user payload (`extra_data`) on eligibility calls. Benji loads the member's balance and tier itself.
+
+A failed eligibility call (for example `504`) can be retried, ideally with a short backoff and fewer IDs per bulk call. A retry issues new redemption tokens, and tokens from the failed call expire unused. If eligibility fails, let the member retry.
 
 ## Step 4: check out
 
@@ -287,7 +288,7 @@ After a successful redemption, drop any eligibility and member data you cached, 
 | `401` `redemption_token_user_mismatch` on `POST /transactions/redeem` | The redemption token belongs to a different member | Do not re-run Connect. The member token is still valid |
 | `401` `cart_redemption_token_scope_mismatch` on `POST /transactions/redeem_cart_by_token` | The cart token belongs to a different member | Do not re-run Connect. The member token is still valid |
 | `401` on the API key | Your API key is missing, expired, or revoked | Alert your team. Do not retry |
-| `403` `forbidden_error` | Another member's `user_id` on `GET /users/{user_id}`, `GET /users/{user_id}/products`, Campaign Eligibility, Bulk Eligibility, Cart Eligibility, or the cart routes under `/users/{user_id}/partners/{partner_id}/cart`. Also a partnership you do not own, a blocked link, or an IP outside an allowlist Benji applied | Do not re-run Connect. Fix the IDs |
+| `403` `forbidden_error` | Another member's `user_id` on `GET /users/{user_id}/products`, Campaign Eligibility, Bulk Eligibility, Cart Eligibility, or the cart routes under `/users/{user_id}/partners/{partner_id}/cart`. Also a partnership you do not own, a blocked link, or an IP outside an allowlist Benji applied | Do not re-run Connect. Fix the IDs |
 | `404` `resource_not_found_error` | A reused single-offer `token` | Do not send that token again |
 | `409` | `out_of_stock`, `quantity_exceeds_stock`, `quantity_exceeds_purchase_limit`, `insufficient_funds`, `cart_redemption_token_scope_mismatch_error`, or `reservation_sold_out_error` | Show the reason. Do not mint a new token to retry the same redeem |
 | `410` `cart_redemption_token_invalid_error` | A reused `cart_redemption_token` | Do not send that token again |
@@ -295,9 +296,10 @@ After a successful redemption, drop any eligibility and member data you cached, 
 | `429` | Returned before Benji processes the request, so the redemption token is not used | Back off and retry the same request with the same token. The token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token |
 | `500` | Benji failed the request | Retry only when the call is safe to repeat. Redeem is not |
 | `502` | `reservation_rebook_failed_error`, `cart_redemption_token_service_error`, or an upstream failure | Do not mint a new redemption token |
-| `504` | The 29 second limit | Do not send the call again. On bulk eligibility, tokens may already be issued |
+| `504` on eligibility | The call failed | Retry, ideally with a short backoff and fewer IDs on a bulk call. A retry issues new redemption tokens, and tokens from the failed call expire unused. If eligibility fails, let the member retry |
+| `504` on redeem | The call failed or timed out | Do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through |
 
-Redeem requests have no client idempotency key. The single-use token is what stops a double charge. After `504` or `400` (`external_transaction_error`), do not call eligibility again for a new token. Debit or fulfillment may already have finished.
+Redeem requests have no client idempotency key. The single-use token is what stops a double charge. After a failed or timed-out redeem, including `504` or `400` (`external_transaction_error`), do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through. Debit or fulfillment may already have finished.
 
 Do not call `GET /transactions/{id}` after a timeout. It allows `SUPER_ADMIN` only and returns `403` (`forbidden_error`) to partners. `failure_code` and `failure_source` are redacted. Check claims with [Get User Products](/api-reference/endpoint/users/products) and the balance from `GET /users/{user_id}?include=partner_status_tiers`. A missing claim does not prove that no debit occurred. `POST /transactions/redeem` emits `reward_transaction_created` only on `200`. Other outcomes emit `reward_transaction_status_changed`. `POST /transactions/redeem_cart_by_token` does not emit `reward_transaction_created`. It emits `cart_redeemed` (`entity_type` 4, `event_data.reward_transaction_ids`).
 

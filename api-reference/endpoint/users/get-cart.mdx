@@ -26,7 +26,7 @@ Path `{user_id}` and `{partner_id}` are UUIDs. Responses use `user_uuid`, `partn
 </ParamField>
 
 <ParamField path="partner_id" type="string" required>
-  The partner UUID. A member has one active cart per partner.
+  The partner UUID. A member has one active cart per partner. Benji gives you this UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list).
 </ParamField>
 
 ### Response
@@ -92,9 +92,9 @@ A member with no active cart still returns `200`, with `cart` set to `null`.
 
 Every cart route can return:
 
-- `401` when the API key or member access token is bad.
-- `403` `forbidden_error` when the member does not match the path.
-- `404` `resource_not_found_error`.
+- `401` when the `x-api-key` or member token is missing, bad, or expired. The body is `{"message":"Unauthorized"}` and has no `code`.
+- `403` `forbidden_error`: `Access forbidden. Insufficient permissions.` The member does not match the path.
+- `404` `resource_not_found_error`: `user <user_uuid> does not exist.`, `partner <partner_uuid> does not exist.`, or `partnership <partnership_uuid> does not exist.` The subject is lowercase.
 
 <RequestExample>
 
@@ -154,15 +154,37 @@ curl --request GET \
 }
 ```
 
+```json 401
+{
+  "message": "Unauthorized"
+}
+```
+
 ```json 403
 {
-  "code": "forbidden_error"
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
 }
 ```
 
 ```json 404
 {
-  "code": "resource_not_found_error"
+  "code": "resource_not_found_error",
+  "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partner c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
 }
 ```
 

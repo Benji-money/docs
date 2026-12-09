@@ -22,7 +22,7 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 </ParamField>
 
 <ParamField path="partner_id" type="string" required>
-  The partner UUID. A member has one active cart per partner. The first item added creates that active cart. There is no separate create-cart call.
+  The partner UUID. A member has one active cart per partner. The first item added creates that active cart. There is no separate create-cart call. Benji gives you this UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list).
 </ParamField>
 
 <ParamField body="partnership_id" type="string" required>
@@ -222,8 +222,28 @@ curl --request POST \
 
 ```json 400
 {
+  "code": "invalid_request_parameters",
+  "message": "{'partnership_id': ['Missing data for required field.']}"
+}
+```
+
+```json 400
+{
   "code": "cart_missing_redemption_token_error",
   "message": "Missing redemption token."
+}
+```
+
+```json 401
+{
+  "message": "Unauthorized"
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
 }
 ```
 
@@ -231,6 +251,20 @@ curl --request POST \
 {
   "code": "resource_not_found_error",
   "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partner c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
 }
 ```
 
@@ -264,7 +298,15 @@ curl --request POST \
 
 ```json 422
 {
-  "code": "cart_item_not_redeemable_error"
+  "code": "cart_item_not_redeemable_error",
+  "message": "Token payload does not include required offer redemption data."
+}
+```
+
+```json 422
+{
+  "code": "gift_limit_reached",
+  "message": "You've reached the gift limit for this offer. Additional items must be for you."
 }
 ```
 

@@ -18,11 +18,11 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
 </ParamField>
 
 <ParamField header="X-Fingerprint-Visitor-Id" type="string">
-  The Fingerprint visitor ID of the device the cart owner is redeeming from. Send it together with `X-Fingerprint-Event-Id` to register the device against the cart owner and attach it to the redemption transactions. Blank values are ignored.
+  Optional. Both `X-Fingerprint-Visitor-Id` and `X-Fingerprint-Event-Id` are needed to register a device. Blank values are ignored. A missing or bad value never fails the request.
 </ParamField>
 
 <ParamField header="X-Fingerprint-Event-Id" type="string">
-  The Fingerprint event ID of the request that identified the device. Send it together with `X-Fingerprint-Visitor-Id`. Blank values are ignored.
+  Optional. Both `X-Fingerprint-Visitor-Id` and `X-Fingerprint-Event-Id` are needed to register a device. Blank values are ignored. A missing or bad value never fails the request.
 </ParamField>
 
 <Note>
@@ -134,6 +134,12 @@ curl --request POST \
 
 ```json 401
 {
+  "message": "Unauthorized"
+}
+```
+
+```json 401
+{
   "code": "cart_redemption_token_scope_mismatch",
   "message": "Unauthorized."
 }
@@ -148,6 +154,27 @@ curl --request POST \
 
 ```json 404
 {
+  "code": "resource_not_found_error",
+  "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partner c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
+}
+```
+
+```json 404
+{
   "code": "cart_redemption_token_not_found_error",
   "message": "Cart redemption token 8c2d7a14-5e0b-4b7f-a1d9-3e6f0c9b2a58 does not exist."
 }
@@ -156,7 +183,7 @@ curl --request POST \
 ```json 410
 {
   "code": "cart_redemption_token_invalid_error",
-  "message": "Cart redemption token is invalid, expired, or already consumed."
+  "message": "Redemption token is invalid, expired, or already consumed."
 }
 ```
 

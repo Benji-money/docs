@@ -39,7 +39,7 @@ The rule that drives the whole design: **the browser never holds a Benji credent
 ## Before you start
 
 - Benji pre-provisions your partner record, funded and unfunded test members, point balances, partnership IDs, and offer IDs during onboarding.
-- In Pilot, the partnership page shows each partnership's **Partnership ID** (its `uuid_id`) and the Campaigns list shows campaign IDs. Use that `uuid_id` as the partnership ID on [Get Partnership](/api-reference/endpoint/partnerships/get) and on the eligibility endpoints. Benji gives you your integer `partner_id` during onboarding. API keys are on the [Developer](/pilot/developer) page.
+- In Pilot, the partnership page shows each partnership's **Partnership ID** (its `uuid_id`) and the Campaigns list shows campaign IDs. Use that `uuid_id` as the partnership ID on [Get Partnership](/api-reference/endpoint/partnerships/get) and on the eligibility endpoints. Benji gives you your partner UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list). API keys are on the [Developer](/pilot/developer) page.
 - Pilot does not create members, reset balances, show offer IDs, or show live balances. The Developer page does not show partner, campaign, or partnership IDs.
 - Benji enables these endpoints for your sandbox API key during onboarding and confirms when your key is ready.
 - Access to the [Benji Connect SDK](/connect/initialization).
@@ -185,7 +185,7 @@ const balance = user.user.partner_status_tiers.find((row) => row.partner_id === 
 const partnerships = await benji<{ partnerships: Partnership[] }>("/partnerships");
 ```
 
-**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, and `partnership_ids` on these calls are UUID strings: the member's `user_uuid` from Exchange Token and the partnership `uuid_id` from List Partnerships (for example `550e8400-e29b-41d4-a716-446655440000`). `{partner_id}` on [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) is the integer partner ID Benji gives you during onboarding. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` use the partner UUID in that path segment instead. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
+**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, and `partnership_ids` on these calls are UUID strings: the member's `user_uuid` from Exchange Token and the partnership `uuid_id` from List Partnerships (for example `550e8400-e29b-41d4-a716-446655440000`). `{partner_id}` on [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) and on the cart routes is the partner UUID. Benji gives you that UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list). For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
 
 ```typescript
 const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligibility/bulk", {
@@ -254,7 +254,7 @@ This is the Partner Marketplace checkout. The cart lives on Benji, keyed by the 
      lines.set(lineId, { line_id: lineId, partnership_id: item.partnership_uuid, offer_id: item.offer_id, quantity: 1 });
    }
 
-   const pricing = await benji<CartEligibility>(`/partners/${partnerId}/cart_eligibility`, {
+   const pricing = await benji<CartEligibility>(`/partners/${partnerUuid}/cart_eligibility`, { // partner UUID from onboarding or List Partnerships
      method: "POST",
      memberToken: session.memberToken,
      body: { user_id: session.memberUuid, coupon_code: couponCode, lines: [...lines.values()] },

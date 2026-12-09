@@ -19,8 +19,8 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
   `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
 </ParamField>
 
-<ParamField path="partner_id" type="integer" required>
-  Your Benji partner ID (the `partner_id` returned on your partnerships by [List Partnerships](/api-reference/endpoint/partnerships/list)). The partner is read from the path only; do not send `partner_id` in the body.
+<ParamField path="partner_id" type="string" required>
+  The partner UUID. Benji gives you this UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list). The partner is read from the path only; do not send `partner_id` in the body.
 </ParamField>
 
 <ParamField body="user_id" type="string" required>
@@ -127,7 +127,7 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
 
 ```bash cURL
 curl --request POST \
-  --url https://api-staging.withbenji.com/partners/61/cart_eligibility \
+  --url https://api-staging.withbenji.com/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart_eligibility \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <member-access-token>' \
@@ -179,10 +179,37 @@ curl --request POST \
 }
 ```
 
+```json 401
+{
+  "message": "Unauthorized"
+}
+```
+
 ```json 403
 {
   "code": "forbidden_error",
   "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partner c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
 }
 ```
 

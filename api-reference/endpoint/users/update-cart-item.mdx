@@ -24,7 +24,7 @@ Updates gift fields on one cart item. This endpoint cannot change the quantity o
 </ParamField>
 
 <ParamField path="partner_id" type="string" required>
-  The partner UUID.
+  The partner UUID. Benji gives you this UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list).
 </ParamField>
 
 <ParamField path="cart_item_id" type="string" required>
@@ -51,15 +51,15 @@ Updates gift fields on one cart item. This endpoint cannot change the quantity o
 
 ### Errors
 
-- `401` when the API key or member access token is bad.
-- `403` `forbidden_error` when the member does not match the path.
-- `404` `resource_not_found_error`.
-- `404` `cart_item_not_found_error`.
-- `409` `quantity_exceeds_purchase_limit`.
-- `422` `cart_item_not_giftable_error`.
-- `422` `cart_gift_validation_error`.
-- `422` `personal_limit_reached`.
-- `422` `gift_limit_reached`.
+- `401` when the `x-api-key` or member token is missing, bad, or expired. The body is `{"message":"Unauthorized"}` and has no `code`.
+- `403` `forbidden_error`: `Access forbidden. Insufficient permissions.` The member does not match the path.
+- `404` `resource_not_found_error`: `user <user_uuid> does not exist.`, `partner <partner_uuid> does not exist.`, or `partnership <partnership_uuid> does not exist.`
+- `404` `cart_item_not_found_error`: `cart_item <cart_item_id> does not exist.`
+- `409` `quantity_exceeds_purchase_limit`: `You've exceeded the allowed quantity for this offer.`
+- `422` `cart_item_not_giftable_error`: `This cart item is not giftable.`
+- `422` `cart_gift_validation_error` is one of: `This offer is not giftable.`, `Gift recipient name and email are required when is_gift is 1.`, `Gift recipient name must not be blank.`, `Gift recipient email must not be blank.`, `Gift recipient email must be valid.`
+- `422` `personal_limit_reached`: `You've reached the personal limit for this offer. Additional items must be gifts.`
+- `422` `gift_limit_reached`: `You've reached the gift limit for this offer. Additional items must be for you.`
 
 <RequestExample>
 
@@ -116,21 +116,107 @@ curl --request PUT \
 }
 ```
 
+```json 401
+{
+  "message": "Unauthorized"
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
 ```json 404
 {
-  "code": "cart_item_not_found_error"
+  "code": "resource_not_found_error",
+  "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partner c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "cart_item_not_found_error",
+  "message": "cart_item 0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42 does not exist."
+}
+```
+
+```json 409
+{
+  "code": "quantity_exceeds_purchase_limit",
+  "message": "You've exceeded the allowed quantity for this offer."
 }
 ```
 
 ```json 422
 {
-  "code": "cart_item_not_giftable_error"
+  "code": "cart_item_not_giftable_error",
+  "message": "This cart item is not giftable."
 }
 ```
 
 ```json 422
 {
-  "code": "gift_limit_reached"
+  "code": "cart_gift_validation_error",
+  "message": "This offer is not giftable."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient name and email are required when is_gift is 1."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient name must not be blank."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient email must not be blank."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient email must be valid."
+}
+```
+
+```json 422
+{
+  "code": "personal_limit_reached",
+  "message": "You've reached the personal limit for this offer. Additional items must be gifts."
+}
+```
+
+```json 422
+{
+  "code": "gift_limit_reached",
+  "message": "You've reached the gift limit for this offer. Additional items must be for you."
 }
 ```
 

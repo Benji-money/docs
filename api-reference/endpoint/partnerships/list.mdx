@@ -14,7 +14,7 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 </ParamField>
 
 <ParamField query="partner_ids" type="string">
-  A comma-separated list of partner IDs. When provided, only partnerships associated with these partners are returned.
+  A comma-separated list of partner UUIDs (`partner_uuid` values). When provided, only partnerships for these partners are returned. Benji gives you the partner UUID during onboarding. A partner with at least one partnership can also read it from `partnerships[].partner_uuid` in this response.
 </ParamField>
 
 <ParamField query="merchant_ids" type="string">
@@ -70,6 +70,10 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 
     <ResponseField name="partner_id" type="integer">
       The identifier of the partner in this partnership. When present, this is a positive integer.
+    </ResponseField>
+
+    <ResponseField name="partner_uuid" type="string">
+      The partner UUID. Benji gives you this UUID during onboarding. Use it as `partner_id` on cart routes and on [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility).
     </ResponseField>
 
     <ResponseField name="is_active" type="integer">
@@ -195,7 +199,7 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 
 ```bash cURL
 curl --request GET \
-  --url 'https://api-staging.withbenji.com/partnerships?partner_ids=61&include=inactive,campaigns' \
+  --url 'https://api-staging.withbenji.com/partnerships?partner_ids=c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90&include=inactive,campaigns' \
   --header 'x-api-key: <your-partner-api-key>'
 ```
 
@@ -217,6 +221,7 @@ curl --request GET \
         "merchant_id": 1,
         "related_partner_id": null,
         "partner_id": 61,
+        "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
         "is_active": 1,
         "is_deleted": 0,
         "owner_id": 5,

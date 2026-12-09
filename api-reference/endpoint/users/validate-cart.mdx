@@ -18,11 +18,11 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 </ParamField>
 
 <ParamField header="X-Fingerprint-Visitor-Id" type="string">
-  The Fingerprint visitor ID of the device the cart owner is using. Send it together with `X-Fingerprint-Event-Id` to register the device against the cart owner. Blank values are ignored.
+  Optional. Both `X-Fingerprint-Visitor-Id` and `X-Fingerprint-Event-Id` are needed to register a device. Blank values are ignored. A missing or bad value never fails the request.
 </ParamField>
 
 <ParamField header="X-Fingerprint-Event-Id" type="string">
-  The Fingerprint event ID of the request that identified the device. Send it together with `X-Fingerprint-Visitor-Id`. Blank values are ignored.
+  Optional. Both `X-Fingerprint-Visitor-Id` and `X-Fingerprint-Event-Id` are needed to register a device. Blank values are ignored. A missing or bad value never fails the request.
 </ParamField>
 
 <ParamField path="user_id" type="string" required>
@@ -30,7 +30,7 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 </ParamField>
 
 <ParamField path="partner_id" type="string" required>
-  The partner UUID. A member has one active cart per partner.
+  The partner UUID. A member has one active cart per partner. Benji gives you this UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list).
 </ParamField>
 
 <ParamField body="coupon_code" type="string">
@@ -51,7 +51,11 @@ A request that breaks one of these rules returns `403` (`forbidden_error`) and d
 ### Response
 
 <ResponseField name="cart" type="object" required>
-  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Get Cart](/api-reference/endpoint/users/get-cart): `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`. A `409` for an ineligible item includes `offer_id` in the body.
+  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Get Cart](/api-reference/endpoint/users/get-cart): `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`.
+
+  A `409` for an ineligible item includes `offer_id`. `out_of_stock`, `quantity_exceeds_stock`, and `quantity_exceeds_purchase_limit` use the messages in the examples below. These eligibility codes use `This cart item is not eligible.` and `offer_id`: `incomplete_transaction_context`, `transaction_amount_condition_failed`, `item_price_condition_failed`, `product_condition_failed`, `status_tier_condition_failed`, `custom_attribute_condition_failed`, `transaction_session_incomplete`, `user_limit_exceeded`, `user_limit_minimum_not_met`, `insufficient_funds`, `session_expired`, `user_blocked`.
+
+  `cart_not_found_error` is `cart user_id=<user_id>, partner_id=<partner_id> does not exist.` The message prints integers even when the request sent UUIDs. `cart_validation_eligibility_service_error` is `Failed to validate cart eligibility for partnership_id=<id>`.
 </ResponseField>
 
 <ResponseField name="cart_redemption_token" type="string" required>
@@ -112,10 +116,44 @@ curl --request POST \
 }
 ```
 
+```json 401
+{
+  "message": "Unauthorized"
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partner c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
+}
+```
+
 ```json 404
 {
   "code": "cart_not_found_error",
-  "message": "cart user_id=9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58, partner_id=c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+  "message": "cart user_id=<user_id>, partner_id=<partner_id> does not exist."
 }
 ```
 
@@ -127,6 +165,30 @@ curl --request POST \
 }
 ```
 
+```json 409
+{
+  "code": "quantity_exceeds_stock",
+  "message": "The requested quantity isn't available. Please reduce your selection.",
+  "offer_id": "sku-1"
+}
+```
+
+```json 409
+{
+  "code": "quantity_exceeds_purchase_limit",
+  "message": "You've exceeded the allowed quantity for this offer.",
+  "offer_id": "sku-1"
+}
+```
+
+```json 409
+{
+  "code": "insufficient_funds",
+  "message": "This cart item is not eligible.",
+  "offer_id": "sku-1"
+}
+```
+
 ```json 422
 {
   "code": "cart_gift_validation_error",
@@ -134,10 +196,38 @@ curl --request POST \
 }
 ```
 
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient name and email are required when is_gift is 1."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient name must not be blank."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient email must not be blank."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient email must be valid."
+}
+```
+
 ```json 500
 {
   "code": "cart_validation_eligibility_service_error",
-  "message": "Failed to validate cart eligibility for partnership_id=550e8400-e29b-41d4-a716-446655440000"
+  "message": "Failed to validate cart eligibility for partnership_id=<id>"
 }
 ```
 

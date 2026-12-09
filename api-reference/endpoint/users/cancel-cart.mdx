@@ -24,7 +24,7 @@ Cancels the member's active cart for the partner. The response cart has `status`
 </ParamField>
 
 <ParamField path="partner_id" type="string" required>
-  The partner UUID.
+  The partner UUID. Benji gives you this UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list).
 </ParamField>
 
 ### Response
@@ -35,10 +35,10 @@ Cancels the member's active cart for the partner. The response cart has `status`
 
 ### Errors
 
-- `401` when the API key or member access token is bad.
-- `403` `forbidden_error` when the member does not match the path.
-- `404` `resource_not_found_error`.
-- `404` `cart_not_found_error` when there is no active cart.
+- `401` when the `x-api-key` or member token is missing, bad, or expired. The body is `{"message":"Unauthorized"}` and has no `code`.
+- `403` `forbidden_error`: `Access forbidden. Insufficient permissions.` The member does not match the path.
+- `404` `resource_not_found_error`: `user <user_uuid> does not exist.`, `partner <partner_uuid> does not exist.`, or `partnership <partnership_uuid> does not exist.`
+- `404` `cart_not_found_error` when there is no active cart: `cart user_id=<user_id>, partner_id=<partner_id> does not exist.` The message prints integers even when the request sent UUIDs.
 
 <RequestExample>
 
@@ -71,10 +71,44 @@ curl --request DELETE \
 }
 ```
 
+```json 401
+{
+  "message": "Unauthorized"
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partner c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
+}
+```
+
 ```json 404
 {
   "code": "cart_not_found_error",
-  "message": "cart user_id=9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58, partner_id=c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+  "message": "cart user_id=<user_id>, partner_id=<partner_id> does not exist."
 }
 ```
 

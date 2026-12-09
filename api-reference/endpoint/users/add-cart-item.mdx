@@ -21,8 +21,8 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
   The member's `user_uuid` from [Exchange Token](/connect/exchange_token). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
 </ParamField>
 
-<ParamField path="partner_id" type="integer" required>
-  The Benji Platform identifier of the partner the cart belongs to. A user has one active cart per partner.
+<ParamField path="partner_id" type="string" required>
+  The partner UUID. A member has one active cart per partner. The first item added creates that active cart. There is no separate create-cart call.
 </ParamField>
 
 <ParamField body="partnership_id" type="string" required>
@@ -30,7 +30,7 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 </ParamField>
 
 <ParamField body="redemption_token" type="string" required>
-  The `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). This is the same token used by [Redeem by Token](/api-reference/endpoint/transactions/redeem). It lasts 600 seconds (10 minutes), must have been issued for the same `user_id`, `partner_id`, and `partnership_id`, and cannot be empty. Adding an item to a cart does not consume the token.
+  The `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). This is the same token used by [Redeem by Token](/api-reference/endpoint/transactions/redeem). It lasts 600 seconds (10 minutes), must have been issued for the same member, partner, and partnership, and cannot be empty. Adding an item to a cart does not consume the token.
 </ParamField>
 
 <ParamField body="quantity" type="integer" default="1">
@@ -55,7 +55,7 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 - `partner_id` in the path must be your partner, and the member must be linked to your program. A blocked link does not count.
 - The redemption token's partnership must belong to the partner in the path.
 
-A request that breaks one of these rules returns `403` and does not change the cart.
+A request that breaks one of these rules returns `403` (`forbidden_error`) and does not change the cart. A bad API key or member access token returns `401`. An unknown member returns `404` (`resource_not_found_error`).
 
 ### Response
 
@@ -67,12 +67,12 @@ A request that breaks one of these rules returns `403` and does not change the c
       UUID identifier of the cart.
     </ResponseField>
 
-    <ResponseField name="user_id" type="string" required>
+    <ResponseField name="user_uuid" type="string" required>
       The UUID of the member who owns the cart.
     </ResponseField>
 
-    <ResponseField name="partner_id" type="integer" required>
-      The Benji Platform identifier of the partner the cart belongs to.
+    <ResponseField name="partner_uuid" type="string" required>
+      The UUID of the partner the cart belongs to.
     </ResponseField>
 
     <ResponseField name="status" type="integer" required>
@@ -98,14 +98,14 @@ A request that breaks one of these rules returns `403` and does not change the c
     </ResponseField>
 
     <ResponseField name="items" type="array">
-      The items in the cart.
+      The items in the cart. Each row is one unit, so a quantity of 3 is three rows.
 
       <Expandable title="cart item properties">
         <ResponseField name="id" type="string" required>
           UUID identifier of the cart item.
         </ResponseField>
 
-        <ResponseField name="partnership_id" type="string" required>
+        <ResponseField name="partnership_uuid" type="string" required>
           The UUID of the partnership the offer belongs to.
         </ResponseField>
 
@@ -169,7 +169,7 @@ A request that breaks one of these rules returns `403` and does not change the c
 
 ```bash cURL
 curl --request POST \
-  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/61/cart/items \
+  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/items \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <user-access-token>' \
@@ -190,8 +190,8 @@ curl --request POST \
     "data": {
         "cart": {
             "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
-            "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
-            "partner_id": 61,
+            "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+            "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "status": 1,
             "coupon_code": null,
             "created_date": "2026-12-02T15:04:11.482913+00:00",
@@ -199,7 +199,7 @@ curl --request POST \
             "items": [
                 {
                     "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
-                    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+                    "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                     "offer_id": "sku-1",
                     "merchant_id": 93,
                     "eligible_price_cents": 450,
@@ -259,6 +259,12 @@ curl --request POST \
 {
   "code": "personal_limit_reached",
   "message": "You've reached the personal limit for this offer. Additional items must be gifts."
+}
+```
+
+```json 422
+{
+  "code": "cart_item_not_redeemable_error"
 }
 ```
 

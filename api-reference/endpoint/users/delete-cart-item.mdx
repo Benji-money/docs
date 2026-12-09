@@ -1,0 +1,91 @@
+---
+title: "Delete Cart Item"
+description: "Remove one item from a member's active cart"
+sidebarTitle: "Delete Cart Item"
+api: "DELETE https://api-staging.withbenji.com/users/{user_id}/partners/{partner_id}/cart/items/{cart_item_id}"
+---
+
+Removes one cart item and returns the updated cart. If it was the last item, `items` is `[]` and the cart stays active.
+
+<Note>
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication).
+</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
+</ParamField>
+
+<ParamField path="user_id" type="string" required>
+  The member's UUID (`user_uuid` from [Exchange Token](/connect/exchange_token)). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
+</ParamField>
+
+<ParamField path="partner_id" type="string" required>
+  The partner UUID.
+</ParamField>
+
+<ParamField path="cart_item_id" type="string" required>
+  UUID of the cart item (`items[].id` from [Get Cart](/api-reference/endpoint/users/get-cart)).
+</ParamField>
+
+### Response
+
+<ResponseField name="cart" type="object" required>
+  The cart after the item is removed. Fields match [Get Cart](/api-reference/endpoint/users/get-cart). `status` stays `1` when the last item is removed.
+</ResponseField>
+
+### Errors
+
+- `401` when the API key or member access token is bad.
+- `403` `forbidden_error` when the member does not match the path.
+- `404` `resource_not_found_error`.
+- `404` `cart_not_found_error`.
+- `404` `cart_item_not_found_error`.
+
+<RequestExample>
+
+```bash cURL
+curl --request DELETE \
+  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/items/0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42 \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --header 'Authorization: Bearer <member-access-token>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "code": "ok",
+  "data": {
+    "cart": {
+      "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
+      "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+      "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
+      "status": 1,
+      "coupon_code": null,
+      "created_date": "2026-12-02T15:04:11.482913+00:00",
+      "last_item_activity_at": "2026-12-02T15:04:11.601227+00:00",
+      "items": []
+    }
+  }
+}
+```
+
+```json 404
+{
+  "code": "cart_not_found_error"
+}
+```
+
+```json 404
+{
+  "code": "cart_item_not_found_error"
+}
+```
+
+</ResponseExample>

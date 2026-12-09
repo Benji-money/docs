@@ -116,7 +116,11 @@
             "pages": [
               "api-reference/endpoint/users/get",
               "api-reference/endpoint/users/products",
+              "api-reference/endpoint/users/get-cart",
               "api-reference/endpoint/users/add-cart-item",
+              "api-reference/endpoint/users/update-cart-item",
+              "api-reference/endpoint/users/delete-cart-item",
+              "api-reference/endpoint/users/cancel-cart",
               "api-reference/endpoint/users/validate-cart"
             ]
           },

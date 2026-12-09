@@ -168,7 +168,7 @@ Member tokens expire. Track `expiresAt` on the session, and treat the member as 
   Read `access_token_expires_at` from Exchange Token instead of assuming a fixed lifetime.
 </Note>
 
-Exchange returns the member's `user_uuid`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the same `user_uuid` on `GET /users/{user_id}/products` and on the cart routes under `/users/{user_id}/partners/{partner_id}/cart`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
+Exchange returns the member's `user_uuid`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
 
 ```typescript
 const user = await benji<{ user: { partner_status_tiers: { partner_id: number; total_rewards: number; total_rewards_earned: number; total_rewards_redeemed: number }[] } }>(
@@ -185,7 +185,7 @@ const balance = user.user.partner_status_tiers.find((row) => row.partner_id === 
 const partnerships = await benji<{ partnerships: Partnership[] }>("/partnerships");
 ```
 
-**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, and `partnership_ids` on these calls are UUID strings: the member's `user_uuid` from Exchange Token and the partnership `uuid_id` from List Partnerships (for example `550e8400-e29b-41d4-a716-446655440000`). `{partner_id}` is the partner ID Benji gives you during onboarding. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
+**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, and `partnership_ids` on these calls are UUID strings: the member's `user_uuid` from Exchange Token and the partnership `uuid_id` from List Partnerships (for example `550e8400-e29b-41d4-a716-446655440000`). `{partner_id}` on [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) is the integer partner ID Benji gives you during onboarding. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` use the partner UUID in that path segment instead. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
 
 ```typescript
 const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligibility/bulk", {
@@ -240,18 +240,18 @@ const { reward_transaction } = await benji<RedeemResult>("/transactions/redeem",
 
 ### Cart: add, price, validate, redeem
 
-This is the Partner Marketplace checkout. The cart lives on Benji, keyed by member and partner.
+This is the Partner Marketplace checkout. The cart lives on Benji, keyed by the member UUID and the partner UUID. There is no create-cart endpoint: [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) creates the active cart on the first item. There is no coupon endpoint.
 
-1. **Add.** For each offer, get a fresh `redemption_token` from eligibility and call [Add Item to Cart](/api-reference/endpoint/users/add-cart-item).
+1. **Add.** For each offer, get a fresh `redemption_token` from eligibility and call [Add Item to Cart](/api-reference/endpoint/users/add-cart-item). Path `{user_id}` and `{partner_id}` are both UUIDs. Each cart item row is one unit.
 2. **Price.** To show live cart prices, including quantity limits and a coupon applied once across the cart, call [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) with one line per partnership and offer. Partner Marketplace builds its lines like this:
 
    ```typescript
    const lines = new Map<string, CartLine>();
    for (const item of cart.items) {
-     const lineId = `${item.partnership_id}:${item.offer_id}`;
+     const lineId = `${item.partnership_uuid}:${item.offer_id}`;
      const line = lines.get(lineId);
      if (line) { line.quantity += 1; continue; }
-     lines.set(lineId, { line_id: lineId, partnership_id: item.partnership_id, offer_id: item.offer_id, quantity: 1 });
+     lines.set(lineId, { line_id: lineId, partnership_id: item.partnership_uuid, offer_id: item.offer_id, quantity: 1 });
    }
 
    const pricing = await benji<CartEligibility>(`/partners/${partnerId}/cart_eligibility`, {
@@ -261,7 +261,7 @@ This is the Partner Marketplace checkout. The cart lives on Benji, keyed by memb
    });
    ```
 
-3. **Validate.** Call [Validate Cart](/api-reference/endpoint/users/validate-cart) when the member clicks checkout. It re-checks every item and returns a `cart_redemption_token` that lasts 10 minutes. To remove a coupon that was applied earlier, send `coupon_code: ""`; leaving the field out keeps the coupon stored on the cart.
+3. **Validate.** Call [Validate Cart](/api-reference/endpoint/users/validate-cart) when the member clicks checkout. It re-checks every item and returns a `cart_redemption_token` that lasts 10 minutes. `coupon_code` applies a coupon, `""` clears it, and omitting the field keeps the coupon already stored on the cart. A `409` for an ineligible item includes `offer_id`.
 4. **Redeem.** Pass the `cart_redemption_token` to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). Check `status` and each entry of `results`: a cart can fail as a whole, and each failed item carries an `error_code`.
 
 ```typescript

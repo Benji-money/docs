@@ -1,0 +1,169 @@
+---
+title: "Get Cart"
+description: "Read a member's active cart for a partner"
+sidebarTitle: "Get Cart"
+api: "GET https://api-staging.withbenji.com/users/{user_id}/partners/{partner_id}/cart"
+---
+
+There is no endpoint to create a cart. [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) creates the active cart when the first item is added. There is no coupon endpoint. On [Validate Cart](/api-reference/endpoint/users/validate-cart), `coupon_code` applies a coupon, `""` clears it, and omitting `coupon_code` keeps the coupon already stored on the cart.
+
+Path `{user_id}` and `{partner_id}` are UUIDs. Responses use `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`.
+
+<Note>
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication).
+</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
+</ParamField>
+
+<ParamField path="user_id" type="string" required>
+  The member's UUID (`user_uuid` from [Exchange Token](/connect/exchange_token)). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
+</ParamField>
+
+<ParamField path="partner_id" type="string" required>
+  The partner UUID. A member has one active cart per partner.
+</ParamField>
+
+### Response
+
+A member with no active cart still returns `200`, with `cart` set to `null`.
+
+<ResponseField name="cart" type="object">
+  The member's active cart, or `null` when there is no active cart.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ResponseField name="id" type="string" required>
+      UUID of the cart.
+    </ResponseField>
+    <ResponseField name="user_uuid" type="string" required>
+      UUID of the member who owns the cart.
+    </ResponseField>
+    <ResponseField name="partner_uuid" type="string" required>
+      UUID of the partner the cart belongs to.
+    </ResponseField>
+    <ResponseField name="status" type="integer" required>
+      Cart status.
+
+      <Expandable title="possible cart status values" type="enum">
+        - **ACTIVE (1)** <br />
+        - **CANCELLED (2)** <br />
+        - **CHECKED_OUT (3)**
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="coupon_code" type="string">
+      The coupon code stored on the cart, if any.
+    </ResponseField>
+    <ResponseField name="created_date" type="string">
+      When the cart was created, in ISO 8601 format.
+    </ResponseField>
+    <ResponseField name="last_item_activity_at" type="string">
+      When the cart items last changed, in ISO 8601 format.
+    </ResponseField>
+    <ResponseField name="items" type="array">
+      Cart items. Each row is one unit, so a quantity of 3 is three rows.
+
+      <Expandable title="cart item properties">
+        <ResponseField name="id" type="string" required>UUID of the cart item.</ResponseField>
+        <ResponseField name="partnership_uuid" type="string" required>UUID of the partnership the offer belongs to.</ResponseField>
+        <ResponseField name="offer_id" type="string" required>The offer identifier.</ResponseField>
+        <ResponseField name="merchant_id" type="integer">The merchant that provides the offer.</ResponseField>
+        <ResponseField name="eligible_price_cents" type="integer" required>The item price in cents.</ResponseField>
+        <ResponseField name="currency" type="string">The currency of the price.</ResponseField>
+        <ResponseField name="redemption_token" type="string" required>The perk redemption token the item was added with.</ResponseField>
+        <ResponseField name="eligibility_campaign_id" type="integer">The campaign the item was found eligible under.</ResponseField>
+        <ResponseField name="coupon_id" type="string">The coupon applied to the item, if any.</ResponseField>
+        <ResponseField name="eligibility_checked_at" type="string">When eligibility for the item was checked, in ISO 8601 format.</ResponseField>
+        <ResponseField name="is_gift" type="integer" required>`1` if the item is a gift, `0` if it is not.</ResponseField>
+        <ResponseField name="is_giftable" type="integer" required>`1` if the offer can be gifted, `0` if it cannot.</ResponseField>
+        <ResponseField name="gift_recipient_name" type="string">Gift recipient name.</ResponseField>
+        <ResponseField name="gift_recipient_email" type="string">Gift recipient email.</ResponseField>
+        <ResponseField name="created_date" type="string">When the cart item was created, in ISO 8601 format.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Errors
+
+Every cart route can return:
+
+- `401` when the API key or member access token is bad.
+- `403` `forbidden_error` when the member does not match the path.
+- `404` `resource_not_found_error`.
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --header 'Authorization: Bearer <member-access-token>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "code": "ok",
+  "data": {
+    "cart": {
+      "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
+      "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+      "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
+      "status": 1,
+      "coupon_code": null,
+      "created_date": "2026-12-02T15:04:11.482913+00:00",
+      "last_item_activity_at": "2026-12-02T15:04:11.601227+00:00",
+      "items": [
+        {
+          "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
+          "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
+          "offer_id": "sku-1",
+          "merchant_id": 93,
+          "eligible_price_cents": 450,
+          "currency": "USD",
+          "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
+          "eligibility_campaign_id": 118,
+          "coupon_id": null,
+          "eligibility_checked_at": "2026-12-02T15:04:11.590118+00:00",
+          "is_gift": 0,
+          "is_giftable": 1,
+          "gift_recipient_name": "Test User",
+          "gift_recipient_email": "test@test.com",
+          "created_date": "2026-12-02T15:04:11.598402+00:00"
+        }
+      ]
+    }
+  }
+}
+```
+
+```json 200
+{
+  "code": "ok",
+  "data": {
+    "cart": null
+  }
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error"
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error"
+}
+```
+
+</ResponseExample>

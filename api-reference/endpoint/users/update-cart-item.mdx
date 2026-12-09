@@ -1,0 +1,137 @@
+---
+title: "Update Cart Item"
+description: "Update gift fields on one cart item"
+sidebarTitle: "Update Cart Item"
+api: "PUT https://api-staging.withbenji.com/users/{user_id}/partners/{partner_id}/cart/items/{cart_item_id}"
+---
+
+Updates gift fields on one cart item. This endpoint cannot change the quantity or the offer. `gift_recipient_name` and `gift_recipient_email` are sent together.
+
+<Note>
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication).
+</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
+</ParamField>
+
+<ParamField path="user_id" type="string" required>
+  The member's UUID (`user_uuid` from [Exchange Token](/connect/exchange_token)). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
+</ParamField>
+
+<ParamField path="partner_id" type="string" required>
+  The partner UUID.
+</ParamField>
+
+<ParamField path="cart_item_id" type="string" required>
+  UUID of the cart item (`items[].id` from [Get Cart](/api-reference/endpoint/users/get-cart)).
+</ParamField>
+
+<ParamField body="is_gift" type="integer">
+  `0` or `1`.
+</ParamField>
+
+<ParamField body="gift_recipient_name" type="string">
+  Gift recipient name. Send it together with `gift_recipient_email`.
+</ParamField>
+
+<ParamField body="gift_recipient_email" type="string">
+  Gift recipient email. Send it together with `gift_recipient_name`.
+</ParamField>
+
+### Response
+
+<ResponseField name="cart" type="object" required>
+  The cart after the gift fields are updated. Fields match [Get Cart](/api-reference/endpoint/users/get-cart).
+</ResponseField>
+
+### Errors
+
+- `401` when the API key or member access token is bad.
+- `403` `forbidden_error` when the member does not match the path.
+- `404` `resource_not_found_error`.
+- `404` `cart_item_not_found_error`.
+- `409` `quantity_exceeds_purchase_limit`.
+- `422` `cart_item_not_giftable_error`.
+- `422` `cart_gift_validation_error`.
+- `422` `personal_limit_reached`.
+- `422` `gift_limit_reached`.
+
+<RequestExample>
+
+```bash cURL
+curl --request PUT \
+  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/items/0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42 \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --header 'Authorization: Bearer <member-access-token>' \
+  --data '{
+    "is_gift": 1,
+    "gift_recipient_name": "Avery Lee",
+    "gift_recipient_email": "avery@example.com"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "code": "ok",
+  "data": {
+    "cart": {
+      "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
+      "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+      "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
+      "status": 1,
+      "coupon_code": null,
+      "created_date": "2026-12-02T15:04:11.482913+00:00",
+      "last_item_activity_at": "2026-12-02T15:04:11.601227+00:00",
+      "items": [
+        {
+          "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
+          "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
+          "offer_id": "sku-1",
+          "merchant_id": 93,
+          "eligible_price_cents": 450,
+          "currency": "USD",
+          "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
+          "eligibility_campaign_id": 118,
+          "coupon_id": null,
+          "eligibility_checked_at": "2026-12-02T15:04:11.590118+00:00",
+          "is_gift": 1,
+          "is_giftable": 1,
+          "gift_recipient_name": "Avery Lee",
+          "gift_recipient_email": "avery@example.com",
+          "created_date": "2026-12-02T15:04:11.598402+00:00"
+        }
+      ]
+    }
+  }
+}
+```
+
+```json 404
+{
+  "code": "cart_item_not_found_error"
+}
+```
+
+```json 422
+{
+  "code": "cart_item_not_giftable_error"
+}
+```
+
+```json 422
+{
+  "code": "gift_limit_reached"
+}
+```
+
+</ResponseExample>

@@ -29,12 +29,12 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
   The member's `user_uuid` from [Exchange Token](/connect/exchange_token). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
 </ParamField>
 
-<ParamField path="partner_id" type="integer" required>
-  The Benji Platform identifier of the partner the cart belongs to. A user has one active cart per partner.
+<ParamField path="partner_id" type="string" required>
+  The partner UUID. A member has one active cart per partner.
 </ParamField>
 
 <ParamField body="coupon_code" type="string">
-  Optional coupon code to apply while refreshing cart eligibility. If you omit this field, Benji uses the coupon already stored on the cart.
+  Coupon code to apply while refreshing cart eligibility. Send `""` to clear the coupon stored on the cart. If you omit this field, Benji keeps the coupon already stored on the cart. There is no separate coupon endpoint.
 </ParamField>
 
 <ParamField body="campaign_flow_ids" type="array">
@@ -46,12 +46,12 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 - `user_id` in the path must be the member the access token was issued for.
 - `partner_id` in the path must be your partner, and the member must be linked to your program. A blocked link does not count.
 
-A request that breaks one of these rules returns `403` and does not issue a `cart_redemption_token`.
+A request that breaks one of these rules returns `403` (`forbidden_error`) and does not issue a `cart_redemption_token`. A bad API key or member access token returns `401`. An unknown member returns `404` (`resource_not_found_error`).
 
 ### Response
 
 <ResponseField name="cart" type="object" required>
-  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item).
+  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Get Cart](/api-reference/endpoint/users/get-cart): `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`. A `409` for an ineligible item includes `offer_id` in the body.
 </ResponseField>
 
 <ResponseField name="cart_redemption_token" type="string" required>
@@ -62,7 +62,7 @@ A request that breaks one of these rules returns `403` and does not issue a `car
 
 ```bash cURL
 curl --request POST \
-  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/61/cart/validate \
+  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/validate \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <user-access-token>' \
@@ -81,8 +81,8 @@ curl --request POST \
     "data": {
         "cart": {
             "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
-            "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
-            "partner_id": 61,
+            "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+            "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "status": 1,
             "coupon_code": null,
             "created_date": "2026-12-02T15:04:11.482913+00:00",
@@ -90,7 +90,7 @@ curl --request POST \
             "items": [
                 {
                     "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
-                    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+                    "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                     "offer_id": "sku-1",
                     "merchant_id": 93,
                     "eligible_price_cents": 450,
@@ -115,7 +115,7 @@ curl --request POST \
 ```json 404
 {
   "code": "cart_not_found_error",
-  "message": "cart user_id=9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58, partner_id=61 does not exist."
+  "message": "cart user_id=9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58, partner_id=c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
 }
 ```
 

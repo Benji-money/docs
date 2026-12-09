@@ -106,6 +106,12 @@
             ]
           },
           {
+            "group": "Guides",
+            "pages": [
+              "guides/build-a-redemption-site"
+            ]
+          },
+          {
             "group": "Member API",
             "pages": [
               "api-reference/endpoint/users/get",
@@ -127,7 +133,9 @@
               "api-reference/endpoint/partnerships/list",
               "api-reference/endpoint/partnerships/get",
               "api-reference/endpoint/triggers/send",
-              "api-reference/endpoint/campaigns/eligibility"
+              "api-reference/endpoint/campaigns/eligibility",
+              "api-reference/endpoint/campaigns/bulk-eligibility",
+              "api-reference/endpoint/campaigns/cart-eligibility"
             ]
           },
           {

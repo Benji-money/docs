@@ -5,11 +5,26 @@ sidebarTitle: 'Get User'
 api: 'GET https://api-staging.withbenji.com/users/{id}'
 ---
 
-<Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
+<Note>
+  This is a member endpoint. It requires both your **partner API key** in the `x-api-key` header and the member's access token in the `Authorization` header. See [API Authentication](/api-reference/authentication).
+</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
+</ParamField>
 
 <ParamField path="id" type="string" required>
   Unique identifier of the user to retrieve (UUID)
 </ParamField>
+
+### What you can read
+
+- You can read only the member the access token was issued for. Any other `id` returns `403`.
+- Use the member's UUID in the path. You can find it on the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` metadata (`user_data.user.uuid`) or on this endpoint's `uuid_id`.
 
 ### Response
 

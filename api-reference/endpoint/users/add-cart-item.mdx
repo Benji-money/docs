@@ -49,6 +49,14 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
   The email address of the gift recipient. Must be a valid email address and cannot be blank when sent.
 </ParamField>
 
+### Access rules
+
+- `user_id` in the path must be the member the access token was issued for.
+- `partner_id` in the path must be your partner, and the member must be linked to your program. A blocked link does not count.
+- The redemption token's partnership must belong to the partner in the path.
+
+A request that breaks one of these rules returns `403` and does not change the cart.
+
 ### Response
 
 <ResponseField name="cart" type="object" required>

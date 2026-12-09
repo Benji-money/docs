@@ -24,7 +24,9 @@ Each API key displays:
 - **Key Value**: The API key value (masked for security)
 - **Actions**:
   - **Edit**: Modify the key name
-  - **Delete**: Remove the API key (this will invalidate it immediately)
+  - **Delete**: Remove the API key. Requests with the key are refused within a few minutes.
+
+**Rotating a key**: API keys do not need to be refreshed. To rotate one, add a second key, move your servers to it, then delete the old key.
 
 **Important**: Store your API keys securely when first generated. They provide access to your Benji Platform account and should never be shared publicly or committed to version control. If you delete a key, update any applications using it immediately to prevent authentication failures. After creating keys, they can be used with the [Benji API](/api-reference/authentication).
 
@@ -66,6 +68,8 @@ The IP Whitelist tab allows you to request that specific IP addresses be whiteli
 **Requesting an IP Whitelist**
 
 Click the Add IP button and enter the IP address you want to whitelist. Once submitted, the request is sent to the Benji team for review. You will be notified once the IP has been approved and added.
+
+Once your list is approved and applied, Benji refuses API requests from any IP address that is not on it with a `403` error. The list applies to every API key your account owns, including keys you add later. If your servers' outbound IP addresses change, submit the new addresses before you switch, so that requests are not refused.
 
 ### Integrations
 

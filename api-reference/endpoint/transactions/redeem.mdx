@@ -25,6 +25,13 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
   The identifier of the partnership the token was issued for. Must be an integer greater than or equal to 1.
 </ParamField>
 
+### Access rules
+
+- The redemption token must have been issued to the member the access token belongs to. Otherwise the request returns `401` (`redemption_token_user_mismatch`).
+- The partnership must belong to your partner. Otherwise the request returns `403`.
+- Both checks run **before** the token is used, so a refused request does not burn the token: its owner can still redeem it.
+- A partner API key without a member access token cannot redeem.
+
 ### Response
 
 <ResponseField name="reward_transaction" type="object" required>
@@ -199,6 +206,13 @@ curl --request POST \
 }
 ```
 
+```json 401
+{
+  "code": "redemption_token_user_mismatch",
+  "message": "Unauthorized."
+}
+```
+
 ```json 403
 {
   "code": "forbidden_error",
@@ -223,7 +237,7 @@ curl --request POST \
 </ResponseExample>
 
 <Warning>
-  The redemption token lasts 600 seconds (10 minutes) and is consumed as soon as the request is accepted. It cannot be reused, even if the redemption later fails. If a request fails after the token was consumed, or if the token has expired, request eligibility again to get a new token.
+  The redemption token lasts 600 seconds (10 minutes) and is consumed as soon as the request passes the access rules above. It cannot be reused, even if the redemption later fails. If a request fails after the token was consumed, or if the token has expired, request eligibility again to get a new token.
 </Warning>
 
 <Tip>

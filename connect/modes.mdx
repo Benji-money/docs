@@ -13,6 +13,7 @@ The **mode** on your [connect token](/connect/create_token) controls what the us
 | **Connect**  | `1`   | User links their loyalty account to your program.                                                |
 | **Transfer** | `3`   | User transfers points (can be preselected amount via connect token `custom_attributes.actions`). |
 | **Redeem**   | `4`   | User redeems points for offers or perks.                                                         |
+| **Login**    | `5`   | User signs in to your site through their loyalty program, so your server gets a member token.   |
 
 <Tip>
   **Pilot “Direct” partnership** ([concepts](/pilot/concepts)) describes how a
@@ -43,3 +44,7 @@ See the Redeem example on [Create Token](/connect/create_token).
 ## Benji Hosted Connect query parameters
 
 On [**Benji Hosted Connect**](/connect/hosted/introduction), **`mode`** and optional **`amount`** in the URL can influence token creation for transfer/redeem-style entry points. Prefer server-side [Create Token](/connect/create_token) for production so amounts and partnership context are authoritative.
+
+## Login (`mode`: 5)
+
+Used when your own site needs to sign the member in, for example a redemption site built on the Benji Platform APIs. Create the token with `mode: 5` and your `partner_id` instead of a `partnership_id`. After `onSuccess`, your server exchanges the exchange token with [Exchange Token](/connect/exchange_token) for the member access token that [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token) require. You can only create Login tokens for your own partner. See the [redemption site guide](/guides/build-a-redemption-site).

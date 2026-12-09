@@ -4,12 +4,18 @@ description: 'Welcome to the Benji Platform APIs'
 ---
 
 <Note>
-  All API endpoints require authentication using an **API key** via the `x-api-key` header. API keys can be generated through the Benji dashboard.
+  Every request requires your **partner API key** in the `x-api-key` header. Member endpoints also require the member's access token in the `Authorization` header. See [API Authentication](/api-reference/authentication). Partner API keys are generated on the [Developer](/pilot/developer) page in Pilot.
 </Note>
 
 ## Overview
 
-The Benji Platform APIs are REST-based APIs that give you access to trigger campaigns, manage partnerships, retrieve user loyalty data, and interact with reward transactions. All endpoints use the `x-api-key` header for authentication.
+The Benji Platform APIs are REST-based APIs that give you access to trigger campaigns, manage partnerships, retrieve user loyalty data, price and redeem offers, and interact with reward transactions. All endpoints use the `x-api-key` header for authentication, and member endpoints add a member access token.
+
+Call the APIs from your servers only. Your partner API key and member access tokens must never reach a browser or a mobile app.
+
+<Tip>
+  Building a member-facing site where members browse and redeem offers? Start with the [redemption site guide](/guides/build-a-redemption-site).
+</Tip>
 
 ## API Base URL
 
@@ -17,6 +23,8 @@ The Benji Platform APIs are REST-based APIs that give you access to trigger camp
 https://api-staging.withbenji.com (sandbox)
 https://api.withbenji.com (production - available after approval post sandbox integration)
 ```
+
+Use these hosts for every endpoint in this reference, including [Create Connect Token](/connect/create_token) and [Exchange Token](/connect/exchange_token). Other Benji hostnames are not part of the partner API.
 
 ## API Categories
 

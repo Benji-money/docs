@@ -62,9 +62,17 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
   The ID of an existing trigger event. When sent together with `trigger_id`, the evaluation uses the transaction context stored on that trigger event.
 </ParamField>
 
-<ParamField body="extra_data" type="object">
-  Optional user payload, in the same shape as the [Get User](/api-reference/endpoint/users/get) response. When provided, Benji does not look the user up again before evaluating eligibility.
-</ParamField>
+<Note>
+  Do not send a user payload (`extra_data`) with this request. Benji always loads the member's tier, balance, and attributes itself, and ignores any user data sent by partner credentials.
+</Note>
+
+### Access rules
+
+- `user_id` must be the member the access token was issued for.
+- The partnership must belong to your partner.
+- The member must be linked to your program, and the link must not be blocked.
+
+A request that breaks one of these rules is refused with `403` and no redemption token is issued. To price several partnerships for the same member in one call, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). To price a whole cart, use [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility).
 
 ### Response
 
@@ -323,6 +331,13 @@ curl --request POST \
 {
   "code": "unauthorized_error",
   "message": "Unauthorized."
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
 }
 ```
 

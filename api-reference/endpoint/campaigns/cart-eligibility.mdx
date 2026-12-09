@@ -1,0 +1,189 @@
+---
+title: "Cart Eligibility"
+description: "Price a whole cart of offers for one member in a single call, with a coupon applied once across the cart"
+sidebarTitle: "Cart Eligibility"
+api: "POST https://api-staging.withbenji.com/partners/{partner_id}/cart_eligibility"
+---
+
+<Note>
+  This is a member endpoint. It requires both your **partner API key** in the `x-api-key` header and the member's access token in the `Authorization` header. See [API Authentication](/api-reference/authentication).
+</Note>
+
+Use this endpoint to show live prices for the offers in a member's cart, including quantity limits and a coupon applied once across every line. It prices offers from one or more partnerships that belong to your partner. It does not change the cart and does not redeem anything.
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
+</ParamField>
+
+<ParamField path="partner_id" type="integer" required>
+  Your Benji partner ID (the `partner_id` returned on your partnerships by [List Partnerships](/api-reference/endpoint/partnerships/list)). The partner is read from the path only; do not send `partner_id` in the body.
+</ParamField>
+
+<ParamField body="user_id" type="integer" required>
+  The Benji Platform identifier of the member. It must be the member the access token was issued for.
+</ParamField>
+
+<ParamField body="lines" type="array" required>
+  The cart lines to price. Send at least one line, and one line per partnership and offer.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ParamField body="line_id" type="string" required>
+      Your identifier for the line. It is returned on the matching response line.
+    </ParamField>
+
+    <ParamField body="partnership_id" type="integer" required>
+      The numeric `id` of the partnership the offer belongs to. The partnership must belong to the partner in the path.
+    </ParamField>
+
+    <ParamField body="offer_id" type="string" required>
+      The offer to price.
+    </ParamField>
+
+    <ParamField body="quantity" type="integer" required>
+      The number of units, 1 or more.
+    </ParamField>
+
+    <ParamField body="campaign_flow_id" type="integer">
+      Restricts this line to one campaign flow when several flows offer the same item.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="coupon_code" type="string">
+  Optional coupon code, applied once across the whole cart.
+</ParamField>
+
+<ParamField body="campaign_flow_ids" type="array">
+  Optional list of campaign flow IDs allowed for lines that do not set their own `campaign_flow_id`.
+</ParamField>
+
+<Warning>
+  Do not send `partner_id` or a user payload (`extra_data`) in the body. A body `partner_id` is rejected with `400`, and a user payload sent with partner credentials is rejected with `403`.
+</Warning>
+
+### Response
+
+<ResponseField name="lines" type="array" required>
+  One entry per priced line. Each entry has the fields of a [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility#response) row, plus:
+
+  <Expandable title="additional properties" defaultOpen="true">
+    <ResponseField name="line_id" type="string" required>
+      The `line_id` you sent.
+    </ResponseField>
+
+    <ResponseField name="partnership_id" type="integer" required>
+      The partnership of the line.
+    </ResponseField>
+
+    <ResponseField name="quantity" type="integer" required>
+      The quantity priced.
+    </ResponseField>
+
+    <ResponseField name="price_before_coupon" type="number" required>
+      The points price of the line before the coupon.
+    </ResponseField>
+
+    <ResponseField name="unit_prices" type="array" required>
+      The points price of each unit, in order.
+    </ResponseField>
+
+    <ResponseField name="coupon_discount" type="number" required>
+      The share of the coupon discount applied to this line.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="coupon_applied" type="boolean" required>
+  Whether `coupon_code` was applied to the cart.
+</ResponseField>
+
+<ResponseField name="coupon_failure_reason" type="string">
+  Why the coupon was not applied, when it was not.
+</ResponseField>
+
+<ResponseField name="coupon_discount_total" type="number" required>
+  The total coupon discount across the cart.
+</ResponseField>
+
+<ResponseField name="discount_type" type="integer">
+  The type of the applied coupon discount, if any.
+</ResponseField>
+
+<ResponseField name="discount_value" type="number">
+  The value of the applied coupon discount, if any.
+</ResponseField>
+
+### Access rules
+
+- `user_id` must be the member the access token was issued for. Pricing another member's cart returns `401`.
+- The partner in the path must be your partner, and the member must be linked to it. Otherwise the request returns `403`.
+- Every line's partnership must belong to the partner in the path.
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/partners/61/cart_eligibility \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --header 'Authorization: Bearer <member-access-token>' \
+  --data '{
+    "user_id": 155,
+    "coupon_code": "WELCOME10",
+    "lines": [
+      { "line_id": "50:sku-1", "partnership_id": 50, "offer_id": "sku-1", "quantity": 2 }
+    ]
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "code": "ok",
+    "data": {
+        "coupon_applied": true,
+        "coupon_failure_reason": null,
+        "coupon_discount_total": 90.0,
+        "discount_type": 1,
+        "discount_value": 10.0,
+        "lines": [
+            {
+                "line_id": "50:sku-1",
+                "partnership_id": 50,
+                "quantity": 2,
+                "campaign_id": 118,
+                "campaign_flow_id": 305,
+                "offer_id": "sku-1",
+                "is_eligible": true,
+                "failure_reasons": [],
+                "price_before_coupon": 900.0,
+                "unit_prices": [450.0, 450.0],
+                "coupon_discount": 90.0
+            }
+        ]
+    }
+}
+```
+
+```json 400
+{
+  "code": "invalid_request_parameters",
+  "message": "Invalid request parameters."
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+</ResponseExample>

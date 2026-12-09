@@ -4,25 +4,75 @@ description: 'Authenticating your API requests with the Benji Platform APIs'
 sidebarTitle: 'Authentication'
 ---
 
-All API requests include your **partner API key** in the `x-api-key` header. User-based API calls also require a Bearer user access token in the `Authorization` header.
+Every request to the Benji Platform APIs carries your **partner API key** in the `x-api-key` header. Requests that act on a specific member also carry that member's **access token** in the `Authorization` header.
 
-- **Partner API keys**, which you can generate through the dashboard in your developer settings page on Pilot. Send this key in the `x-api-key` header on every request. General, non-user-based endpoints such as [Get Partnership](/api-reference/endpoint/partnerships/get) and [List Partnerships](/api-reference/endpoint/partnerships/list) require only this header.
-- **User-based access tokens**, to initiate user-based activities such as campaign eligibility, adding items to a cart, validating a cart, and redeeming. These tokens are returned as part of the [Exchange Token](/connect/exchange_token) (`access/token/exchange`) API flow following the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. User-based endpoints require this token in the `Authorization` header in addition to the partner API key.
+| Credential | Header | Where it comes from | Sent on |
+| --- | --- | --- | --- |
+| Partner API key | `x-api-key: <partner-api-key>` | The [Developer](/pilot/developer) page in Pilot | Every request |
+| Member access token | `Authorization: Bearer <member-access-token>` | [Exchange Token](/connect/exchange_token), after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback | Member endpoints only |
 
 <Warning>
-  Note that user tokens are short-lived and must be refreshed using the access/token/refresh API endpoint before they expire. User tokens are typically valid for 90 days. If a token has expired, you will get a 401 error from the relevant API endpoint. You can refresh the token using the access/token/refresh API endpoint.
+  Both credentials are server-side secrets. Call the Benji Platform APIs from your backend only. Never send your partner API key or a member access token to a browser or a mobile app.
 </Warning>
 
-<Tip>User-based endpoints, including [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility), [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), [Validate Cart](/api-reference/endpoint/users/validate-cart), [Redeem by Token](/api-reference/endpoint/transactions/redeem), and [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token), require both the `x-api-key` and `Authorization` headers. General endpoints such as [Get Partnership](/api-reference/endpoint/partnerships/get) and [List Partnerships](/api-reference/endpoint/partnerships/list) require only the `x-api-key` header.</Tip>
+## General endpoints: partner API key only
+
+General endpoints read your program's configuration and do not act on one member. They need only `x-api-key`.
+
+- [Create Connect Token](/connect/create_token)
+- [Exchange Token](/connect/exchange_token)
+- [Get Partnership](/api-reference/endpoint/partnerships/get)
+- [List Partnerships](/api-reference/endpoint/partnerships/list)
+- [Send Trigger Event](/api-reference/endpoint/triggers/send)
+
+## Member endpoints: partner API key and member access token
+
+Member endpoints price, hold, or spend points for one member. They need **both** `x-api-key` and `Authorization: Bearer <member-access-token>`. A partner API key on its own is refused.
+
+- [Get User](/api-reference/endpoint/users/get)
+- [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility)
+- [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility)
+- [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility)
+- [Add Item to Cart](/api-reference/endpoint/users/add-cart-item)
+- [Validate Cart](/api-reference/endpoint/users/validate-cart)
+- [Redeem by Token](/api-reference/endpoint/transactions/redeem)
+- [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token)
+
+The member access token must belong to a member who signed in through **your** program, and the member can only act on their own data:
+
+- A token issued for another partner's member is refused.
+- The `user_id` (or the user in the path) must be the member the token was issued for.
+- The partnership, partner, or cart in the request must belong to your partner.
+- A member whose link to your program is blocked is refused.
 
 <Tip>
-  In APIs that support `user_id` or `user_external_id`, you can omit these parameters when the Bearer user access token is sent in the `Authorization` header, because the user is identified through the access token. This does not replace the partner API key: user-based calls still require both the `x-api-key` and `Authorization` headers.
+  In APIs that support `user_id` or `user_external_id`, you can omit these parameters when the member access token is sent in the `Authorization` header, because the token identifies the member. This does not replace the partner API key.
 </Tip>
 
+## Member access token lifetime
+
+The member access token is returned by [Exchange Token](/connect/exchange_token) with an `access_token_expires_at` value. When the token expires, or a member endpoint returns `401`, send the member through the Benji Connect sign-in again and exchange the new `exchange_token`. There is no partner-facing route to refresh a member access token today.
+
+## Partner API key lifecycle
+
+- **Creating keys.** Create keys on the [Developer](/pilot/developer) page in Pilot. The key value is shown once.
+- **No key refresh.** A partner API key does not need to be refreshed. Benji authenticates the key on every request.
+- **Expiry.** A key can be created with an expiry date. After that date the key is refused with `401`.
+- **Rotation.** To rotate a key, create a second key, move your servers to it, then delete or revoke the old key.
+- **Revocation.** A revoked or deleted key stops working within a few minutes. Plan for up to 15 minutes before every request with that key is refused.
+- **IP allowlist.** If your program has an approved IP allowlist (see [Developer](/pilot/developer#ip-whitelist)), requests from any other IP address are refused with `403`, for every key your program owns, including keys created later.
+
+## Authentication errors
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| `401` | The partner API key is missing, unknown, expired, or revoked; or the member access token is missing, malformed, or expired; or a credential header was sent more than once | Check the key. For a member token, sign the member in again |
+| `403` | The credentials are valid but not allowed for this request: the member belongs to another partner, the resource belongs to another partner, the request came from an IP address outside your allowlist, or the endpoint is not available to your credentials | Do not retry with the same credentials. Check that the member, partnership, and partner IDs are yours |
+
 <ParamField header="x-api-key" type="string" required>
-  Partner API key
+  Your partner API key. Send it exactly once per request.
 </ParamField>
 
 <ParamField header="Authorization" type="string">
-  A Bearer user access token, in the format `Bearer <user-access-token>`. This header is mandatory for any user-based API call (for example, campaign eligibility, add to cart, validate cart, redeem, and redeem cart), in addition to `x-api-key`. Obtain the token after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token).
+  A Bearer member access token, in the format `Bearer <member-access-token>`. Required on member endpoints, in addition to `x-api-key`. Obtain it from [Exchange Token](/connect/exchange_token) after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback.
 </ParamField>

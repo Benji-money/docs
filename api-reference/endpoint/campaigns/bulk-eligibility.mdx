@@ -1,0 +1,130 @@
+---
+title: "Bulk Campaign Eligibility"
+description: "Evaluate one member's campaign eligibility across several partnerships in a single call"
+sidebarTitle: "Bulk Eligibility"
+api: "POST https://api-staging.withbenji.com/partnerships/eligibility/bulk"
+---
+
+<Note>
+  This is a member endpoint. It requires both your **partner API key** in the `x-api-key` header and the member's access token in the `Authorization` header. See [API Authentication](/api-reference/authentication).
+</Note>
+
+Use this endpoint to load offers and prices for a page that lists several partnerships, such as a marketplace home page, instead of calling [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) once per partnership. Each row of the response has the same shape as a Campaign Eligibility response.
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
+</ParamField>
+
+<ParamField body="user_id" type="integer" required>
+  The Benji Platform identifier of the member. It must be the member the access token was issued for.
+</ParamField>
+
+<ParamField body="partnership_ids" type="array" required>
+  The numeric `id` values of the partnerships to evaluate, as returned by [List Partnerships](/api-reference/endpoint/partnerships/list). Send at least 1 and at most 10. Repeated IDs are evaluated once, in request order. Every partnership must belong to your partner.
+</ParamField>
+
+<ParamField body="campaign_type" type="integer">
+  Restricts the evaluation to one campaign type: **EARN (1)**, **REDEEM (2)**, **CONNECT_ONLY (3)**, or **TRANSFER (4)**. If omitted, every type is evaluated.
+</ParamField>
+
+<Note>
+  This endpoint does not take `transaction_context`, `coupon_code`, or trigger fields, and it rejects any field it does not recognize with `422`. To price specific offers or apply a coupon, use [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) or [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility).
+</Note>
+
+### Response
+
+<ResponseField name="partnerships" type="array" required>
+  One entry per requested partnership, in request order.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ResponseField name="partnership_id" type="integer" required>
+      The partnership this row was evaluated for.
+    </ResponseField>
+
+    <ResponseField name="campaigns_eligibility" type="array" required>
+      The same rows [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility#response) returns for this partnership, including any `redemption_token`. Empty when the partnership is inactive or has no matching live campaign flows.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Behavior
+
+- **All or nothing.** The call either returns a row for every partnership or fails. It never returns partial results.
+- **Ownership is checked for every ID.** If any partnership is not yours, or the member is not linked to your program, the whole call is refused with `403`.
+- **Unknown IDs fail the call.** A partnership that does not exist returns `404` for the whole call. An inactive partnership is not an error: it returns an empty `campaigns_eligibility` row.
+- **Redemption tokens.** Eligible `REDEEM` perk offers get a single-use `redemption_token`, exactly as on Campaign Eligibility.
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/partnerships/eligibility/bulk \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --header 'Authorization: Bearer <member-access-token>' \
+  --data '{
+    "user_id": 155,
+    "partnership_ids": [50, 51],
+    "campaign_type": 2
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+    "code": "ok",
+    "data": {
+        "partnerships": [
+            {
+                "partnership_id": 50,
+                "campaigns_eligibility": [
+                    {
+                        "campaign_id": 118,
+                        "campaign_flow_id": 305,
+                        "is_eligible": true,
+                        "failure_reasons": [],
+                        "failure_reason_id": null,
+                        "base_reward_amount": 500.0,
+                        "reward_amount": 450.0,
+                        "offer_id": "sku-1",
+                        "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
+                        "coupon_valid": false
+                    }
+                ]
+            },
+            {
+                "partnership_id": 51,
+                "campaigns_eligibility": []
+            }
+        ]
+    }
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+```json 422
+{
+  "code": 422,
+  "status": "Unprocessable Entity",
+  "errors": {
+    "json": {
+      "partnership_ids": ["Length must be between 1 and 10."]
+    }
+  }
+}
+```
+
+</ResponseExample>

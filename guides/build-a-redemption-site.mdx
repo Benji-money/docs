@@ -1,0 +1,303 @@
+---
+title: "Build a redemption site"
+description: "Build a member-facing site where your members sign in, browse offers, and redeem points, the same way Benji's own Partner Marketplace does"
+sidebarTitle: "Build a Redemption Site"
+---
+
+This guide shows how to build a site where your members sign in with their loyalty account, see the offers they can afford, and spend points on them. It follows the design of Benji's own **Partner Marketplace**, adapted to the public Benji Platform APIs.
+
+<Note>
+  This guide describes the integration pattern, not a fixed contract. For exact request and response fields, always follow the linked API reference pages.
+</Note>
+
+## How the pieces fit
+
+```mermaid
+sequenceDiagram
+  participant B as Member's browser
+  participant S as Your server
+  participant C as Benji Connect
+  participant A as Benji Platform API
+
+  B->>S: Click "Sign in"
+  S->>A: Create Connect token (mode 5, x-api-key)
+  A-->>S: connect token
+  S-->>B: connect token
+  B->>C: ConnectSDK.open()
+  C-->>B: onSuccess(exchange_token)
+  B->>S: POST exchange_token
+  S->>A: Exchange Token (x-api-key)
+  A-->>S: user_id + member access token
+  S->>S: Store tokens in a server-side session
+  S-->>B: httpOnly session cookie
+  B->>S: Browse, add to cart, check out
+  S->>A: Member endpoints (x-api-key + Bearer member token)
+```
+
+The rule that drives the whole design: **the browser never holds a Benji credential.** Your partner API key and every member access token stay on your server. The browser only holds a session cookie for your own site. Partner Marketplace is built the same way: a browser app in front of a small backend-for-frontend (BFF) that is the only component that calls Benji.
+
+## Before you start
+
+- A sandbox partner on the Benji Platform, with at least one partnership that has a live **Redeem** campaign. Your account manager sets this up.
+- A partner API key from the [Developer](/pilot/developer) page in Pilot.
+- Access to the [Benji Connect SDK](/connect/initialization).
+- Your servers' outbound IP addresses submitted on the Developer page, if your program uses an [IP allowlist](/pilot/developer#ip-whitelist).
+- A server-side session store (for example Redis) for member tokens.
+
+## Step 1: one server-side API client
+
+Every Benji call goes through one helper that adds your API key, and the member token when the call is for a member. Partner Marketplace centralizes this the same way, so no route handler builds headers by hand.
+
+```typescript server/benji.ts
+const BENJI_API = process.env.BENJI_API_URL!; // https://api-staging.withbenji.com
+const PARTNER_API_KEY = process.env.BENJI_PARTNER_API_KEY!; // from your secret store
+
+export class BenjiError extends Error {
+  constructor(public status: number, public body: any) {
+    super(body?.message ?? `Benji API error ${status}`);
+  }
+}
+
+export async function benji<T>(
+  path: string,
+  options: {
+    method?: "GET" | "POST" | "PUT" | "DELETE";
+    body?: unknown;
+    memberToken?: string; // required for member endpoints
+    headers?: Record<string, string>;
+  } = {},
+): Promise<T> {
+  const response = await fetch(`${BENJI_API}${path}`, {
+    method: options.method ?? "GET",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": PARTNER_API_KEY,
+      ...(options.memberToken
+        ? { Authorization: `Bearer ${options.memberToken}` }
+        : {}),
+      ...options.headers,
+    },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const json = await response.json().catch(() => null);
+  if (!response.ok) throw new BenjiError(response.status, json);
+  return json?.data as T;
+}
+```
+
+## Step 2: sign the member in with Benji Connect
+
+Members sign in with their loyalty program through Benji Connect in **Login** mode (`mode: 5`). Your server creates the Connect token, the browser opens Connect, and your server exchanges the result for a member access token.
+
+**2a. Your server creates a Login Connect token.** See [Create Connect Token](/connect/create_token).
+
+```typescript server/routes/connect-token.ts
+export async function createLoginConnectToken() {
+  const data = await benji<{ token: string }>("/auth/connect", {
+    method: "POST",
+    body: { mode: 5, partner_id: Number(process.env.BENJI_PARTNER_ID) },
+  });
+  return { connect_token: data.token };
+}
+```
+
+Rate-limit this route. It is public (anonymous visitors call it), so limit Connect token requests per visitor, as Partner Marketplace does.
+
+**2b. The browser opens Connect and posts the exchange token to your server.** See [Initialization](/connect/initialization) and [Methods & Events](/connect/methods).
+
+```typescript src/login.ts
+import { ConnectSDK } from "@benji-money/connect-sdk";
+
+export async function signIn() {
+  const { connect_token } = await fetch("/api/auth/connect-token").then((r) => r.json());
+
+  const sdk = new ConnectSDK({
+    environment: "sandbox",
+    token: connect_token,
+    onSuccess: async (exchangeToken) => {
+      await fetch("/api/auth/exchange", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "x-csrf-token": readCsrfCookie() },
+        body: JSON.stringify({ exchange_token: exchangeToken }),
+      });
+      location.reload(); // the session cookie is now set
+    },
+    onExit: () => { /* member closed Connect: stay signed out */ },
+    onError: (error) => { /* show a retryable sign-in error */ },
+  });
+  await sdk.open();
+}
+```
+
+**2c. Your server exchanges the token and creates a session.** See [Exchange Token](/connect/exchange_token). Exchange tokens are single-use and short-lived, so exchange immediately and never retry the same token.
+
+```typescript server/routes/exchange.ts
+type ExchangeResult = {
+  user_id: number;
+  token_data: { access_token: string; access_token_expires_at: string };
+};
+
+export async function exchange(exchangeToken: string, res: Response) {
+  const result = await benji<ExchangeResult>("/access/token/exchange", {
+    method: "POST",
+    body: { exchange_token: exchangeToken },
+  });
+
+  const sessionId = crypto.randomUUID();
+  await sessions.set(sessionId, {
+    userId: result.user_id,
+    memberToken: result.token_data.access_token,
+    expiresAt: result.token_data.access_token_expires_at,
+  });
+
+  // httpOnly: the browser can send the cookie but cannot read it.
+  setCookie(res, "__Host-session", sessionId, { httpOnly: true, secure: true, sameSite: "lax", path: "/" });
+}
+```
+
+From here on, every member call reads `userId` and `memberToken` from the session. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token, but your site should not let one member's page ask about another member in the first place.
+
+## Step 3: list the offers
+
+**Partnerships.** [List Partnerships](/api-reference/endpoint/partnerships/list) and [Get Partnership](/api-reference/endpoint/partnerships/get) are general endpoints: they need only your API key, so you can cache them and use them for signed-out pages too.
+
+```typescript
+const partnerships = await benji<{ partnerships: Partnership[] }>("/partnerships");
+```
+
+**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
+
+```typescript
+const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligibility/bulk", {
+  method: "POST",
+  memberToken: session.memberToken,
+  body: { user_id: session.userId, partnership_ids: ids.slice(0, 10), campaign_type: 2 },
+});
+```
+
+For a product page, call [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) for one partnership with the offers on the page in `transaction_context.offer_ids`, the same call Partner Marketplace makes:
+
+```typescript
+const eligibility = await benji<{ campaigns_eligibility: EligibilityRow[] }>(
+  `/partnerships/${partnershipUuid}/campaigns/eligibility`,
+  {
+    method: "POST",
+    memberToken: session.memberToken,
+    body: {
+      user_id: session.userId,
+      campaign_type: 2, // REDEEM
+      transaction_context: { offer_ids: ["sku-1", "sku-2"] },
+    },
+  },
+);
+```
+
+Each row tells you whether the member can redeem the offer (`is_eligible`), why not (`failure_reason_id`), the points price (`reward_amount`), limits and stock, and, for eligible offers, a single-use `redemption_token`.
+
+<Tip>
+  Use `failure_reason_id` to choose what the member sees, for example **INSUFFICIENT_FUNDS (11)** shows "Not enough points", **OUT_OF_STOCK (10)** shows "Sold out", and **USER_LIMIT_EXCEEDED (8)** shows "Limit reached". Do not show `failure_reasons` text to members; it is meant for logs.
+</Tip>
+
+Do not send a user payload (`extra_data`) on eligibility calls. Benji loads the member's balance and tier itself.
+
+## Step 4: check out
+
+There are two ways to spend points. Pick one per experience.
+
+### Single offer: redeem by token
+
+The simplest checkout. Take the `redemption_token` from an eligible row and call [Redeem by Token](/api-reference/endpoint/transactions/redeem) right away; the token lasts 10 minutes.
+
+```typescript
+const { reward_transaction } = await benji<RedeemResult>("/transactions/redeem", {
+  method: "POST",
+  memberToken: session.memberToken,
+  body: { token: row.redemption_token, partnership_id: partnershipId },
+});
+```
+
+### Cart: add, price, validate, redeem
+
+This is the Partner Marketplace checkout. The cart lives on Benji, keyed by member and partner.
+
+1. **Add.** For each offer, get a fresh `redemption_token` from eligibility and call [Add Item to Cart](/api-reference/endpoint/users/add-cart-item).
+2. **Price.** To show live cart prices, including quantity limits and a coupon applied once across the cart, call [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) with one line per partnership and offer. Partner Marketplace builds its lines like this:
+
+   ```typescript
+   const lines = new Map<string, CartLine>();
+   for (const item of cart.items) {
+     const lineId = `${item.partnership_id}:${item.offer_id}`;
+     const line = lines.get(lineId);
+     if (line) { line.quantity += 1; continue; }
+     lines.set(lineId, { line_id: lineId, partnership_id: item.partnership_id, offer_id: item.offer_id, quantity: 1 });
+   }
+
+   const pricing = await benji<CartEligibility>(`/partners/${partnerId}/cart_eligibility`, {
+     method: "POST",
+     memberToken: session.memberToken,
+     body: { user_id: session.userId, coupon_code: couponCode, lines: [...lines.values()] },
+   });
+   ```
+
+3. **Validate.** Call [Validate Cart](/api-reference/endpoint/users/validate-cart) when the member clicks checkout. It re-checks every item and returns a `cart_redemption_token` that lasts 10 minutes. To remove a coupon that was applied earlier, send `coupon_code: ""`; leaving the field out keeps the coupon stored on the cart.
+4. **Redeem.** Pass the `cart_redemption_token` to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). Check `status` and each entry of `results`: a cart can fail as a whole, and each failed item carries an `error_code`.
+
+```typescript
+const result = await benji<RedeemCartResult>("/transactions/redeem_cart_by_token", {
+  method: "POST",
+  memberToken: session.memberToken,
+  body: { cart_redemption_token: validated.cart_redemption_token },
+  headers: fingerprintHeaders, // optional X-Fingerprint-Visitor-Id / X-Fingerprint-Event-Id
+});
+if (result.status === "FAILED") {
+  const failed = result.results.find((r) => r.status === "FAILED");
+  throw new CheckoutError(failed?.error_code, failed?.offer_id);
+}
+```
+
+After a successful redemption, drop any eligibility and member data you cached, because the member's balance and limits have changed.
+
+## Step 5: handle errors
+
+| Response | What it means | What your site should do |
+| --- | --- | --- |
+| `401` on a member endpoint | The member token expired or is invalid | End the session and ask the member to sign in again |
+| `401` on any endpoint, with a valid member token | Your API key is missing, expired, or revoked | Alert your team. Do not retry |
+| `403` | The member, partnership, or partner is not yours, the member's link is blocked, or the request came from an IP address outside your allowlist | Do not retry. Log it: it usually means a bug in which IDs your server sends |
+| `404` with a redemption token | The token expired or was already used | Run eligibility again for a new token |
+| `422` | The request body is invalid | Fix the request; do not retry |
+| `5xx` or a timeout on eligibility | Benji could not price the request | Show the offer as unavailable for now and let the member retry |
+| `5xx` or a timeout on a redeem | The redemption may or may not have completed | Do not redeem again with a new token until you know the first attempt failed. Use the `reward_transaction_created` [webhook](/api-reference/webhooks/overview) to confirm |
+
+There is no idempotency key on redeem requests today, so treat redeem timeouts carefully.
+
+## Security checklist
+
+- Keep the partner API key in a secret store, load it only on the server, and never log it.
+- Keep member access tokens in your server-side session. Give the browser only an httpOnly, `Secure` session cookie.
+- Protect state-changing routes (cart changes, checkout, logout) with CSRF protection. Partner Marketplace uses a double-submit cookie: a JS-readable CSRF cookie echoed in an `x-csrf-token` header.
+- Take `user_id` and `partner_id` from the session and your configuration, never from the browser.
+- Rate-limit the public sign-in route that creates Connect tokens.
+- Send each credential header once per request. Duplicate `x-api-key` or `Authorization` headers are refused.
+- Call Benji only from servers whose outbound IP addresses are on your allowlist, if you have one.
+- Rotate API keys by adding a new key, switching, then deleting the old one. See [API Authentication](/api-reference/authentication#partner-api-key-lifecycle).
+- On logout, delete the server-side session. If your program has a partner logout URL, send the member there after you clear your own session.
+
+## Related pages
+
+<CardGroup cols={2}>
+  <Card title="API Authentication" href="/api-reference/authentication">
+    Which endpoints need the member token, and the error codes
+  </Card>
+  <Card title="Benji Connect SDK" href="/connect/introduction">
+    Install and initialize Connect
+  </Card>
+  <Card title="Campaign Eligibility" href="/api-reference/endpoint/campaigns/eligibility">
+    Every field of an eligibility row
+  </Card>
+  <Card title="Webhooks" href="/api-reference/webhooks/overview">
+    Confirm redemptions asynchronously
+  </Card>
+</CardGroup>

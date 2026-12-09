@@ -18,13 +18,19 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 
 ### Request body
 
-<ParamField body="partnership_id" type="string" required>
-  The unique identifier of the partnership on the Benji Platform.
+<ParamField body="partnership_id" type="string">
+  The UUID of the partnership on the Benji Platform. Required for every mode
+  except Login (`5`).
 </ParamField>
 
 <ParamField body="mode" type="number" required>
-  The connection mode for the SDK (Connect = 1, Transfer = 3, and Redeem = 4).
-  See [Connect modes](/connect/modes).
+  The connection mode for the SDK (Connect = 1, Transfer = 3, Redeem = 4, and
+  Login = 5). See [Connect modes](/connect/modes).
+</ParamField>
+
+<ParamField body="partner_id" type="number">
+  Your Benji partner ID. Required when `mode` is Login (`5`), and it must be
+  your own partner: a Login token for another partner is refused with `403`.
 </ParamField>
 
 <ParamField body="display_name" type="string">

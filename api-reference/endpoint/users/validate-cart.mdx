@@ -41,6 +41,13 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
   Optional list of campaign flow IDs the cart lines were priced against. When set, eligibility is restricted to these flows. Use this when more than one active flow could match the same offer.
 </ParamField>
 
+### Access rules
+
+- `user_id` in the path must be the member the access token was issued for.
+- `partner_id` in the path must be your partner, and the member must be linked to your program. A blocked link does not count.
+
+A request that breaks one of these rules returns `403` and does not issue a `cart_redemption_token`.
+
 ### Response
 
 <ResponseField name="cart" type="object" required>

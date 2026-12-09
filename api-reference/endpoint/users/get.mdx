@@ -142,24 +142,22 @@ curl --request GET \
 }
 ```
 
-```json 400
+```json 401
 {
-  "error": "invalid_token",
-  "message": "Invalid token"
+  "message": "Unauthorized"
 }
 ```
 
-```json 401
+```json 403
 {
-  "error": "unauthorized_request",
-  "message": "Token is not authorized to make this request"
+  "message": "User is not authorized to access this resource with an explicit deny in an identity-based policy"
 }
 ```
 
 ```json 404
 {
-  "error": "user_does_not_exist",
-  "message": "The user does not exist"
+  "error": "resource_not_found_error",
+  "message": "User 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
 }
 ```
 </ResponseExample>

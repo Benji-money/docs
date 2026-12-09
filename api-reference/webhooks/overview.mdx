@@ -39,7 +39,7 @@ Deliveries from the standard webhook sender include the following JSON body para
 
 Store the salt for your subscription. Benji gives it to you when it configures the subscription. Admins can also copy it from **Developer > Webhooks** in Pilot.
 
-`x-benji-timestamp`: Unix time in seconds. `x-benji-signature`: `sha256=` followed by the hex HMAC-SHA256 of the timestamp joined to the raw request body, keyed with your salt. Verify against the raw body bytes.
+`x-benji-timestamp`: Unix time in seconds. `x-benji-signature`: `sha256=` followed by the hex HMAC-SHA256 of the timestamp concatenated with the raw request body, with no separator between them (`timestamp + raw_body`), keyed with your salt. Verify against the raw body bytes.
 
 ### Webhook body sample
 
@@ -78,7 +78,7 @@ The following events and their corresponding entity types are supported:
     - reward_transaction_status_changed : Indicating a transaction has been updated, typically meaning a status change on the transaction. This event currently delivers a custom body (`benji_transaction_id`, `status`, `merchant_transaction_id`, `external_partner_transaction_id`) rather than the standard envelope above.
     - reward_transaction_fraud_alert : Indicating a standalone reward transaction has been flagged for fraud. This event is not sent for transactions that belong to a cart; those are covered by `cart_fraud_alert`.
 </Expandable>
-<Tip>Typically after receiving a transaction entity webhook event, you will interact with the [get reward transaction](/api-reference/endpoint/transactions/get) endpoint using the entity_id from the webhook to receive additional transaction data.</Tip>
+<Tip>Typically after receiving a transaction entity webhook event, you will call [Get User Products](/api-reference/endpoint/users/products) for the member, passing the webhook `entity_id` in `reward_transaction_ids`, to see the claimed offer and its `redemption_code`. To see the updated points balance, call [Get User](/api-reference/endpoint/users/get) with `include=partner_status_tiers`. [Get Reward Transaction](/api-reference/endpoint/transactions/get) is not available to partners.</Tip>
 
 #### Cart Events
 

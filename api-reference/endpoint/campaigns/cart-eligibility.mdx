@@ -62,7 +62,7 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
 </ParamField>
 
 <Warning>
-  Do not send `partner_id` or a user payload (`extra_data`) in the body. A body `partner_id` is rejected with `400`, and a user payload sent with partner credentials is rejected with `403`.
+  Do not send `partner_id` or a user payload (`extra_data`) in the body. A body `partner_id` is rejected with `400`. A user payload (`extra_data`) is ignored for partner and member callers and does not cause an error. Benji loads the member's balance and tier itself.
 </Warning>
 
 ### Response
@@ -119,7 +119,7 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
 
 ### Access rules
 
-- `user_id` must be the member the access token was issued for. Pricing another member's cart returns `401`.
+- `user_id` must be the member the access token was issued for. Pricing another member's cart returns `403` (`forbidden_error`). That is not an expired member token.
 - The partner in the path must be your partner, and the member must be linked to it. Otherwise the request returns `403`.
 - Every line's partnership must belong to the partner in the path.
 

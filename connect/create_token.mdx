@@ -18,7 +18,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 </Note>
 
 <Note>
-  Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token that lasts 30 minutes. There is no refresh route. When it expires, run Connect and exchange again. This lifetime may change before general availability.
+  Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token. Member tokens expire. There is no refresh route. When one expires, mint a new one: run Connect and exchange again.
 </Note>
 
 ### Request body

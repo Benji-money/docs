@@ -18,7 +18,7 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
 </ParamField>
 
 <ParamField path="user_id" type="string" required>
-  The member's UUID from [Exchange Token](/connect/exchange_token). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. A `user_id` that is not a valid UUID returns `400` (`invalid_request_parameters`). Another member's `user_id` returns `403` (`forbidden_error`).
+  The member's `user_uuid` from [Exchange Token](/connect/exchange_token). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. A `user_id` that is not a valid UUID returns `400` (`invalid_request_parameters`). Another member's `user_id` returns `403` (`forbidden_error`).
 </ParamField>
 
 <ParamField query="reward_transaction_ids" type="string">

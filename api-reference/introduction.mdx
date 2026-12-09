@@ -26,6 +26,16 @@ https://api.withbenji.com (production - available after approval post sandbox in
 
 Use these hosts for every endpoint in this reference, including [Create Connect Token](/connect/create_token) and [Exchange Token](/connect/exchange_token). Other Benji hostnames are not part of the partner API.
 
+## Rate limits
+
+Partner API requests are limited per `x-api-key` at the API Gateway: 100 requests per second, with a burst of 200. Staging also has a quota of 10,000 requests per day. Production has no daily quota configured for now.
+
+There are no per-route limits. `X-Fingerprint-Visitor-Id` and `X-Fingerprint-Event-Id` are optional device and fraud telemetry headers on [Validate Cart](/api-reference/endpoint/users/validate-cart) and [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). They are not rate limit keys.
+
+A throttled request returns `429`. The per-second limit uses `{"message":"Too Many Requests"}`. The daily quota uses `{"message":"Limit Exceeded"}`. A `429` is rejected at the gateway, so a single-use `exchange_token`, `redemption_token`, or `cart_redemption_token` is not consumed. Back off and retry.
+
+Rate limit any public endpoint on your side that mints Connect Login tokens, so anonymous traffic cannot use up your key's quota.
+
 ## API Categories
 
 <CardGroup cols={2}>

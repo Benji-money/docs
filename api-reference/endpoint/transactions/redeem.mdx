@@ -243,7 +243,7 @@ curl --request POST \
 </Warning>
 
 <Note>
-  A `429` is returned before Benji processes the request, so the redemption token is not used. Back off and retry the same request with the same token. The token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token.
+  A `429` is rejected at the API Gateway before Benji processes the request. The body is `{"message":"Too Many Requests"}` for the per-second limit or `{"message":"Limit Exceeded"}` for the staging daily quota. The `redemption_token` is not consumed. Back off and retry the same request with the same token. The token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token. See [Rate limits](/api-reference/introduction#rate-limits).
 </Note>
 
 <Tip>

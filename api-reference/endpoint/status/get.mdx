@@ -2,13 +2,13 @@
 title: 'Get User Status Data'
 description: 'Endpoint to retrieve user basic data, as well as their linked partners and merchants'
 sidebarTitle: 'Get User Data'
-api: 'GET https://api-staging.withbenji.com/users/{id}'
+api: 'GET https://api-staging.withbenji.com/users/{user_id}'
 ---
 
 <Note>The `x-api-key` header value to be used on this API is a **user-based access token**.</Note>
 
-<ParamField path="id" type="integer" required>
-  The Benji Platform ID of the user
+<ParamField path="user_id" type="integer" required>
+  The integer `user_id` returned by [Exchange Token](/connect/exchange_token). For example, `155`.
 </ParamField>
 
 

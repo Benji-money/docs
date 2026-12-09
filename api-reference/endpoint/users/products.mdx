@@ -17,8 +17,8 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
   `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
 </ParamField>
 
-<ParamField path="user_id" type="integer" required>
-  The integer `user_id` from [Exchange Token](/connect/exchange_token). For example, `155`. A non-integer `user_id` returns `400` (`invalid_request_parameters`). Another member's `user_id` returns `403` (`forbidden_error`).
+<ParamField path="user_id" type="string" required>
+  The member's UUID from [Exchange Token](/connect/exchange_token). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. A `user_id` that is not a valid UUID returns `400` (`invalid_request_parameters`). Another member's `user_id` returns `403` (`forbidden_error`).
 </ParamField>
 
 <ParamField query="reward_transaction_ids" type="string">
@@ -37,8 +37,8 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
     <ResponseField name="uuid_id" type="string" required>
       The claim record identifier.
     </ResponseField>
-    <ResponseField name="user_id" type="integer" required>
-      The integer `user_id` the claim belongs to.
+    <ResponseField name="user_id" type="string" required>
+      The UUID of the member the claim belongs to.
     </ResponseField>
     <ResponseField name="product_id" type="string" required>
       The offer ID.

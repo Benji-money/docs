@@ -21,7 +21,7 @@ An array of reward transaction objects created with this transaction
     <ResponseField name="id" type="integer">Benji Platform reward transaction identifier</ResponseField>
     <ResponseField name="partner_id" type="integer">The ID of the partner associated with this transaction in the Benji Platform</ResponseField>
     <ResponseField name="campaign_id" type="integer">The ID of the campaign triggered for this transaction in the Benji Platform</ResponseField>
-    <ResponseField name="user_id" type="integer">The ID of the user associated with the transaction in the Benji Platform</ResponseField>
+    <ResponseField name="user_id" type="string">The UUID of the user associated with the transaction in the Benji Platform</ResponseField>
     <ResponseField name="merchant_id" type="integer">The ID of the merchant partner associated with this campaign in the Benji Platform</ResponseField>
     <ResponseField name="transaction_amount" type="integer">The total dollar amount of the transaction</ResponseField>
     <ResponseField name="reward_amount" type="integer">The total amount of rewards earned or redeemed on this transaction</ResponseField>
@@ -65,7 +65,7 @@ An array of reward transaction objects created with this transaction
             "reward_amount": 266,
             "transaction_amount": 885.95,
             "transaction_type": 1,
-            "user_id": 1
+            "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
         }]
     }
 }

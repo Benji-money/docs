@@ -17,16 +17,16 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
   A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
 </ParamField>
 
-<ParamField path="user_id" type="integer" required>
-  The integer `user_id` returned by [Exchange Token](/connect/exchange_token). For example, `155`.
+<ParamField path="user_id" type="string" required>
+  The member's UUID from [Exchange Token](/connect/exchange_token). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
 </ParamField>
 
 <ParamField path="partner_id" type="integer" required>
   The Benji Platform identifier of the partner the cart belongs to. A user has one active cart per partner.
 </ParamField>
 
-<ParamField body="partnership_id" type="integer" required>
-  The identifier of the partnership the offer belongs to. It must match the partnership the `redemption_token` was issued for.
+<ParamField body="partnership_id" type="string" required>
+  The UUID of the partnership the offer belongs to. It must match the partnership the `redemption_token` was issued for.
 </ParamField>
 
 <ParamField body="redemption_token" type="string" required>
@@ -67,8 +67,8 @@ A request that breaks one of these rules returns `403` and does not change the c
       UUID identifier of the cart.
     </ResponseField>
 
-    <ResponseField name="user_id" type="integer" required>
-      The Benji Platform identifier of the user who owns the cart.
+    <ResponseField name="user_id" type="string" required>
+      The UUID of the member who owns the cart.
     </ResponseField>
 
     <ResponseField name="partner_id" type="integer" required>
@@ -105,8 +105,8 @@ A request that breaks one of these rules returns `403` and does not change the c
           UUID identifier of the cart item.
         </ResponseField>
 
-        <ResponseField name="partnership_id" type="integer" required>
-          The identifier of the partnership the offer belongs to.
+        <ResponseField name="partnership_id" type="string" required>
+          The UUID of the partnership the offer belongs to.
         </ResponseField>
 
         <ResponseField name="offer_id" type="string" required>
@@ -169,12 +169,12 @@ A request that breaks one of these rules returns `403` and does not change the c
 
 ```bash cURL
 curl --request POST \
-  --url https://api-staging.withbenji.com/users/155/partners/61/cart/items \
+  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/61/cart/items \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <user-access-token>' \
   --data '{
-    "partnership_id": 42,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
     "quantity": 1
   }'
@@ -190,7 +190,7 @@ curl --request POST \
     "data": {
         "cart": {
             "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
-            "user_id": 155,
+            "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
             "partner_id": 61,
             "status": 1,
             "coupon_code": null,
@@ -199,7 +199,7 @@ curl --request POST \
             "items": [
                 {
                     "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
-                    "partnership_id": 42,
+                    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
                     "offer_id": "sku-1",
                     "merchant_id": 93,
                     "eligible_price_cents": 450,
@@ -230,7 +230,7 @@ curl --request POST \
 ```json 404
 {
   "code": "resource_not_found_error",
-  "message": "user 155 does not exist."
+  "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
 }
 ```
 

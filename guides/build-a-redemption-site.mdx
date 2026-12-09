@@ -27,7 +27,7 @@ sequenceDiagram
   C-->>B: onSuccess(exchange_token)
   B->>S: POST exchange_token
   S->>A: Exchange Token (x-api-key)
-  A-->>S: user_id + member access token
+  A-->>S: member UUID + member access token
   S->>S: Store tokens in a server-side session
   S-->>B: httpOnly session cookie
   B->>S: Browse, add to cart, check out
@@ -137,7 +137,8 @@ export async function signIn() {
 
 ```typescript server/routes/exchange.ts
 type ExchangeResult = {
-  user_id: number;
+  // Exchange Token also returns the member's UUID. See the Exchange Token page.
+  merchant_id: number;
   token_data: { access_token: string; access_token_expires_at: string };
 };
 
@@ -149,7 +150,7 @@ export async function exchange(exchangeToken: string, res: Response) {
 
   const sessionId = crypto.randomUUID();
   await sessions.set(sessionId, {
-    userId: result.user_id,
+    memberUuid: memberUuidFrom(result), // the member's UUID from Exchange Token
     memberToken: result.token_data.access_token,
     expiresAt: result.token_data.access_token_expires_at,
   });
@@ -159,7 +160,7 @@ export async function exchange(exchangeToken: string, res: Response) {
 }
 ```
 
-From here on, every member call reads `userId` and `memberToken` from the session. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token, but your site should not let one member's page ask about another member in the first place.
+From here on, every member call reads `memberUuid` and `memberToken` from the session. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token, but your site should not let one member's page ask about another member in the first place.
 
 The member access token lasts 30 minutes. Track `expiresAt` on the session, and treat the member as signed out once that time has passed. There is no refresh route. When the token expires, or a member endpoint returns `401`, clear the session and re-run Connect: create a Login token, open the SDK, and exchange the new `exchange_token`.
 
@@ -167,7 +168,7 @@ The member access token lasts 30 minutes. Track `expiresAt` on the session, and 
   The 30-minute lifetime may change before general availability. Read `access_token_expires_at` from Exchange Token instead of hard-coding the duration.
 </Note>
 
-Exchange returns `user_id`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's UUID, `include=partner_status_tiers`, your `x-api-key`, and the member access token. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the `user_id` from Exchange Token on `GET /users/{user_id}/products` and on the cart routes under `/users/{user_id}/partners/{partner_id}/cart`.
+Exchange returns the member's UUID, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's UUID from Exchange Token, `include=partner_status_tiers`, your `x-api-key`, and the member access token. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the same UUID on `GET /users/{user_id}/products` and on the cart routes under `/users/{user_id}/partners/{partner_id}/cart`.
 
 ```typescript
 const user = await benji<{ user: { partner_status_tiers: { partner_id: number; total_rewards: number; total_rewards_earned: number; total_rewards_redeemed: number }[] } }>(
@@ -185,7 +186,7 @@ const balance = user.user.partner_status_tiers.find((row) => row.partner_id === 
 const partnerships = await benji<{ partnerships: Partnership[] }>("/partnerships");
 ```
 
-**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, and `partnership_ids` on these calls are UUID strings: the member's UUID and the partnership `uuid_id` from List Partnerships (for example `550e8400-e29b-41d4-a716-446655440000`). `{partner_id}` is the partner ID Benji gives you during onboarding. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
+**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, and `partnership_ids` on these calls are UUID strings: the member's UUID from Exchange Token and the partnership `uuid_id` from List Partnerships (for example `550e8400-e29b-41d4-a716-446655440000`). `{partner_id}` is the partner ID Benji gives you during onboarding. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
 
 ```typescript
 const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligibility/bulk", {
@@ -232,7 +233,7 @@ The simplest checkout. Take the `redemption_token` from an eligible row and call
 const { reward_transaction } = await benji<RedeemResult>("/transactions/redeem", {
   method: "POST",
   memberToken: session.memberToken,
-  body: { token: row.redemption_token, partnership_id: partnershipId },
+  body: { token: row.redemption_token, partnership_id: partnershipUuid },
 });
 ```
 

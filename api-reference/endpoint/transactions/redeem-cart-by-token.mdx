@@ -61,8 +61,8 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
       The identifier of the offer that was redeemed.
     </ResponseField>
 
-    <ResponseField name="partnership_id" type="integer">
-      The identifier of the partnership the offer belongs to.
+    <ResponseField name="partnership_id" type="string">
+      The UUID of the partnership the offer belongs to.
     </ResponseField>
 
     <ResponseField name="status" type="string" required>
@@ -112,7 +112,7 @@ curl --request POST \
             {
                 "item_id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
                 "offer_id": "sku-1",
-                "partnership_id": 42,
+                "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
                 "status": "SUCCESS",
                 "reward_transaction_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
                 "error_code": null,
@@ -121,11 +121,11 @@ curl --request POST \
             {
                 "item_id": "5d2b9c60-1f47-4a3e-b8c2-7e0a4d6f1b93",
                 "offer_id": "sku-2",
-                "partnership_id": 42,
+                "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
                 "status": "FAILED",
                 "reward_transaction_id": null,
                 "error_code": "external_transaction_error",
-                "error_message": "Failed to claim product sku-2 for user 155"
+                "error_message": "Failed to claim product sku-2 for user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
             }
         ]
     }

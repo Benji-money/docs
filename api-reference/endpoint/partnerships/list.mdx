@@ -22,7 +22,7 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 </ParamField>
 
 <ParamField query="ids" type="string">
-  A comma-separated list of partnership integer IDs. When provided, only those partnerships are returned, still subject to the `include` filters below. This parameter accepts integer IDs, not partnership UUIDs. To look up a single partnership by UUID, use [Get Partnership](/api-reference/endpoint/partnerships/get).
+  A comma-separated list of partnership UUIDs (`uuid_id` values). When provided, only those partnerships are returned, still subject to the `include` filters below. To look up a single partnership, use [Get Partnership](/api-reference/endpoint/partnerships/get).
 </ParamField>
 
 <ParamField query="include" type="string">
@@ -131,8 +131,8 @@ api: "GET https://api-staging.withbenji.com/partnerships"
           The identifier of the partner associated with this campaign. When present, this is a positive integer.
         </ResponseField>
 
-        <ResponseField name="partnership_id" type="integer">
-          The identifier of the partnership this campaign belongs to. May be null. When present, this is a positive integer.
+        <ResponseField name="partnership_id" type="string">
+          The UUID of the partnership this campaign belongs to. May be null.
         </ResponseField>
 
         <ResponseField name="is_active" type="integer">
@@ -231,7 +231,7 @@ curl --request GET \
             "campaign_type": 2,
             "merchant_id": 1,
             "partner_id": 61,
-            "partnership_id": 42,
+            "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
             "is_active": 1,
             "is_deleted": 0,
             "start_date": null,
@@ -254,7 +254,7 @@ curl --request GET \
 ```json 400
 {
   "code": "invalid_request_parameters",
-  "message": "{'ids': {0: ['Not a valid integer.']}}"
+  "message": "{'ids': {0: ['Not a valid UUID.']}}"
 }
 ```
 

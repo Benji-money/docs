@@ -25,8 +25,8 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
   The Fingerprint event ID of the request that identified the device. Send it together with `X-Fingerprint-Visitor-Id`. Blank values are ignored.
 </ParamField>
 
-<ParamField path="user_id" type="integer" required>
-  The integer `user_id` returned by [Exchange Token](/connect/exchange_token). For example, `155`.
+<ParamField path="user_id" type="string" required>
+  The member's UUID from [Exchange Token](/connect/exchange_token). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
 </ParamField>
 
 <ParamField path="partner_id" type="integer" required>
@@ -62,7 +62,7 @@ A request that breaks one of these rules returns `403` and does not issue a `car
 
 ```bash cURL
 curl --request POST \
-  --url https://api-staging.withbenji.com/users/155/partners/61/cart/validate \
+  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/61/cart/validate \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <user-access-token>' \
@@ -81,7 +81,7 @@ curl --request POST \
     "data": {
         "cart": {
             "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
-            "user_id": 155,
+            "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
             "partner_id": 61,
             "status": 1,
             "coupon_code": null,
@@ -90,7 +90,7 @@ curl --request POST \
             "items": [
                 {
                     "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
-                    "partnership_id": 42,
+                    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
                     "offer_id": "sku-1",
                     "merchant_id": 93,
                     "eligible_price_cents": 450,
@@ -115,7 +115,7 @@ curl --request POST \
 ```json 404
 {
   "code": "cart_not_found_error",
-  "message": "cart user_id=155, partner_id=61 does not exist."
+  "message": "cart user_id=9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58, partner_id=61 does not exist."
 }
 ```
 
@@ -137,7 +137,7 @@ curl --request POST \
 ```json 500
 {
   "code": "cart_validation_eligibility_service_error",
-  "message": "Failed to validate cart eligibility for partnership_id=42"
+  "message": "Failed to validate cart eligibility for partnership_id=550e8400-e29b-41d4-a716-446655440000"
 }
 ```
 

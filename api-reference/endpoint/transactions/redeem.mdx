@@ -21,8 +21,8 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
   The single-use `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). This is the same token used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item). It lasts 600 seconds (10 minutes) and cannot be empty. It is not the `cart_redemption_token` returned by [Validate Cart](/api-reference/endpoint/users/validate-cart).
 </ParamField>
 
-<ParamField body="partnership_id" type="integer" required>
-  The identifier of the partnership the token was issued for. Must be an integer greater than or equal to 1.
+<ParamField body="partnership_id" type="string" required>
+  The UUID of the partnership the token was issued for, the partnership `uuid_id`. For example, `550e8400-e29b-41d4-a716-446655440000`.
 </ParamField>
 
 ### Access rules
@@ -56,8 +56,8 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       The ID of the merchant that provides the redeemed offer in the Benji Platform
     </ResponseField>
 
-    <ResponseField name="user_id" type="integer">
-      The ID of the user who redeemed in the Benji Platform
+    <ResponseField name="user_id" type="string">
+      The UUID of the member who redeemed
     </ResponseField>
 
     <ResponseField name="user_uuid" type="string">
@@ -72,8 +72,8 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       The ID of the campaign flow that was redeemed
     </ResponseField>
 
-    <ResponseField name="partnership_id" type="integer">
-      The ID of the partnership associated with this transaction in the Benji Platform
+    <ResponseField name="partnership_id" type="string">
+      The UUID of the partnership associated with this transaction
     </ResponseField>
 
     <ResponseField name="transaction_amount" type="number">
@@ -155,7 +155,7 @@ curl --request POST \
   --header 'Authorization: Bearer <user-access-token>' \
   --data '{
     "token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
-    "partnership_id": 42
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000"
   }'
 ```
 
@@ -172,11 +172,11 @@ curl --request POST \
             "uuid_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
             "partner_id": 61,
             "merchant_id": 93,
-            "user_id": 155,
-            "user_uuid": "77a5ad82-c27a-47fd-b21d-2d19a3ff222d",
+            "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+            "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
             "campaign_id": 118,
             "campaign_flow_id": 305,
-            "partnership_id": 42,
+            "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
             "transaction_amount": 0.0,
             "reward_amount": 450,
             "original_reward_amount": 500,
@@ -197,7 +197,7 @@ curl --request POST \
 ```json 400
 {
   "code": "external_transaction_error",
-  "message": "Failed to claim product sku-1 for user 155"
+  "message": "Failed to claim product sku-1 for user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
 }
 ```
 

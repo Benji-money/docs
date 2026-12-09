@@ -173,13 +173,13 @@ The member access token lasts 30 minutes. Track `expiresAt` on the session, and 
 const partnerships = await benji<{ partnerships: Partnership[] }>("/partnerships");
 ```
 
-**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
+**Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, `partnership_ids`, and `{partner_id}` on these calls are integers: the `user_id` from Exchange Token, the partnership `id` from List Partnerships (for example `50`), and your integer partner ID. For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
 
 ```typescript
 const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligibility/bulk", {
   method: "POST",
   memberToken: session.memberToken,
-  body: { user_id: session.userId, partnership_ids: ids.slice(0, 10), campaign_type: 2 },
+  body: { user_id: session.userId, partnership_ids: partnershipIds.slice(0, 10), campaign_type: 2 },
 });
 ```
 
@@ -187,7 +187,7 @@ For a product page, call [Campaign Eligibility](/api-reference/endpoint/campaign
 
 ```typescript
 const eligibility = await benji<{ campaigns_eligibility: EligibilityRow[] }>(
-  `/partnerships/${partnershipUuid}/campaigns/eligibility`,
+  `/partnerships/${partnershipId}/campaigns/eligibility`,
   {
     method: "POST",
     memberToken: session.memberToken,

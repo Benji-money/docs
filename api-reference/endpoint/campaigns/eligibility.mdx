@@ -17,8 +17,8 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
   A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
 </ParamField>
 
-<ParamField path="partnership_id" type="string" required>
-  The UUID of the partnership to evaluate. Only active campaigns that belong to this partnership are considered.
+<ParamField path="partnership_id" type="integer" required>
+  The integer ID of the partnership to evaluate, the `id` returned by [List Partnerships](/api-reference/endpoint/partnerships/list) and [Get Partnership](/api-reference/endpoint/partnerships/get). Only active campaigns that belong to this partnership are considered.
 </ParamField>
 
 <ParamField body="user_id" type="integer" required>
@@ -247,7 +247,7 @@ A request that breaks one of these rules is refused with `403` and no redemption
 
 ```bash cURL
 curl --request POST \
-  --url https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/campaigns/eligibility \
+  --url https://api-staging.withbenji.com/partnerships/42/campaigns/eligibility \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
   --header 'Authorization: Bearer <user-access-token>' \

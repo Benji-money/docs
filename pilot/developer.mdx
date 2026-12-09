@@ -4,7 +4,7 @@ icon: "display-code"
 description: "Manage API authentication, webhook subscriptions, and platform integrations"
 ---
 
-The Developer Settings page provides tools for integrating with the Benji Platform programmatically. You can generate API keys for authentication, configure webhook endpoints to receive real-time updates, manage IP whitelisting, and connect to pre-built integrations.
+The Developer Settings page provides tools for integrating with the Benji Platform programmatically. You can generate API keys for authentication, configure webhook endpoints to receive real-time updates, and connect to pre-built integrations. An IP allowlist is not set on this page. Contact Benji to apply one to a key.
 
 ![Developer](/images/Developer.png)
 
@@ -61,15 +61,11 @@ Each webhook displays:
 
 For detailed information about webhook authentication and payload formats, click the info icon next to the Add Webhook button.
 
-### IP Whitelist
+### IP allowlist
 
-The IP Whitelist tab allows you to request that specific IP addresses be whitelisted for your Benji Platform integration. This is typically used to restrict API access to known server IPs and improve the security of your integration.
+Pilot does not have an IP allowlist form yet. To restrict API calls to your servers, contact Benji and ask for an allowlist. Benji applies the allowlist to an API key on request.
 
-**Requesting an IP Whitelist**
-
-Click the Add IP button and enter the IP address you want to whitelist. Once submitted, the request is sent to the Benji team for review. You will be notified once the IP has been approved and added.
-
-Once your list is approved and applied, Benji refuses API requests from any IP address that is not on it with a `403` error. The list applies to every API key your account owns, including keys you add later. If your servers' outbound IP addresses change, submit the new addresses before you switch, so that requests are not refused.
+Once an allowlist is applied to a key, the gateway refuses requests that use that key from any other IP address with a `403` error. If your servers' outbound IP addresses change, contact Benji before you switch.
 
 ### Integrations
 

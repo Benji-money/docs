@@ -16,6 +16,10 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   **`partnership_id`**.
 </Note>
 
+<Note>
+  Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token that lasts 30 minutes. There is no refresh route. When it expires, run Connect and exchange again. This lifetime may change before general availability.
+</Note>
+
 ### Request body
 
 <ParamField body="partnership_id" type="string">

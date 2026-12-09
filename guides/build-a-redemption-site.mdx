@@ -41,7 +41,7 @@ The rule that drives the whole design: **the browser never holds a Benji credent
 - A sandbox partner on the Benji Platform, with at least one partnership that has a live **Redeem** campaign. Your account manager sets this up.
 - A partner API key from the [Developer](/pilot/developer) page in Pilot.
 - Access to the [Benji Connect SDK](/connect/initialization).
-- Your servers' outbound IP addresses submitted on the Developer page, if your program uses an [IP allowlist](/pilot/developer#ip-whitelist).
+- If your program uses an IP allowlist, contact Benji to apply it to your API key. Pilot does not have an allowlist form yet. See [Developer](/pilot/developer#ip-allowlist).
 - A server-side session store (for example Redis) for member tokens.
 
 ## Step 1: one server-side API client
@@ -159,6 +159,12 @@ export async function exchange(exchangeToken: string, res: Response) {
 
 From here on, every member call reads `userId` and `memberToken` from the session. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token, but your site should not let one member's page ask about another member in the first place.
 
+The member access token lasts 30 minutes. Track `expiresAt` on the session, and treat the member as signed out once that time has passed. There is no refresh route. When the token expires, or a member endpoint returns `401`, clear the session and re-run Connect: create a Login token, open the SDK, and exchange the new `exchange_token`.
+
+<Note>
+  The 30-minute lifetime may change before general availability. Read `access_token_expires_at` from Exchange Token instead of hard-coding the duration.
+</Note>
+
 ## Step 3: list the offers
 
 **Partnerships.** [List Partnerships](/api-reference/endpoint/partnerships/list) and [Get Partnership](/api-reference/endpoint/partnerships/get) are general endpoints: they need only your API key, so you can cache them and use them for signed-out pages too.
@@ -263,9 +269,9 @@ After a successful redemption, drop any eligibility and member data you cached, 
 
 | Response | What it means | What your site should do |
 | --- | --- | --- |
-| `401` on a member endpoint | The member token expired or is invalid | End the session and ask the member to sign in again |
+| `401` on a member endpoint | The member token expired or is invalid | Clear the session and re-run Connect to get a new token |
 | `401` on any endpoint, with a valid member token | Your API key is missing, expired, or revoked | Alert your team. Do not retry |
-| `403` | The member, partnership, or partner is not yours, the member's link is blocked, or the request came from an IP address outside your allowlist | Do not retry. Log it: it usually means a bug in which IDs your server sends |
+| `403` | The member, partnership, or partner is not yours, the member's link is blocked, or the request came from an IP address outside an allowlist Benji applied to your key | Do not retry. Log it: it usually means a bug in which IDs your server sends |
 | `404` with a redemption token | The token expired or was already used | Run eligibility again for a new token |
 | `422` | The request body is invalid | Fix the request; do not retry |
 | `5xx` or a timeout on eligibility | Benji could not price the request | Show the offer as unavailable for now and let the member retry |
@@ -281,7 +287,7 @@ There is no idempotency key on redeem requests today, so treat redeem timeouts c
 - Take `user_id` and `partner_id` from the session and your configuration, never from the browser.
 - Rate-limit the public sign-in route that creates Connect tokens.
 - Send each credential header once per request. Duplicate `x-api-key` or `Authorization` headers are refused.
-- Call Benji only from servers whose outbound IP addresses are on your allowlist, if you have one.
+- Call Benji only from servers whose outbound IP addresses are on your allowlist, once Benji has applied one to your key.
 - Rotate API keys by adding a new key, switching, then deleting the old one. See [API Authentication](/api-reference/authentication#partner-api-key-lifecycle).
 - On logout, delete the server-side session. If your program has a partner logout URL, send the member there after you clear your own session.
 

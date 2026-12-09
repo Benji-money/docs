@@ -51,7 +51,11 @@ The member access token must belong to a member who signed in through **your** p
 
 ## Member access token lifetime
 
-The member access token is returned by [Exchange Token](/connect/exchange_token) with an `access_token_expires_at` value. When the token expires, or a member endpoint returns `401`, send the member through the Benji Connect sign-in again and exchange the new `exchange_token`. There is no partner-facing route to refresh a member access token today.
+<Note>
+  A member access token lasts 30 minutes. This lifetime may change before general availability.
+</Note>
+
+[Exchange Token](/connect/exchange_token) returns the member access token with an `access_token_expires_at` value. There is no route to refresh a member access token. When the token expires, or a member endpoint returns `401`, send the member through the Benji Connect login flow again and exchange the new `exchange_token`.
 
 ## Partner API key lifecycle
 
@@ -60,14 +64,14 @@ The member access token is returned by [Exchange Token](/connect/exchange_token)
 - **Expiry.** A key can be created with an expiry date. After that date the key is refused with `401`.
 - **Rotation.** To rotate a key, create a second key, move your servers to it, then delete or revoke the old key.
 - **Revocation.** A revoked or deleted key stops working within a few minutes. Plan for up to 15 minutes before every request with that key is refused.
-- **IP allowlist.** If your program has an approved IP allowlist (see [Developer](/pilot/developer#ip-whitelist)), requests from any other IP address are refused with `403`, for every key your program owns, including keys created later.
+- **IP allowlist.** Pilot does not have an allowlist form. Contact Benji to set one. Benji applies the allowlist to a key on request. Once it is applied, the gateway refuses requests from any other IP address with `403`. See [Developer](/pilot/developer#ip-allowlist).
 
 ## Authentication errors
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
-| `401` | The partner API key is missing, unknown, expired, or revoked; or the member access token is missing, malformed, or expired; or a credential header was sent more than once | Check the key. For a member token, sign the member in again |
-| `403` | The credentials are valid but not allowed for this request: the member belongs to another partner, the resource belongs to another partner, the request came from an IP address outside your allowlist, or the endpoint is not available to your credentials | Do not retry with the same credentials. Check that the member, partnership, and partner IDs are yours |
+| `401` | The partner API key is missing, unknown, expired, or revoked; or the member access token is missing, malformed, or expired; or a credential header was sent more than once | Check the key. For a member token, run the Connect login and exchange flow again |
+| `403` | The credentials are valid but not allowed for this request: the member belongs to another partner, the resource belongs to another partner, the request came from an IP address outside an allowlist Benji applied to your key, or the endpoint is not available to your credentials | Do not retry with the same credentials. Check that the member, partnership, and partner IDs are yours |
 
 <ParamField header="x-api-key" type="string" required>
   Your partner API key. Send it exactly once per request.

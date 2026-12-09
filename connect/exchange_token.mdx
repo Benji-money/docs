@@ -9,6 +9,10 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
   Call this endpoint from your server with your **partner API key** in the `x-api-key` header. It does not take a member access token: it is the call that returns one. Partner API keys are generated on the [Developer](/pilot/developer) page in Pilot.
 </Note>
 
+<Note>
+  The member access token lasts 30 minutes. This lifetime may change before general availability. There is no refresh route. When it expires, run the Connect login flow again and exchange the new token.
+</Note>
+
 <ParamField header="x-api-key" type="string" required>
   Your partner API key.
 </ParamField>
@@ -34,8 +38,8 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 An object holding the member access token and its expiry.
     <Expandable title="properties" defaultOpen="true">
         <ResponseField name="access_token" type="string" required>The member access token. Send it as `Authorization: Bearer <access_token>`, together with your `x-api-key`, on [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token). Store it on your server only.</ResponseField>
-        <ResponseField name="refresh_token" type="string">Not used by partner integrations today. There is no partner-facing refresh route; when the access token expires, sign the member in again.</ResponseField>
-        <ResponseField name="access_token_expires_at" type="string" required>When the access token expires.</ResponseField>
+        <ResponseField name="refresh_token" type="string">Not used. There is no refresh route. When the access token expires, the member gets a new one by signing in through Connect and exchanging again.</ResponseField>
+        <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires. Tokens currently last 30 minutes. Track this value; the lifetime may change before general availability.</ResponseField>
     </Expandable>
 </ResponseField>
 

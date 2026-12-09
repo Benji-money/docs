@@ -37,7 +37,7 @@ Fired when the Connect **flow completes successfully** (transport event `FLOW_SU
 
 **Arguments**
 
-- **`token`** (`string`) — Short-lived **exchange** token. Use it with [Exchange Token](/connect/exchange_token) to obtain access and refresh tokens for user-scoped APIs. Exchange it promptly (see the Exchange Token page for validity).
+- **`token`** (`string`) — Short-lived **exchange** token. Use it with [Exchange Token](/connect/exchange_token) to obtain a member access token that lasts 30 minutes. There is no refresh route. Exchange it promptly (see the Exchange Token page).
 - **`metadata`** — Payload aligned with `BenjiConnectOnSuccessMetadata`:
   - **`context`** — SDK context (`namespace`, `version`).
   - **`action`** (optional) — One of `connect`, `transfer`, `redeem` (`BenjiConnectAuthAction`).
@@ -76,6 +76,10 @@ Example shape (illustrative):
 ```
 
 </Expandable>
+
+<Note>
+  The 30-minute member access token lifetime may change before general availability.
+</Note>
 
 ### onExit
 

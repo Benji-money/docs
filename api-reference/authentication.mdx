@@ -30,6 +30,7 @@ General endpoints read your program's configuration and do not act on one member
 Member endpoints price, hold, or spend points for one member. They need **both** `x-api-key` and `Authorization: Bearer <member-access-token>`. A partner API key on its own is refused.
 
 - [Get User](/api-reference/endpoint/users/get)
+- [Get User Products](/api-reference/endpoint/users/products)
 - [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility)
 - [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility)
 - [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility)
@@ -64,7 +65,7 @@ The member access token must belong to a member who signed in through **your** p
 - **Expiry.** A key can be created with an expiry date. After that date the key is refused with `401`.
 - **Rotation.** To rotate a key, create a second key, move your servers to it, then delete or revoke the old key.
 - **Revocation.** A revoked or deleted key stops working within a few minutes. Plan for up to 15 minutes before every request with that key is refused.
-- **IP allowlist.** Pilot does not have an allowlist form. Contact Benji to set one. Benji applies the allowlist to a key on request. Once it is applied, the gateway refuses requests from any other IP address with `403`. See [Developer](/pilot/developer#ip-allowlist).
+- **IP allowlist.** Request an allowlist from **Developer > IP Whitelisting** in Pilot, or contact Benji. Once it is applied, the gateway refuses requests from any other IP address with `403`. See [Developer](/pilot/developer#ip-whitelisting).
 
 ## Authentication errors
 

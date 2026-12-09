@@ -39,11 +39,11 @@ The rule that drives the whole design: **the browser never holds a Benji credent
 ## Before you start
 
 - Benji pre-provisions your partner record, funded and unfunded test members, point balances, integer partnership IDs, and offer IDs during onboarding.
-- Pilot shows your `partner_id`, campaign IDs, each partnership's `uuid_id`, and API keys on the [Developer](/pilot/developer) page. Pass that `uuid_id` to [Get Partnership](/api-reference/endpoint/partnerships/get). Use the integer `id` in that response on eligibility calls.
-- Pilot does not create members, reset balances, show offer IDs, or show live balances.
-- A partner API key from the [Developer](/pilot/developer) page in Pilot.
+- In Pilot, the partnership page shows each partnership's **Partnership ID** (its `uuid_id`) and the Campaigns list shows campaign IDs. Pass the `uuid_id` to [Get Partnership](/api-reference/endpoint/partnerships/get) and use the integer `id` it returns. Benji gives you your integer `partner_id` during onboarding. API keys are on the [Developer](/pilot/developer) page.
+- Pilot does not create members, reset balances, show offer IDs, or show live balances. The Developer page does not show partner, campaign, or partnership IDs.
+- Benji enables these endpoints for your sandbox API key during onboarding and confirms when your key is ready.
 - Access to the [Benji Connect SDK](/connect/initialization).
-- If your program uses an IP allowlist, contact Benji to apply it to your API key. Pilot does not have an allowlist form yet. See [Developer](/pilot/developer#ip-allowlist).
+- Request an allowlist from **Developer > IP Whitelisting** in Pilot, or contact Benji. See [Developer](/pilot/developer#ip-whitelisting).
 - A server-side session store (for example Redis) for member tokens.
 
 ## Step 1: one server-side API client
@@ -291,14 +291,14 @@ After a successful redemption, drop any eligibility and member data you cached, 
 | `409` | `out_of_stock`, `quantity_exceeds_stock`, `quantity_exceeds_purchase_limit`, `insufficient_funds`, `cart_redemption_token_scope_mismatch_error`, or `reservation_sold_out_error` | Show the reason. Do not mint a new token to retry the same redeem |
 | `410` `cart_redemption_token_invalid_error` | A reused `cart_redemption_token` | Do not send that token again |
 | `422` | The request body is invalid | Fix the request. Do not retry |
-| `429` | Too many requests | Back off, then retry the same request |
+| `429` | Returned before Benji processes the request, so the redemption token is not used | Back off and retry the same request with the same token. The token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token |
 | `500` | Benji failed the request | Retry only when the call is safe to repeat. Redeem is not |
 | `502` | `reservation_rebook_failed_error`, `cart_redemption_token_service_error`, or an upstream failure | Do not mint a new redemption token |
 | `504` | The 29 second limit | Do not send the call again. On bulk eligibility, tokens may already be issued |
 
 Redeem requests have no client idempotency key. The single-use token is what stops a double charge. After `504` or `400` (`external_transaction_error`), do not call eligibility again for a new token. Debit or fulfillment may already have finished.
 
-Do not call `GET /transactions/{id}` after a timeout. It allows `SUPER_ADMIN` only and returns `403` (`forbidden_error`) to partners. `failure_code` and `failure_source` are redacted. Check claims with `GET /users/{user_id}/products`, using the integer `user_id` from Exchange Token (`user_products[]`: `product_id`, `reward_transaction_id`, `redemption_code`, `actual_reward_amount`, `created_date`, `refunded_at`) and the balance from `GET /users/{user_id}?include=partner_status_tiers`. A missing claim does not prove that no debit occurred. `POST /transactions/redeem` emits `reward_transaction_created` only on `200`. Other outcomes emit `reward_transaction_status_changed`. `POST /transactions/redeem_cart_by_token` does not emit `reward_transaction_created`. It emits `cart_redeemed` (`entity_type` 4, `event_data.reward_transaction_ids`).
+Do not call `GET /transactions/{id}` after a timeout. It allows `SUPER_ADMIN` only and returns `403` (`forbidden_error`) to partners. `failure_code` and `failure_source` are redacted. Check claims with [Get User Products](/api-reference/endpoint/users/products) and the balance from `GET /users/{user_id}?include=partner_status_tiers`. A missing claim does not prove that no debit occurred. `POST /transactions/redeem` emits `reward_transaction_created` only on `200`. Other outcomes emit `reward_transaction_status_changed`. `POST /transactions/redeem_cart_by_token` does not emit `reward_transaction_created`. It emits `cart_redeemed` (`entity_type` 4, `event_data.reward_transaction_ids`).
 
 ## Security checklist
 

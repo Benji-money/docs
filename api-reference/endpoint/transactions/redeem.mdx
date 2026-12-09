@@ -242,6 +242,10 @@ curl --request POST \
   There is no client idempotency key. The single-use token is the idempotency control: a reused `token` returns `404` (`resource_not_found_error`). Never call eligibility again to retry with a new token after `504` or `400` (`external_transaction_error`). Debit or fulfillment may already have finished, and a second token can charge the member twice.
 </Warning>
 
+<Note>
+  A `429` is returned before Benji processes the request, so the redemption token is not used. Back off and retry the same request with the same token. The token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token.
+</Note>
+
 <Tip>
   To redeem several offers at once, add them to a cart with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), then [Validate Cart](/api-reference/endpoint/users/validate-cart) to get a `cart_redemption_token`, and pass that token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token).
 </Tip>

@@ -1,0 +1,86 @@
+---
+title: "Get User Products"
+description: "List the offers a member has claimed"
+sidebarTitle: "Get User Products"
+api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
+---
+
+<Note>
+  This is a member endpoint. Send your partner API key in `x-api-key` and the member access token in `Authorization`.
+</Note>
+
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key. Required together with `Authorization`.
+</ParamField>
+
+<ParamField header="Authorization" type="string" required>
+  `Bearer <member-access-token>`, from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
+</ParamField>
+
+<ParamField path="user_id" type="integer" required>
+  The integer `user_id` from [Exchange Token](/connect/exchange_token). For example, `155`. A non-integer `user_id` returns `400` (`invalid_request_parameters`). Another member's `user_id` returns `403` (`forbidden_error`).
+</ParamField>
+
+<ParamField query="reward_transaction_ids" type="string">
+  Optional. A comma-separated list of reward transaction `uuid_id` values.
+</ParamField>
+
+### Response
+
+<ResponseField name="user_products" type="array" required>
+  The member's claimed offers.
+
+  <Expandable title="properties" defaultOpen="true">
+    <ResponseField name="id" type="integer" required>
+      The claim record ID.
+    </ResponseField>
+    <ResponseField name="uuid_id" type="string" required>
+      The claim record identifier.
+    </ResponseField>
+    <ResponseField name="user_id" type="integer" required>
+      The integer `user_id` the claim belongs to.
+    </ResponseField>
+    <ResponseField name="product_id" type="string" required>
+      The offer ID.
+    </ResponseField>
+    <ResponseField name="merchant_id" type="integer" required>
+      The merchant the offer belongs to.
+    </ResponseField>
+    <ResponseField name="reward_transaction_id" type="string" required>
+      The reward transaction `uuid_id`.
+    </ResponseField>
+    <ResponseField name="redemption_code" type="string">
+      The code the member uses to collect the offer.
+    </ResponseField>
+    <ResponseField name="redemption_code_id" type="string">
+      The identifier of the redemption code.
+    </ResponseField>
+    <ResponseField name="expires_at" type="string">
+      When the claim expires.
+    </ResponseField>
+    <ResponseField name="actual_reward_amount" type="number">
+      The points spent on the claim.
+    </ResponseField>
+    <ResponseField name="coupon_id" type="string">
+      The coupon applied to the claim, if any.
+    </ResponseField>
+    <ResponseField name="redeem_instructions" type="string">
+      Instructions for collecting the offer.
+    </ResponseField>
+    <ResponseField name="cta_link" type="string">
+      A link the member can open to collect the offer.
+    </ResponseField>
+    <ResponseField name="is_gift" type="boolean">
+      Whether the claim was a gift.
+    </ResponseField>
+    <ResponseField name="refunded_at" type="string">
+      When the claim was refunded, if it was.
+    </ResponseField>
+    <ResponseField name="refunded_amount" type="number">
+      The points returned on a refund, if any.
+    </ResponseField>
+    <ResponseField name="created_date" type="string" required>
+      When the claim was created.
+    </ResponseField>
+  </Expandable>
+</ResponseField>

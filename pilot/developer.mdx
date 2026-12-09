@@ -4,7 +4,7 @@ icon: "display-code"
 description: "Manage API authentication, webhook subscriptions, and platform integrations"
 ---
 
-The Developer Settings page provides tools for integrating with the Benji Platform programmatically. You can generate API keys for authentication, configure webhook endpoints to receive real-time updates, and connect to pre-built integrations. An IP allowlist is not set on this page. Contact Benji to apply one to a key.
+The Developer page has four tabs: API Tokens, Webhooks, Integrations, and IP Whitelisting. It does not show partner, campaign, or partnership IDs.
 
 ![Developer](/images/Developer.png)
 
@@ -61,11 +61,11 @@ Each webhook displays:
 
 For detailed information about webhook authentication and payload formats, click the info icon next to the Add Webhook button.
 
-### IP allowlist
+### IP Whitelisting
 
-Pilot does not have an IP allowlist form yet. To restrict API calls to your servers, contact Benji and ask for an allowlist. Benji applies the allowlist to an API key on request.
+Request an allowlist from **Developer > IP Whitelisting** in Pilot, or contact Benji.
 
-Once an allowlist is applied to a key, the gateway refuses requests that use that key from any other IP address with a `403` error. If your servers' outbound IP addresses change, contact Benji before you switch.
+Once an allowlist is applied to a key, the gateway refuses requests that use that key from any other IP address with a `403` error. If your servers' outbound IP addresses change, request the new addresses before you switch.
 
 ### Integrations
 

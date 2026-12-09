@@ -37,21 +37,9 @@ Deliveries from the standard webhook sender include the following JSON body para
 
 ### Webhook Authentication
 
-In order to optionally authenticate and validate that the webhook was received from the Benji Platform, Benji provides a header value representing a signature that you can then validate.
-The signature is the webhook body signed with the salt Benji gives you when the subscription is configured, using an HMAC SHA-256 (HS256) algorithm.
-To authenticate the webhook, you can go through the following steps:
-- Store the salt returned in the subscribe API call.
-- When receiving a webhook:
-  - Extract the timestamp from the x-benji-timestamp header value.
-  - Create the signature input by concatenating: **timestamp** and **body**.
-  - Generate a signature using HMAC SHA-256 with your stored salt: HMAC-SHA256(salt, concatenated timestamp and body string).
-- Extract the provided signature from the x-benji-signature header value.
-- Compare your signed body and the signature provided, and continue processing the webhook only if the signatures match.
+Store the salt for your subscription. Benji gives it to you when it configures the subscription. Admins can also copy it from **Developer > Webhooks** in Pilot.
 
-The webhook will also contain a header including the datetime in GMT format of the event. Typically, you can use this field to validate that this webhook is not a **replay** event.
-
-<ParamField header="x-benji-signature" type="string">Signature described above</ParamField>
-<ParamField header="x-benji-timestamp" type="string">String representing the datetime in GMT format of the event</ParamField>
+`x-benji-timestamp`: Unix time in seconds. `x-benji-signature`: `sha256=` followed by the hex HMAC-SHA256 of the timestamp joined to the raw request body, keyed with your salt. Verify against the raw body bytes.
 
 ### Webhook body sample
 
@@ -75,7 +63,7 @@ The following events and their corresponding entity types are supported:
 <Expandable title="User Events">
     - user_partner_authentication_created : Indicating a user has successfully connected with a partner through the Benji Platform
 </Expandable>
-<Tip>Typically after receiving a user entity webhook event, you will interact with the [get user status](/api-reference/endpoint/status/get) endpoint using the entity_id from the webhook to receive additional user data.</Tip>
+<Tip>Typically after receiving a user entity webhook event, you will interact with [Get User](/api-reference/endpoint/users/get) using the integer `user_id` from Exchange Token to receive additional user data.</Tip>
 #### Campaign Events
 <Expandable title="Campaign Events">
     - campaign_updated : Indicating a campaign that you are associated with has been updated

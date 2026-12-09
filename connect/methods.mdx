@@ -40,7 +40,7 @@ Fired when the Connect **flow completes successfully** (transport event `FLOW_SU
 - **`token`** (`string`) — Short-lived **exchange** token. Use it with [Exchange Token](/connect/exchange_token) to obtain a member access token that lasts 30 minutes. There is no refresh route. Exchange it promptly (see the Exchange Token page). Login (`action` `login`) sends this token only. It does not include `user_data` or a points balance.
 - **`metadata`** — Payload aligned with `BenjiConnectOnSuccessMetadata`:
   - **`context`** — SDK context (`namespace`, `version`).
-  - **`action`** (optional) — One of `connect`, `transfer`, `redeem` (`BenjiConnectAuthAction`).
+  - **`action`** (optional) — One of `connect`, `transfer`, `redeem`, or `login`. Login is a valid action.
   - **`user_data`** (optional) — Structured user and status:
     - **`user`**: `id`, `first_name`, `last_name`, optional `uuid`
     - **`status`**: `status_id`, `num_of_rewards`, `reward_status`, optional `partner_status_tier_id`

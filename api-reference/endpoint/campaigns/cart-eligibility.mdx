@@ -9,7 +9,7 @@ api: "POST https://api-staging.withbenji.com/partners/{partner_id}/cart_eligibil
   This is a member endpoint. It requires both your **partner API key** in the `x-api-key` header and the member's access token in the `Authorization` header. See [API Authentication](/api-reference/authentication).
 </Note>
 
-Use this endpoint to show live prices for the offers in a member's cart, including quantity limits and a coupon applied once across every line. It prices offers from one or more partnerships that belong to your partner. It does not change the cart and does not redeem anything.
+Use this endpoint to show live prices for the offers in a member's cart, including quantity limits and a coupon applied once across every line. It prices offers from one or more partnerships that belong to your partner. It does not change the cart and does not redeem anything. The response includes `offer_id`, `campaign_id`, `campaign_flow_id`, pricing, limits, and `redemption_token`. It does not include offer names, descriptions, or images. Those come from your Benji onboarding packet.
 
 <ParamField header="x-api-key" type="string" required>
   Your partner API key. Required together with `Authorization`.

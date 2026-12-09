@@ -27,10 +27,12 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
 
 ### Access rules
 
-- The redemption token must have been issued to the member the access token belongs to. Otherwise the request returns `401` (`redemption_token_user_mismatch`).
+- The redemption token must have been issued to the member the access token belongs to. Otherwise the request returns `401` (`redemption_token_user_mismatch`). That means the token belongs to a different member. It does not mean the member access token expired.
 - The partnership must belong to your partner. Otherwise the request returns `403`.
 - Both checks run **before** the token is used, so a refused request does not burn the token: its owner can still redeem it.
 - A partner API key without a member access token cannot redeem.
+- There is no client idempotency key. A reused `token` returns `404` (`resource_not_found_error`).
+- A successful `200` emits `reward_transaction_created`. Any other outcome emits `reward_transaction_status_changed`.
 
 ### Response
 
@@ -237,7 +239,7 @@ curl --request POST \
 </ResponseExample>
 
 <Warning>
-  The redemption token lasts 600 seconds (10 minutes) and is consumed as soon as the request passes the access rules above. It cannot be reused, even if the redemption later fails. If a request fails after the token was consumed, or if the token has expired, request eligibility again to get a new token.
+  There is no client idempotency key. The single-use token is the idempotency control: a reused `token` returns `404` (`resource_not_found_error`). Never call eligibility again to retry with a new token after `504` or `400` (`external_transaction_error`). Debit or fulfillment may already have finished, and a second token can charge the member twice.
 </Warning>
 
 <Tip>

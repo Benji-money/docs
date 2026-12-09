@@ -1,11 +1,12 @@
 ---
 title: 'Update a webhook subscription'
-description: 'Update a webhook subscription for a specific event or all entity events on the Benji Platform'
+description: 'Benji configures staging webhook subscriptions during onboarding'
 sidebarTitle: "Update"
-api: 'PUT https://notificationservice-staging.withbenji.com/webhooks/subscribe'
 ---
 
-<Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
+<Warning>
+  Benji configures staging webhook subscriptions during onboarding. Self-serve `PUT /webhook_subscriptions/{id}` on `https://api-staging.withbenji.com` is not routed and returns `403` (`Missing Authentication Token`). Sending an empty endpoint does not delete a subscription.
+</Warning>
 
 <ParamField body="endpoint" type="string" required>
   Your endpoint URL that will receive the event webhooks
@@ -41,7 +42,7 @@ api: 'PUT https://notificationservice-staging.withbenji.com/webhooks/subscribe'
   </Expandable>
 </ParamField>
 
-<Note>To delete an endpoint subscription, just use this API with an empty endpoint parameter. Fraud alert event names are `reward_transaction_fraud_alert` (`entity_type` 3) and `cart_fraud_alert` (`entity_type` 4). See [Webhook overview](/api-reference/webhooks/overview#fraud-alert-payloads).</Note>
+<Note>Fraud alert event names are `reward_transaction_fraud_alert` (`entity_type` 3) and `cart_fraud_alert` (`entity_type` 4). See [Webhook overview](/api-reference/webhooks/overview#fraud-alert-payloads).</Note>
 
 ### Return values
 <ResponseField name="subscribed" type="boolean" required>

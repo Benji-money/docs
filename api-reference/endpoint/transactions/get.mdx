@@ -5,7 +5,9 @@ sidebarTitle: 'Get Transaction'
 api: 'GET https://api-staging.withbenji.com/transactions/{id}'
 ---
 
-<Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
+<Warning>
+  `SUPER_ADMIN` only. Partners and members receive `403` (`forbidden_error`). `failure_code` and `failure_source` are redacted. Do not call this endpoint to recover a timed-out redemption.
+</Warning>
 
 <ParamField path="id" type="string" required>
   Unique identifier of the reward transaction to retrieve (UUID)
@@ -99,7 +101,6 @@ api: 'GET https://api-staging.withbenji.com/transactions/{id}'
 ```
 </ResponseExample>
 
-<Tip>Note that you will only receive data that you as a loyalty partner or merchant partner are allowed to see based on the permissions in the access token you provide to the API.</Tip>
 
 
 

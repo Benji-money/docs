@@ -59,7 +59,7 @@ An object holding the member access token and its expiry.
 }
 ```
 
-```json 401
+```json 400
 {
   "error": "invalid_exchange_token",
   "message": "Invalid exchange token"
@@ -75,7 +75,7 @@ An object holding the member access token and its expiry.
 </ResponseExample>
 
 <Warning>
-  An exchange token that was already used, has expired, or was issued for another partner returns `401`. Do not retry the same token. Send the member through the Connect sign-in again to get a new one.
+  `invalid_exchange_token` returns `400`. An exchange token that has expired returns `401` (`expired_exchange_token`). Do not retry the same token. Send the member through the Connect sign-in again to get a new one.
 </Warning>
 
 See also [Methods & Events](/connect/methods#onsuccess) in the **Benji Connect SDK** docs for the shape of **`onSuccess`** metadata alongside the token, and [API Authentication](/api-reference/authentication) for how the member access token is used.

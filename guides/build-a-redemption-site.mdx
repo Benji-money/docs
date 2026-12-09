@@ -38,7 +38,9 @@ The rule that drives the whole design: **the browser never holds a Benji credent
 
 ## Before you start
 
-- A sandbox partner on the Benji Platform, with at least one partnership that has a live **Redeem** campaign. Your account manager sets this up.
+- Benji pre-provisions your partner record, funded and unfunded test members, point balances, integer partnership IDs, and offer IDs during onboarding.
+- Pilot shows your `partner_id`, campaign IDs, each partnership's `uuid_id`, and API keys on the [Developer](/pilot/developer) page. Pass that `uuid_id` to [Get Partnership](/api-reference/endpoint/partnerships/get). Use the integer `id` in that response on eligibility calls.
+- Pilot does not create members, reset balances, show offer IDs, or show live balances.
 - A partner API key from the [Developer](/pilot/developer) page in Pilot.
 - Access to the [Benji Connect SDK](/connect/initialization).
 - If your program uses an IP allowlist, contact Benji to apply it to your API key. Pilot does not have an allowlist form yet. See [Developer](/pilot/developer#ip-allowlist).
@@ -104,7 +106,7 @@ export async function createLoginConnectToken() {
 
 Rate-limit this route. It is public (anonymous visitors call it), so limit Connect token requests per visitor, as Partner Marketplace does.
 
-**2b. The browser opens Connect and posts the exchange token to your server.** See [Initialization](/connect/initialization) and [Methods & Events](/connect/methods).
+**2b. The browser opens Connect and posts the exchange token to your server.** See [Initialization](/connect/initialization) and [Methods & Events](/connect/methods). Login `onSuccess` sends the exchange token only. It does not include `user_data` or a points balance.
 
 ```typescript src/login.ts
 import { ConnectSDK } from "@benji-money/connect-sdk";
@@ -165,6 +167,16 @@ The member access token lasts 30 minutes. Track `expiresAt` on the session, and 
   The 30-minute lifetime may change before general availability. Read `access_token_expires_at` from Exchange Token instead of hard-coding the duration.
 </Note>
 
+Exchange returns `user_id`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) with `include=partner_status_tiers`, your `x-api-key`, and the member access token. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`.
+
+```typescript
+const user = await benji<{ user: { partner_status_tiers: { partner_id: number; total_rewards: number; total_rewards_earned: number; total_rewards_redeemed: number }[] } }>(
+  `/users/${session.userId}?include=partner_status_tiers`,
+  { memberToken: session.memberToken },
+);
+const balance = user.user.partner_status_tiers.find((row) => row.partner_id === Number(process.env.BENJI_PARTNER_ID));
+```
+
 ## Step 3: list the offers
 
 **Partnerships.** [List Partnerships](/api-reference/endpoint/partnerships/list) and [Get Partnership](/api-reference/endpoint/partnerships/get) are general endpoints: they need only your API key, so you can cache them and use them for signed-out pages too.
@@ -200,7 +212,7 @@ const eligibility = await benji<{ campaigns_eligibility: EligibilityRow[] }>(
 );
 ```
 
-Each row tells you whether the member can redeem the offer (`is_eligible`), why not (`failure_reason_id`), the points price (`reward_amount`), limits and stock, and, for eligible offers, a single-use `redemption_token`.
+Each row tells you whether the member can redeem the offer (`is_eligible`), why not (`failure_reason_id`), the points price (`reward_amount`), limits and stock, and, for eligible offers, a single-use `redemption_token`. Rows do not include offer names, descriptions, or images. Those come from your Benji onboarding packet.
 
 <Tip>
   Use `failure_reason_id` to choose what the member sees, for example **INSUFFICIENT_FUNDS (11)** shows "Not enough points", **OUT_OF_STOCK (10)** shows "Sold out", and **USER_LIMIT_EXCEEDED (8)** shows "Limit reached". Do not show `failure_reasons` text to members; it is meant for logs.
@@ -269,15 +281,24 @@ After a successful redemption, drop any eligibility and member data you cached, 
 
 | Response | What it means | What your site should do |
 | --- | --- | --- |
-| `401` on a member endpoint | The member token expired or is invalid | Clear the session and re-run Connect to get a new token |
-| `401` on any endpoint, with a valid member token | Your API key is missing, expired, or revoked | Alert your team. Do not retry |
-| `403` | The member, partnership, or partner is not yours, the member's link is blocked, or the request came from an IP address outside an allowlist Benji applied to your key | Do not retry. Log it: it usually means a bug in which IDs your server sends |
-| `404` with a redemption token | The token expired or was already used | Run eligibility again for a new token |
-| `422` | The request body is invalid | Fix the request; do not retry |
-| `5xx` or a timeout on eligibility | Benji could not price the request | Show the offer as unavailable for now and let the member retry |
-| `5xx` or a timeout on a redeem | The redemption may or may not have completed | Do not redeem again with a new token until you know the first attempt failed. Use the `reward_transaction_created` [webhook](/api-reference/webhooks/overview) to confirm |
+| `400` | The body or token is invalid. On redeem, `external_transaction_error` can mean fulfillment already ran | Do not mint a new redemption token after `external_transaction_error` |
+| `401` on Exchange Token or a missing member token | The member token or exchange token is missing, malformed, or expired | Clear the session and re-run Connect to get a new token |
+| `401` `redemption_token_user_mismatch` on `POST /transactions/redeem` | The redemption token belongs to a different member | Do not re-run Connect. The member token is still valid |
+| `401` `cart_redemption_token_scope_mismatch` on `POST /transactions/redeem_cart_by_token` | The cart token belongs to a different member | Do not re-run Connect. The member token is still valid |
+| `401` on the API key | Your API key is missing, expired, or revoked | Alert your team. Do not retry |
+| `403` `forbidden_error` | Another member's `user_id` on `GET /users/{id}`, `GET /users/{id}/products`, Campaign Eligibility, Bulk Eligibility, or the cart routes under `/users/{id}/partners/{partner_id}/cart`. Also a partnership you do not own, a blocked link, or an IP outside an allowlist Benji applied | Do not re-run Connect. Fix the IDs |
+| `404` `resource_not_found_error` | A reused single-offer `token` | Do not send that token again |
+| `409` | `out_of_stock`, `quantity_exceeds_stock`, `quantity_exceeds_purchase_limit`, `insufficient_funds`, `cart_redemption_token_scope_mismatch_error`, or `reservation_sold_out_error` | Show the reason. Do not mint a new token to retry the same redeem |
+| `410` `cart_redemption_token_invalid_error` | A reused `cart_redemption_token` | Do not send that token again |
+| `422` | The request body is invalid | Fix the request. Do not retry |
+| `429` | Too many requests | Back off, then retry the same request |
+| `500` | Benji failed the request | Retry only when the call is safe to repeat. Redeem is not |
+| `502` | `reservation_rebook_failed_error`, `cart_redemption_token_service_error`, or an upstream failure | Do not mint a new redemption token |
+| `504` | The 29 second limit | Do not send the call again. On bulk eligibility, tokens may already be issued |
 
-There is no idempotency key on redeem requests today, so treat redeem timeouts carefully.
+Redeem requests have no client idempotency key. The single-use token is what stops a double charge. After `504` or `400` (`external_transaction_error`), do not call eligibility again for a new token. Debit or fulfillment may already have finished.
+
+Do not call `GET /transactions/{id}` after a timeout. It allows `SUPER_ADMIN` only and returns `403` (`forbidden_error`) to partners. `failure_code` and `failure_source` are redacted. Check claims with `GET /users/{id}/products` (`user_products[]`: `product_id`, `reward_transaction_id`, `redemption_code`, `actual_reward_amount`, `created_date`, `refunded_at`) and the balance from `GET /users/{id}?include=partner_status_tiers`. A missing claim does not prove that no debit occurred. `POST /transactions/redeem` emits `reward_transaction_created` only on `200`. Other outcomes emit `reward_transaction_status_changed`. `POST /transactions/redeem_cart_by_token` does not emit `reward_transaction_created`. It emits `cart_redeemed` (`entity_type` 4, `event_data.reward_transaction_ids`).
 
 ## Security checklist
 

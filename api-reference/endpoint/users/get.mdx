@@ -21,9 +21,13 @@ api: 'GET https://api-staging.withbenji.com/users/{id}'
   Unique identifier of the user to retrieve (UUID)
 </ParamField>
 
+<ParamField query="include" type="string">
+  `partner_status_tiers` includes each partner's points on `data.user.partner_status_tiers`. Read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed` on the row whose `partner_id` is yours. Send `x-api-key` and the member access token.
+</ParamField>
+
 ### What you can read
 
-- You can read only the member the access token was issued for. Any other `id` returns `403`.
+- You can read only the member the access token was issued for. Any other `id` returns `403` (`forbidden_error`). That is not an expired member token.
 - Use the member's UUID in the path. You can find it on the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` metadata (`user_data.user.uuid`) or on this endpoint's `uuid_id`.
 
 ### Response

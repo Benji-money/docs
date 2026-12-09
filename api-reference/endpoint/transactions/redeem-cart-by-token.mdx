@@ -25,6 +25,10 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
   The Fingerprint event ID of the request that identified the device. Send it together with `X-Fingerprint-Visitor-Id`. Blank values are ignored.
 </ParamField>
 
+<Note>
+  There is no client idempotency key. A reused `cart_redemption_token` returns `410` (`cart_redemption_token_invalid_error`). `401` (`cart_redemption_token_scope_mismatch`) means the token belongs to a different member. It does not mean the member access token expired. This endpoint does not emit `reward_transaction_created`. It emits `cart_redeemed` (`entity_type` 4, `event_data.reward_transaction_ids`).
+</Note>
+
 <ParamField body="cart_redemption_token" type="string" required>
   The single-use `cart_redemption_token` returned by [Validate Cart](/api-reference/endpoint/users/validate-cart). It lasts 600 seconds (10 minutes), the same as the perk `redemption_token` from [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility), and cannot be empty. It is not the perk `redemption_token` used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem).
 </ParamField>
@@ -130,7 +134,7 @@ curl --request POST \
 
 ```json 401
 {
-  "code": "unauthorized_error",
+  "code": "cart_redemption_token_scope_mismatch",
   "message": "Unauthorized."
 }
 ```
@@ -173,9 +177,9 @@ curl --request POST \
 </ResponseExample>
 
 <Warning>
-  Item-level failures do not change the HTTP status. A request returns `200` even when `status` is `FAILED`, so always check `status` and each item's `status` in the response. The cart redemption token lasts 600 seconds (10 minutes) and is consumed as soon as the request is accepted. It cannot be reused.
+  Item-level failures do not change the HTTP status. A request returns `200` even when `status` is `FAILED`, so always check `status` and each item's `status` in the response. Never call eligibility again to retry with a new token after `504` or `400` (`external_transaction_error`). Debit or fulfillment may already have finished, and a second token can charge the member twice.
 </Warning>
 
 <Tip>
-  The cart is marked as checked out when at least one item is redeemed. If every item fails, the cart stays active. Items in the cart that share a perk `redemption_token` are redeemed as separate units of the same offer. To get a new `cart_redemption_token`, call [Validate Cart](/api-reference/endpoint/users/validate-cart) again.
+  The cart is marked as checked out when at least one item is redeemed. If every item fails, the cart stays active. Items in the cart that share a perk `redemption_token` are redeemed as separate units of the same offer. A reused `cart_redemption_token` returns `410` (`cart_redemption_token_invalid_error`). Do not mint a new token after `504` or `400` (`external_transaction_error`).
 </Tip>

@@ -72,12 +72,16 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
 - The partnership must belong to your partner.
 - The member must be linked to your program, and the link must not be blocked.
 
-A request that breaks one of these rules is refused with `403` and no redemption token is issued. To price several partnerships for the same member in one call, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). To price a whole cart, use [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility).
+A request that breaks one of these rules is refused with `403` (`forbidden_error`) and no redemption token is issued. Another member's `user_id` is this `403`, not an expired member token. To price several partnerships for the same member in one call, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). To price a whole cart, use [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility).
 
 ### Response
 
+<Note>
+  The row returns `offer_id`, `campaign_id`, `campaign_flow_id`, pricing, limits, and `redemption_token` when the offer is eligible. It does not return offer names, descriptions, or images. Those come from your Benji onboarding packet.
+</Note>
+
 <ResponseField name="campaigns_eligibility" type="array" required>
-  One entry per evaluated campaign flow (or per offer, for `REDEEM` perk flows). An empty array is returned when the partnership does not exist or has no live campaign flows that match the request.
+  One entry per evaluated campaign flow (or per offer, for `REDEEM` perk flows). An empty array is returned when the partnership has no live campaign flows that match the request.
 
   <Expandable title="properties" defaultOpen="true">
     <ResponseField name="campaign_id" type="integer" required>
@@ -198,10 +202,6 @@ A request that breaks one of these rules is refused with `403` and no redemption
       <Expandable title="product limit properties">
         <ResponseField name="product_category_id" type="integer" required>
           The ID of the product.
-        </ResponseField>
-
-        <ResponseField name="product_name" type="string">
-          The name of the product.
         </ResponseField>
 
         <ResponseField name="variant_ids" type="array" required>

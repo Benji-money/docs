@@ -172,11 +172,11 @@ api: "GET https://api-staging.withbenji.com/partnerships"
         </ResponseField>
 
         <ResponseField name="campaign_flows" type="array">
-          The campaign flows that define trigger conditions and reward structures for this campaign. May be null if no flows are defined. `offers` is an alias for this same list.
+          Not returned when campaigns are included. Offer names, descriptions, and images come from your Benji onboarding packet.
         </ResponseField>
 
         <ResponseField name="offers" type="array">
-          Alias for `campaign_flows`.
+          Not returned when campaigns are included.
         </ResponseField>
 
         <ResponseField name="goals" type="array">
@@ -241,8 +241,6 @@ curl --request GET \
             "is_template": 0,
             "template_id": null,
             "total_rewards": 0,
-            "campaign_flows": [],
-            "offers": [],
             "goals": [],
             "messaging_templates": []
           }

@@ -38,7 +38,7 @@ Deliveries from the standard webhook sender include the following JSON body para
 ### Webhook Authentication
 
 In order to optionally authenticate and validate that the webhook was received from the Benji Platform, Benji provides a header value representing a signature that you can then validate.
-The signature is essentially the webhook body, signed with the salt provided in the response from the [subscribe endpoint](/api-reference/webhooks/subscribe), using an HMAC SHA-256 (HS256) algorithm.
+The signature is the webhook body signed with the salt Benji gives you when the subscription is configured, using an HMAC SHA-256 (HS256) algorithm.
 To authenticate the webhook, you can go through the following steps:
 - Store the salt returned in the subscribe API call.
 - When receiving a webhook:
@@ -65,7 +65,7 @@ The webhook will also contain a header including the datetime in GMT format of t
 
 ### Webhook Flow
 A typical webhook flow requires the following steps:
-- **[Subscribe to an event](/api-reference/webhooks/subscribe)** and register your webhook endpoint. The Benji Platform will send any updates to this event to this endpoint using a **POST** request.
+- **Benji registers your endpoint** during onboarding. Self-serve subscription routes are not available. The Benji Platform sends updates to that endpoint with a **POST** request. See [Subscribe](/api-reference/webhooks/subscribe).
 - **Listen to any webhooks** on your registered webhook event endpoint.
 - **Call the Benji Platform API** to retrieve additional information on the entity based on the event_name and the entity_type parameters in the webhook.
 

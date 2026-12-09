@@ -32,7 +32,7 @@ Use this endpoint to load offers and prices for a page that lists several partne
 </ParamField>
 
 <Note>
-  This endpoint does not take `transaction_context`, `coupon_code`, or trigger fields, and it rejects any field it does not recognize with `422`. To price specific offers or apply a coupon, use [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) or [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility).
+  Do not send `extra_data`. It is silently ignored. This endpoint does not take `transaction_context`, `coupon_code`, or trigger fields. To price specific offers or apply a coupon, use [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) or [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility).
 </Note>
 
 ### Response
@@ -46,7 +46,7 @@ Use this endpoint to load offers and prices for a page that lists several partne
     </ResponseField>
 
     <ResponseField name="campaigns_eligibility" type="array" required>
-      The same rows [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility#response) returns for this partnership, including any `redemption_token`. Empty when the partnership is inactive or has no matching live campaign flows.
+      For a perk partnership, one row per active perk. An eligible row includes `offer_id` and `redemption_token`. An out-of-stock perk is a row with `is_eligible` false. An inactive partnership returns an empty array. These rows do not include offer names or images.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -54,9 +54,10 @@ Use this endpoint to load offers and prices for a page that lists several partne
 ### Behavior
 
 - **All or nothing.** The call either returns a row for every partnership or fails. It never returns partial results.
-- **Ownership is checked for every ID.** If any partnership is not yours, or the member is not linked to your program, the whole call is refused with `403`.
-- **Unknown IDs fail the call.** A partnership that does not exist returns `404` for the whole call. An inactive partnership is not an error: it returns an empty `campaigns_eligibility` row.
-- **Redemption tokens.** Eligible `REDEEM` perk offers get a single-use `redemption_token`, exactly as on Campaign Eligibility.
+- **Ownership is checked for every ID.** A partnership you do not own, an unknown partnership ID, or another member's `user_id` refuses the whole call with `403` (`forbidden_error`).
+- **Inactive partnerships.** An inactive partnership is not an error. It returns an empty `campaigns_eligibility` row.
+- **Redemption tokens.** Eligible perk rows include `offer_id` and a single-use `redemption_token`. An out-of-stock perk is a row that is not eligible.
+- **Timeouts.** A `504` means the 29 second limit was hit. Do not send the call again. Tokens may already have been issued.
 
 <RequestExample>
 

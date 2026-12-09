@@ -12,8 +12,9 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 </Note>
 
 <Note>
-  The Connect Token API resolves **merchant** and **partner** from
-  **`partnership_id`**.
+  For Connect (`1`), Transfer (`3`), and Redeem (`4`), this API resolves
+  **merchant** and **partner** from **`partnership_id`**. Login (`5`) ignores
+  `partnership_id` and uses integer `partner_id`.
 </Note>
 
 <Note>
@@ -23,8 +24,9 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 ### Request body
 
 <ParamField body="partnership_id" type="string">
-  The UUID of the partnership on the Benji Platform. Required for every mode
-  except Login (`5`).
+  The UUID of the partnership. Required for Connect (`1`), Transfer (`3`), and
+  Redeem (`4`). A missing or invalid value returns `422`. Login (`5`) ignores
+  this field.
 </ParamField>
 
 <ParamField body="mode" type="number" required>
@@ -32,9 +34,10 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   Login = 5). See [Connect modes](/connect/modes).
 </ParamField>
 
-<ParamField body="partner_id" type="number">
-  Your Benji partner ID. Required when `mode` is Login (`5`), and it must be
-  your own partner: a Login token for another partner is refused with `403`.
+<ParamField body="partner_id" type="integer">
+  Your integer Benji partner ID. Required when `mode` is Login (`5`), and it
+  must be your own partner: a Login token for another partner is refused with
+  `403`.
 </ParamField>
 
 <ParamField body="display_name" type="string">
@@ -73,7 +76,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   <Accordion title="Minimal request (Connect mode)">
 ```json
 {
-    "partnership_id": 49,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "mode": 1,
     "display_name": "Reward Cookies"
 }
@@ -83,7 +86,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   <Accordion title="With user_external_id">
 ```json
 {
-    "partnership_id": 49,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "mode": 1,
     "display_name": "Reward Cookies",
     "user_external_id": "user-1234"
@@ -94,7 +97,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   <Accordion title="Transfer mode (mode 3) with custom_attributes">
 ```json
 {
-    "partnership_id": 49,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "mode": 3,
     "display_name": "Reward Cookies",
     "custom_attributes": {
@@ -113,7 +116,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   <Accordion title="Redeem mode (mode 4)">
 ```json
 {
-    "partnership_id": 49,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "mode": 4,
     "display_name": "Reward Cookies"
 }

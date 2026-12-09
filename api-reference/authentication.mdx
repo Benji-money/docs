@@ -70,7 +70,7 @@ The member access token must belong to a member who signed in through **your** p
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
-| `401` | The partner API key is missing, unknown, expired, or revoked; or the member access token is missing, malformed, or expired; or a credential header was sent more than once | Check the key. For a member token, run the Connect login and exchange flow again |
+| `401` | The partner API key is missing, unknown, expired, or revoked; or the member access token is missing, malformed, or expired; or a credential header was sent more than once. On redeem, `redemption_token_user_mismatch` and `cart_redemption_token_scope_mismatch` mean the redemption token belongs to a different member, not that the member token expired | Check the key. For an expired member token, run the Connect login and exchange flow again. Do not do that for a wrong-member redeem `401` |
 | `403` | The credentials are valid but not allowed for this request: the member belongs to another partner, the resource belongs to another partner, the request came from an IP address outside an allowlist Benji applied to your key, or the endpoint is not available to your credentials | Do not retry with the same credentials. Check that the member, partnership, and partner IDs are yours |
 
 <ParamField header="x-api-key" type="string" required>

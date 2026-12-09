@@ -1,11 +1,12 @@
 ---
 title: 'Subscribe to a webhook event'
-description: 'Subscribe to a specific event or all entity events on the Benji Platform'
+description: 'Benji configures staging webhook subscriptions during onboarding'
 sidebarTitle: "Subscribe"
-api: 'POST https://notificationservice-staging.withbenji.com/webhooks/subscribe'
 ---
 
-<Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
+<Warning>
+  Benji configures staging webhook subscriptions during onboarding. Self-serve `POST /webhook_subscriptions` on `https://api-staging.withbenji.com` is not routed and returns `403` (`Missing Authentication Token`). There is no partner call that registers a subscription.
+</Warning>
 
 <ParamField body="endpoint" type="string" required>
   Your endpoint URL that will receive the event webhooks

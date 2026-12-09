@@ -11,6 +11,10 @@ api: 'GET https://api-staging.withbenji.com/campaigns/{id}'
   The Benji Platform ID of the campaign
 </ParamField>
 
+<ParamField query="include" type="string">
+  `flows` returns `campaign_flows`. Each flow includes `display_name` and `actions[].extra_data.perk_id` (and optional `perk_name`). Flows do not include `image_url`. Offer names, descriptions, and images come from your Benji onboarding packet.
+</ParamField>
+
 ### Return values
 <ResponseField name="campaign" type="object" >
   A campaign object property
@@ -87,10 +91,12 @@ api: 'GET https://api-staging.withbenji.com/campaigns/{id}'
 }
 ```
 
-```json 404
+```json 200
 {
-  "error": "campaign_does_not_exist",
-  "message": "The campaign does not exist"
+  "code": "ok",
+  "data": {
+    "campaign": null
+  }
 }
 ```
 </ResponseExample>

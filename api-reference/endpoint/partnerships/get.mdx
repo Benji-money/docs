@@ -20,7 +20,7 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
 
   <Expandable title="supported include values">
     - **inactive** : Also return the partnership when it is inactive. By default, an inactive partnership is not found. <br />
-    - **campaigns** : Attach the campaigns associated with this partnership in the `campaigns` array.
+    - **campaigns** : Attach the campaigns associated with this partnership in the `campaigns` array. This does not include `campaign_flows` or `offers`.
   </Expandable>
 </ParamField>
 
@@ -148,84 +148,11 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
         </ResponseField>
 
         <ResponseField name="campaign_flows" type="array">
-          The campaign flows that define trigger conditions and reward structures for this campaign. May be null if no flows are defined. `offers` is an alias for this same list.
-
-          <Expandable title="campaign flow properties">
-            <ResponseField name="id" type="integer" required>
-              The unique identifier of the campaign flow.
-            </ResponseField>
-
-            <ResponseField name="campaign_id" type="integer" required>
-              The ID of the campaign this flow belongs to.
-            </ResponseField>
-
-            <ResponseField name="trigger_type" type="integer" required>
-              The event type that triggers this flow's rewards:
-
-              <Expandable title="possible trigger type values" type="enum">
-                - **SPEND (1)** : Purchase transaction <br />
-                - **REGISTRATION (2)** : User signup <br />
-                - **REFERRAL (3)** : User referral <br />
-                - **CUSTOM (4)** : Custom trigger event
-              </Expandable>
-            </ResponseField>
-
-            <ResponseField name="custom_trigger_id" type="integer">
-              The identifier of a custom trigger, used when `trigger_type` is `CUSTOM` (4). May be null.
-            </ResponseField>
-
-            <ResponseField name="display_name" type="string">
-              An optional human-friendly label for this offer. May be null.
-            </ResponseField>
-
-            <ResponseField name="stackable" type="integer" required>
-              Whether matched discount adjustments stack across attribute groups. Values: 1 or 0.
-            </ResponseField>
-
-            <ResponseField name="is_active" type="integer" required>
-              Whether the campaign flow is active. Values: 1 = active, 0 = inactive.
-            </ResponseField>
-
-            <ResponseField name="start_date" type="string">
-              UTC start of the offer window, in ISO 8601 format. Null means no start.
-            </ResponseField>
-
-            <ResponseField name="end_date" type="string">
-              UTC end of the offer window, in ISO 8601 format. Null means no end.
-            </ResponseField>
-
-            <ResponseField name="is_live" type="boolean">
-              True when the flow is not deleted, is active, and the current time is inside its window.
-            </ResponseField>
-
-            <ResponseField name="is_deleted" type="integer" required>
-              Whether the campaign flow is deleted. Values: 1 = deleted, 0 = not deleted.
-            </ResponseField>
-
-            <ResponseField name="created_date" type="string" required>
-              The timestamp when this campaign flow was created, in ISO 8601 format.
-            </ResponseField>
-
-            <ResponseField name="actions" type="array">
-              Actions that can be performed in this campaign flow. May be null.
-            </ResponseField>
-
-            <ResponseField name="condition_groups" type="array">
-              Condition groups for this flow. May be null.
-            </ResponseField>
-
-            <ResponseField name="multipliers" type="array">
-              Multipliers that can increase reward amounts based on specific criteria. May be null. `adjustments` is an alias for this same list.
-            </ResponseField>
-
-            <ResponseField name="limits" type="array">
-              Limits that control user qualification frequency and reward caps. May be null.
-            </ResponseField>
-          </Expandable>
+          Not returned. `include=campaigns` omits `campaign_flows` and `offers`. Offer names, descriptions, and images come from your Benji onboarding packet. Flow labels are on [Get Campaign](/api-reference/endpoint/campaigns/get) with `include=flows`.
         </ResponseField>
 
         <ResponseField name="offers" type="array">
-          Alias for `campaign_flows`.
+          Not returned. `include=campaigns` omits `offers`.
         </ResponseField>
 
         <ResponseField name="goals" type="array">
@@ -288,8 +215,6 @@ curl --request GET \
           "is_template": 0,
           "template_id": null,
           "total_rewards": 0,
-          "campaign_flows": [],
-          "offers": [],
           "goals": [],
           "messaging_templates": []
         }
@@ -302,7 +227,7 @@ curl --request GET \
 ```json 400
 {
   "code": "invalid_partnership_id",
-  "message": "Partnership id must be an integer or UUID"
+  "message": "Invalid partnership id"
 }
 ```
 

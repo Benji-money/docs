@@ -9,26 +9,34 @@ sidebarTitle: "Initialization"
 The **Benji Connect SDK** can be added to your application by including the SDK script in your HTML head.
 
 ```html
-<script src="https://d1ochlq3jv1msw.cloudfront.net/connect/sdk/connect-sdk.js"></script>
+<script src="https://unpkg.com/@benji-money/connect-sdk@1.1.4-beta.14/dist/connect-sdk.umd.global.js"></script>
 ```
 
 or by installing the package via npm
 
 ```bash
-npm install @benji-money/connect-sdk
+npm install @benji-money/connect-sdk@1.1.4-beta.14
 ```
 
 or by installing the package via yarn
 
 ```bash
-yarn add @benji-money/connect-sdk
+yarn add @benji-money/connect-sdk@1.1.4-beta.14
 ```
 
 or by installing the package via pnpm
 
 ```bash
-pnpm add @benji-money/connect-sdk
+pnpm add @benji-money/connect-sdk@1.1.4-beta.14
 ```
+
+<Warning>
+  Login (`mode: 5`) with a real partner sign-in needs SDK `1.1.4-beta.14`. These pins move to `1.1.4` once it is published. The current npm `latest` (`1.1.3`) stays on "Loading sign-in…" in Login mode. The older script URL `https://d1ochlq3jv1msw.cloudfront.net/connect/sdk/connect-sdk.js` currently returns `403`, and there is no `dist/connect-sdk.umd.js`; use `connect-sdk.umd.global.js`.
+</Warning>
+
+<Note>
+  The script build defines only the global `ConnectSDK` class. Enums such as `BenjiConnectMode` and `PartnerIntegrationType` come only from the npm import, so script-tag pages pass numbers: `mode: 5`, and `authType` from `1` to `6`.
+</Note>
 
 <Warning>
   Note that you will be able to access the above packages/scripts once
@@ -39,6 +47,8 @@ pnpm add @benji-money/connect-sdk
 ## How the Benji Connect SDK loads Connect
 
 When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay and loads the Connect experience inside it.
+
+Login (`mode: 5`) with an `authType` from `1` to `6` is the exception. The SDK mounts a Benji sign-in button inside the element you pass as `login.container`, and the member clicks that button to open their loyalty program's sign-in. See [Login](/connect/modes#login-mode-5).
 
 ## Initializing the Benji Connect SDK
 
@@ -54,6 +64,39 @@ The **Benji Connect SDK** is initialized with the following parameters:
 
 <ParamField body="token" type="string" required>
   Connect token from the [Create Token](/connect/create_token) API.
+</ParamField>
+
+<ParamField body="mode" type="number">
+  The [mode](/connect/modes) the connect token was created with. Pass `5` for Login. Omit it for Connect.
+</ParamField>
+
+<ParamField body="tokenData" type="object">
+  Login only.
+
+  - `authType` (`number`): your partner's sign-in type, `1` to `6`. Benji gives you this value during onboarding. With `mode: 5`, any value other than `0` mounts the sign-in button.
+  - `partnerAuthLink` (`string`): the `connect_url` returned by [Create Token](/connect/create_token) for a Login token.
+  - `configToken` (`string`, optional): the OAuth `state` for the sign-in. Benji Connect looks it up itself when omitted.
+</ParamField>
+
+<ParamField body="login" type="object">
+  Login only.
+
+  - `container` (`HTMLElement` or CSS selector): required for the sign-in button. The SDK mounts the button iframe inside it and fills it at 100% width and height, so give the element its own size.
+  - `windowTarget` (`"tab"` or `"popup"`): where the partner sign-in opens. Defaults to `"tab"`.
+  - `buttonText` (`string`): button label. Defaults to `Login`.
+  - `buttonTheme` (`object`): CSS values for the button.
+</ParamField>
+
+<ParamField body="onLoginDisplayed" type="callback function">
+  Login sign-in button only. Called once the button is visible, so you can remove a placeholder.
+</ParamField>
+
+<ParamField body="onLoginClicked" type="callback function">
+  Login sign-in button only. Called when the member presses the button, before the sign-in tab opens.
+</ParamField>
+
+<ParamField body="onLoginHover" type="callback function">
+  Login sign-in button only. Called when the pointer or keyboard focus enters the button.
 </ParamField>
 
 <ParamField body="onSuccess" type="callback function">

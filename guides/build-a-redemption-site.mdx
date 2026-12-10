@@ -96,27 +96,37 @@ Members sign in with their loyalty program through Benji Connect in **Login** mo
 
 ```typescript server/routes/connect-token.ts
 export async function createLoginConnectToken() {
-  const data = await benji<{ token: string }>("/auth/connect", {
+  const data = await benji<{ token: string; connect_url: string }>("/auth/connect", {
     method: "POST",
     body: { mode: 5, partner_id: process.env.BENJI_PARTNER_ID },
   });
-  return { connect_token: data.token };
+  // For Login, connect_url is your loyalty program's sign-in link.
+  return { connect_token: data.token, partner_auth_link: data.connect_url };
 }
 ```
 
 Rate-limit this route. It is public (anonymous visitors call it), so limit Connect token requests per visitor, as Partner Marketplace does.
 
-**2b. The browser opens Connect and posts the exchange token to your server.** See [Initialization](/connect/initialization) and [Methods & Events](/connect/methods). Login `onSuccess` sends the exchange token only. It does not include `user_data` or a points balance.
+**2b. The browser mounts the Benji sign-in button and posts the exchange token to your server.** See [Initialization](/connect/initialization), [Login](/connect/modes#login-mode-5), and [Methods & Events](/connect/methods). Use SDK `1.1.4-beta.14` or later. `BENJI_AUTH_TYPE` is your partner's `authType` (`1` to `6`), which Benji gives you during onboarding. Mount the button when the page loads. The member clicks the Benji button itself, which opens your loyalty program's sign-in in a new tab. Login `onSuccess` sends the exchange token only. It does not include `user_data` or a points balance.
+
+```html
+<div id="benji-login" style="width: 240px; height: 48px"></div>
+```
 
 ```typescript src/login.ts
-import { ConnectSDK } from "@benji-money/connect-sdk";
+import { BenjiConnectMode, ConnectSDK } from "@benji-money/connect-sdk";
 
-export async function signIn() {
-  const { connect_token } = await fetch("/api/auth/connect-token").then((r) => r.json());
+const BENJI_AUTH_TYPE = 6; // from onboarding
+
+export async function mountSignIn() {
+  const { connect_token, partner_auth_link } = await fetch("/api/auth/connect-token").then((r) => r.json());
 
   const sdk = new ConnectSDK({
     environment: "sandbox",
     token: connect_token,
+    mode: BenjiConnectMode.LOGIN,
+    tokenData: { authType: BENJI_AUTH_TYPE, partnerAuthLink: partner_auth_link },
+    login: { container: "#benji-login", buttonText: "Sign in" },
     onSuccess: async (exchangeToken) => {
       await fetch("/api/auth/exchange", {
         method: "POST",
@@ -126,12 +136,29 @@ export async function signIn() {
       });
       location.reload(); // the session cookie is now set
     },
-    onExit: () => { /* member closed Connect: stay signed out */ },
+    onExit: () => { /* member closed the sign-in tab: the button stays for a retry */ },
     onError: (error) => { /* show a retryable sign-in error */ },
   });
   await sdk.open();
 }
+
+mountSignIn();
 ```
+
+With the script tag instead of npm, use `new ConnectSDK({ mode: 5, ... })`: the script build does not define `BenjiConnectMode`.
+
+Your page's origin must be registered with Benji for the button to load in it. Send Benji every origin you serve the page from, including local development such as `http://localhost:3000`. An origin that is not registered gets a blank frame, and the browser console reports a `frame-ancestors` violation.
+
+<Note>
+  In the browser's network tab, a `401` with `session_cookie_missing` from `session/confirm` on the Benji Connect host is expected when the browser blocks the button's cookie. It is followed by a `200` from `session/fallback`, and sign-in continues.
+</Note>
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| A modal stays on "Loading sign-in…" | SDK `1.1.3`, or `authType` missing, so the SDK opened the modal | Use `1.1.4-beta.14` or later and pass `tokenData.authType` |
+| `onError`: `login.container is required` | No `login.container`, or the selector matches nothing | Pass an element that exists when `open()` runs |
+| The frame is blank and the console shows `frame-ancestors` | Your page's origin is not registered with Benji | Send Benji the origin |
+| The script fails to load | `connect-sdk.umd.js` or the CloudFront URL | Use `dist/connect-sdk.umd.global.js` |
 
 **2c. Your server exchanges the token and creates a session.** See [Exchange Token](/connect/exchange_token). Exchange tokens are single-use and short-lived, so exchange immediately and never retry the same token.
 

@@ -135,6 +135,8 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 
 <ResponseField name="connect_url" type="string">
   Base URL for **Benji Hosted Connect** for this partnership. Append `?connect_token=<token>` (and optional query parameters) to send users into **Benji Hosted Connect**. May be empty if **Benji Hosted Connect** URLs are not enabled for your account.
+
+  For Login (`5`), this is your loyalty program's sign-in link instead. Pass it to the SDK as `tokenData.partnerAuthLink`. The response does not include your `authType`; Benji gives you that value during onboarding.
 </ResponseField>
 
 <ResponseExample>

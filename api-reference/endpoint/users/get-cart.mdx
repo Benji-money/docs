@@ -72,8 +72,8 @@ A member with no active cart still returns `200`, with `cart` set to `null`.
         <ResponseField name="partnership_uuid" type="string" required>UUID of the partnership the offer belongs to.</ResponseField>
         <ResponseField name="offer_id" type="string" required>The offer identifier.</ResponseField>
         <ResponseField name="merchant_id" type="integer">The merchant that provides the offer.</ResponseField>
-        <ResponseField name="eligible_price_cents" type="integer" required>The item price in cents.</ResponseField>
-        <ResponseField name="currency" type="string">The currency of the price.</ResponseField>
+        <ResponseField name="eligible_price_cents" type="integer" required>Integer loyalty points for this unit, from `reward_amount` on eligibility. Do not divide by 100 or format the value as dollars.</ResponseField>
+        <ResponseField name="currency" type="string">Legacy default only. Do not use it to format `eligible_price_cents` as money.</ResponseField>
         <ResponseField name="redemption_token" type="string" required>The perk redemption token the item was added with.</ResponseField>
         <ResponseField name="eligibility_campaign_id" type="integer">The campaign the item was found eligible under.</ResponseField>
         <ResponseField name="coupon_id" type="string">The coupon applied to the item, if any.</ResponseField>

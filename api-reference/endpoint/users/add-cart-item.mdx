@@ -118,11 +118,11 @@ A request that breaks one of these rules returns `403` (`forbidden_error`) and d
         </ResponseField>
 
         <ResponseField name="eligible_price_cents" type="integer" required>
-          The price of the item at the time it was added, taken from the `reward_amount` the redemption token was issued for.
+          Integer loyalty points for this unit, from the `reward_amount` the redemption token was issued for. Do not divide by 100 or format the value as dollars.
         </ResponseField>
 
         <ResponseField name="currency" type="string">
-          The currency of the price. Defaults to `USD`.
+          Legacy default only. Do not use it to format `eligible_price_cents` as money.
         </ResponseField>
 
         <ResponseField name="redemption_token" type="string" required>

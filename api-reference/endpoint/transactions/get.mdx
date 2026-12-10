@@ -18,7 +18,7 @@ api: 'GET https://api-staging.withbenji.com/transactions/{id}'
   A reward_transaction object property
   <Expandable title="properties" defaultOpen="true">
     <ResponseField name="id" type="integer">Benji Platform reward transaction identifier</ResponseField>
-    <ResponseField name="partner_id" type="integer">The ID of the partner associated with this transaction in the Benji Platform</ResponseField>
+    <ResponseField name="partner_uuid" type="string">The UUID of the partner associated with this transaction in the Benji Platform</ResponseField>
     <ResponseField name="partnership_uuid" type="string">The UUID of the partnership associated with this transaction in the Benji Platform</ResponseField>
     <ResponseField name="campaign_id" type="integer">The ID of the campaign triggered for this transaction in the Benji Platform</ResponseField>
     <ResponseField name="user_uuid" type="string">The UUID of the user associated with the transaction in the Benji Platform</ResponseField>
@@ -65,7 +65,7 @@ api: 'GET https://api-staging.withbenji.com/transactions/{id}'
             "external_partner_transaction_id": null,
             "id": 5924,
             "merchant_id": 41,
-            "partner_id": 5,
+            "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "partnership_uuid": "partnership-uuid",
             "trigger_event_uuid_id": "trigger-event-uuid",
             "trigger_event_id": 12345,

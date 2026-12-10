@@ -181,7 +181,7 @@ A request that breaks one of these rules is refused with `403` (`forbidden_error
     </ResponseField>
 
     <ResponseField name="product_id" type="integer">
-      The ID of the product the offer belongs to. Only returned when the offer belongs to a product with a limit.
+      The integer product limit category id. It matches `product_limit.product_category_id`. It is not an offer id.
     </ResponseField>
 
     <ResponseField name="product_max_limit" type="integer">
@@ -201,7 +201,7 @@ A request that breaks one of these rules is refused with `403` (`forbidden_error
 
       <Expandable title="product limit properties">
         <ResponseField name="product_category_id" type="integer" required>
-          The ID of the product.
+          The integer product limit category id. This is the same value as `product_id` on the eligibility row. It is not an offer id.
         </ResponseField>
 
         <ResponseField name="variant_ids" type="array" required>

@@ -75,7 +75,7 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
       The `line_id` you sent.
     </ResponseField>
 
-    <ResponseField name="partnership_id" type="string" required>
+    <ResponseField name="partnership_uuid" type="string" required>
       The UUID of the partnership of the line.
     </ResponseField>
 
@@ -156,7 +156,7 @@ curl --request POST \
         "lines": [
             {
                 "line_id": "550e8400-e29b-41d4-a716-446655440000:sku-1",
-                "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+                "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                 "quantity": 2,
                 "campaign_id": 118,
                 "campaign_flow_id": 305,

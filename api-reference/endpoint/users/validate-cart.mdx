@@ -51,7 +51,7 @@ A request that breaks one of these rules returns `403` (`forbidden_error`) and d
 ### Response
 
 <ResponseField name="cart" type="object" required>
-  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Get Cart](/api-reference/endpoint/users/get-cart): `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`.
+  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Get Cart](/api-reference/endpoint/users/get-cart): `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`. `eligible_price_cents` is integer loyalty points from eligibility `reward_amount`, not cents. `currency` is a legacy default.
 
   A `409` for an ineligible item includes `offer_id`. `out_of_stock`, `quantity_exceeds_stock`, and `quantity_exceeds_purchase_limit` use the messages in the examples below. These eligibility codes use `This cart item is not eligible.` and `offer_id`: `incomplete_transaction_context`, `transaction_amount_condition_failed`, `item_price_condition_failed`, `product_condition_failed`, `status_tier_condition_failed`, `custom_attribute_condition_failed`, `transaction_session_incomplete`, `user_limit_exceeded`, `user_limit_minimum_not_met`, `insufficient_funds`, `session_expired`, `user_blocked`.
 
@@ -59,7 +59,7 @@ A request that breaks one of these rules returns `403` (`forbidden_error`) and d
 </ResponseField>
 
 <ResponseField name="cart_redemption_token" type="string" required>
-  A single-use token that authorizes redemption of every item currently in the cart. It lasts 600 seconds (10 minutes), the same as the perk `redemption_token` returned by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Pass this token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). It is not the perk `redemption_token` used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem).
+  A single-use token that authorizes redemption of every item currently in the cart. It lasts 10 minutes in both Sandbox and Production, the same as the perk `redemption_token` returned by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Pass this token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). It is not the perk `redemption_token` used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem).
 </ResponseField>
 
 <RequestExample>
@@ -238,5 +238,5 @@ curl --request POST \
 </Warning>
 
 <Tip>
-  Build the cart first with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), using the perk `redemption_token` from [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Then call this endpoint to issue a `cart_redemption_token`, and pass that token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). The cart token lasts 600 seconds (10 minutes).
+  Build the cart first with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), using the perk `redemption_token` from [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Then call this endpoint to issue a `cart_redemption_token`, and pass that token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). The cart token lasts 10 minutes and is single use, in both Sandbox and Production.
 </Tip>

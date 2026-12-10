@@ -92,13 +92,13 @@ export async function benji<T>(
 
 Members sign in with their loyalty program through Benji Connect in **Login** mode (`mode: 5`). Your server creates the Connect token, the browser opens Connect, and your server exchanges the result for a member access token.
 
-**2a. Your server creates a Login Connect token.** See [Create Connect Token](/connect/create_token).
+**2a. Your server creates a Login Connect token.** See [Create Connect Token](/connect/create_token). Login `partner_id` is the partner UUID. On Sandbox the connect token lasts 30 minutes. The response is only `token` and `connect_url`.
 
 ```typescript server/routes/connect-token.ts
 export async function createLoginConnectToken() {
   const data = await benji<{ token: string }>("/auth/connect", {
     method: "POST",
-    body: { mode: 5, partner_id: Number(process.env.BENJI_PARTNER_ID) },
+    body: { mode: 5, partner_id: process.env.BENJI_PARTNER_ID },
   });
   return { connect_token: data.token };
 }
@@ -162,19 +162,19 @@ export async function exchange(exchangeToken: string, res: Response) {
 
 From here on, member endpoints read `memberUuid` and `memberToken` from the session. Get User needs only `memberUuid` and your API key. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token on member endpoints, but your site should not let one member's page ask about another member in the first place.
 
-Member tokens expire. Track `expiresAt` on the session, and treat the member as signed out once that time has passed. There is no refresh route. When one expires, or a member endpoint returns `401`, clear the session and mint a new one: create a Login token, open the SDK, and exchange the new `exchange_token`.
+On Sandbox, the exchange token lasts 30 minutes and is single use, and the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. Track `expiresAt` on the session, and treat the member as signed out once that time has passed. There is no refresh endpoint. When the member token expires, or a member endpoint returns `401`, clear the session and send the member through Connect again: create a Login token, open the SDK, and exchange the new `exchange_token`.
 
 <Note>
   Read `access_token_expires_at` from Exchange Token instead of assuming a fixed lifetime.
 </Note>
 
-Exchange returns the member's `user_uuid`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, use the row whose `partner_id` is yours and read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
+Exchange returns the member's `user_uuid`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Partners only see their own partner's tier rows, so you do not match on `partner_id`. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
 
 ```typescript
 const user = await benji<{ user: { partner_status_tiers: { partner_id: number; total_rewards: number; total_rewards_earned: number; total_rewards_redeemed: number }[] } }>(
   `/users/${session.memberUuid}?include=partner_status_tiers`, // the member's user_uuid; x-api-key only
 );
-const balance = user.user.partner_status_tiers.find((row) => row.partner_id === Number(process.env.BENJI_PARTNER_ID));
+const balance = user.user.partner_status_tiers[0];
 ```
 
 ## Step 3: list the offers
@@ -261,7 +261,7 @@ This is the Partner Marketplace checkout. The cart lives on Benji, keyed by the 
    });
    ```
 
-3. **Validate.** Call [Validate Cart](/api-reference/endpoint/users/validate-cart) when the member clicks checkout. It re-checks every item and returns a `cart_redemption_token` that lasts 10 minutes. `coupon_code` applies a coupon, `""` clears it, and omitting the field keeps the coupon already stored on the cart. A `409` for an ineligible item includes `offer_id`.
+3. **Validate.** Call [Validate Cart](/api-reference/endpoint/users/validate-cart) when the member clicks checkout. It re-checks every item and returns a `cart_redemption_token` that lasts 10 minutes and is single use, in both Sandbox and Production. `coupon_code` applies a coupon, `""` clears it, and omitting the field keeps the coupon already stored on the cart. A `409` for an ineligible item includes `offer_id`.
 4. **Redeem.** Pass the `cart_redemption_token` to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). Check `status` and each entry of `results`: a cart can fail as a whole, and each failed item carries an `error_code`.
 
 ```typescript

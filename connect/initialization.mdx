@@ -45,8 +45,12 @@ When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay an
 The **Benji Connect SDK** is initialized with the following parameters:
 
 <ParamField body="environment" type="string" required>
-  Environment for the Connect flow: `development` | `sandbox` | `production`.
+  Environment for the Connect flow: `sandbox` or `production`. `sandbox` pairs with `https://api-staging.withbenji.com`. `production` pairs with `https://api.withbenji.com`.
 </ParamField>
+
+<Warning>
+  Do not pass `"staging"`. An unknown value silently falls back to an internal default.
+</Warning>
 
 <ParamField body="token" type="string" required>
   Connect token from the [Create Token](/connect/create_token) API.

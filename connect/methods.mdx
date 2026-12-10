@@ -37,7 +37,7 @@ Fired when the Connect **flow completes successfully** (transport event `FLOW_SU
 
 **Arguments**
 
-- **`token`** (`string`) — Short-lived **exchange** token. Use it with [Exchange Token](/connect/exchange_token) to obtain a member access token. Member tokens expire. There is no refresh route. When one expires, mint a new one. Exchange the exchange token promptly (see the Exchange Token page). Login (`action` `login`) sends this token only. It does not include `user_data` or a points balance.
+- **`token`** (`string`) — **Exchange** token. On Sandbox it lasts 30 minutes and is single use. Use it with [Exchange Token](/connect/exchange_token) to obtain a member access token. On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When one expires, send the member through Connect again. Exchange the exchange token promptly (see the Exchange Token page). Login (`action` `login`) sends this token only. It does not include `user_data` or a points balance.
 - **`metadata`** — Payload aligned with `BenjiConnectOnSuccessMetadata`:
   - **`context`** — SDK context (`namespace`, `version`).
   - **`action`** (optional) — One of `connect`, `transfer`, `redeem`, or `login`. Login is a valid action.
@@ -78,7 +78,7 @@ Example shape (illustrative):
 </Expandable>
 
 <Note>
-  Member tokens expire. When one expires, mint a new one. There is no refresh route.
+  On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When one expires, send the member through Connect again.
 </Note>
 
 ### onExit

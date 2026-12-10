@@ -68,10 +68,6 @@ api: "GET https://api-staging.withbenji.com/partnerships"
       The identifier of the related partner in this partnership. May be null. When present, this is a positive integer.
     </ResponseField>
 
-    <ResponseField name="partner_id" type="integer">
-      The identifier of the partner in this partnership. When present, this is a positive integer.
-    </ResponseField>
-
     <ResponseField name="partner_uuid" type="string">
       The partner UUID. Benji gives you this UUID during onboarding. Use it as `partner_id` on cart routes and on [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility).
     </ResponseField>
@@ -131,11 +127,7 @@ api: "GET https://api-staging.withbenji.com/partnerships"
           The identifier of the merchant associated with this campaign. When present, this is a positive integer.
         </ResponseField>
 
-        <ResponseField name="partner_id" type="integer">
-          The identifier of the partner associated with this campaign. When present, this is a positive integer.
-        </ResponseField>
-
-        <ResponseField name="partnership_id" type="string">
+        <ResponseField name="partnership_uuid" type="string">
           The UUID of the partnership this campaign belongs to. May be null.
         </ResponseField>
 
@@ -220,7 +212,6 @@ curl --request GET \
         "img": "https://example.com/partnership-logo.png",
         "merchant_id": 1,
         "related_partner_id": null,
-        "partner_id": 61,
         "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
         "is_active": 1,
         "is_deleted": 0,
@@ -235,8 +226,7 @@ curl --request GET \
             "campaign_logo": null,
             "campaign_type": 2,
             "merchant_id": 1,
-            "partner_id": 61,
-            "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+            "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
             "is_active": 1,
             "is_deleted": 0,
             "start_date": null,

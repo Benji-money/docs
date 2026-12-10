@@ -57,7 +57,7 @@ The member access token must belong to a member who signed in through **your** p
 ## Member access token lifetime
 
 <Note>
-  Member tokens expire. When one expires, mint a new one. There is no refresh route.
+  On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When one expires, send the member through Connect again.
 </Note>
 
 [Exchange Token](/connect/exchange_token) returns the member access token with an `access_token_expires_at` value. There is no route to refresh a member access token. When the token expires, or a member endpoint returns `401`, send the member through the Benji Connect login flow again and exchange the new `exchange_token`.

@@ -48,20 +48,16 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       UUID identifier of the reward transaction
     </ResponseField>
 
-    <ResponseField name="partner_id" type="integer">
-      The ID of the partner whose points were redeemed in the Benji Platform
+    <ResponseField name="partner_uuid" type="string">
+      The UUID of the partner whose points were redeemed
     </ResponseField>
 
     <ResponseField name="merchant_id" type="integer">
       The ID of the merchant that provides the redeemed offer in the Benji Platform
     </ResponseField>
 
-    <ResponseField name="user_id" type="string">
-      The UUID of the member who redeemed
-    </ResponseField>
-
     <ResponseField name="user_uuid" type="string">
-      The UUID of the user who redeemed in the Benji Platform
+      The UUID of the member who redeemed
     </ResponseField>
 
     <ResponseField name="campaign_id" type="integer">
@@ -72,7 +68,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       The ID of the campaign flow that was redeemed
     </ResponseField>
 
-    <ResponseField name="partnership_id" type="string">
+    <ResponseField name="partnership_uuid" type="string">
       The UUID of the partnership associated with this transaction
     </ResponseField>
 
@@ -170,13 +166,12 @@ curl --request POST \
         "reward_transaction": {
             "id": 5924,
             "uuid_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
-            "partner_id": 61,
+            "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "merchant_id": 93,
-            "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
             "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
             "campaign_id": 118,
             "campaign_flow_id": 305,
-            "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+            "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
             "transaction_amount": 0.0,
             "reward_amount": 450,
             "original_reward_amount": 500,

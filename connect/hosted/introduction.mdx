@@ -45,10 +45,10 @@ flowchart LR
    - Open the **Benji Hosted Connect** base URL for your partnership and pass `connect_token` (and other query parameters below) as needed.
 3. The user completes Connect (link, transfer, or redeem depending on [mode](/connect/modes)) in the modal inside **Benji Hosted Connect**.
 4. If you configured a **Redirect URL** in Pilot, the browser is sent back to your URL with query parameters describing the outcome (see [Redirect URL and query parameters](#redirect-url-and-query-parameters)).
-5. Use [Exchange Token](/connect/exchange_token) with the short-lived token from a successful flow. Member tokens expire. There is no refresh route; when one expires, mint a new one by running Connect again. Subscribe to [webhooks](/api-reference/webhooks/overview) for asynchronous lifecycle events.
+5. Use [Exchange Token](/connect/exchange_token) with the token from a successful flow. On Sandbox, the exchange token lasts 30 minutes and is single use, and the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again. Subscribe to [webhooks](/api-reference/webhooks/overview) for asynchronous lifecycle events.
 
 <Note>
-  Member tokens expire. When one expires, mint a new one. There is no refresh route.
+  On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When one expires, send the member through Connect again.
 </Note>
 
 Alternatively, Benji can connect to your IdP for native authentication of your users. Contact your Benji account manager for IdP setup.

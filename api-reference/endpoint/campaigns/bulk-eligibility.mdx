@@ -41,7 +41,7 @@ Use this endpoint to load offers and prices for a page that lists several partne
   One entry per requested partnership, in request order.
 
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="partnership_id" type="string" required>
+    <ResponseField name="partnership_uuid" type="string" required>
       The UUID of the partnership this row was evaluated for.
     </ResponseField>
 
@@ -84,7 +84,7 @@ curl --request POST \
     "data": {
         "partnerships": [
             {
-                "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+                "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                 "campaigns_eligibility": [
                     {
                         "campaign_id": 118,
@@ -101,7 +101,7 @@ curl --request POST \
                 ]
             },
             {
-                "partnership_id": "6f1c2b7e-3d4a-4c8e-9b21-7a5d0e3f8c42",
+                "partnership_uuid": "6f1c2b7e-3d4a-4c8e-9b21-7a5d0e3f8c42",
                 "campaigns_eligibility": []
             }
         ]

@@ -30,7 +30,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
 </Note>
 
 <ParamField body="cart_redemption_token" type="string" required>
-  The single-use `cart_redemption_token` returned by [Validate Cart](/api-reference/endpoint/users/validate-cart). It lasts 600 seconds (10 minutes), the same as the perk `redemption_token` from [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility), and cannot be empty. It is not the perk `redemption_token` used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem).
+  The single-use `cart_redemption_token` returned by [Validate Cart](/api-reference/endpoint/users/validate-cart). It lasts 10 minutes and is single use in both Sandbox and Production, the same duration as the perk `redemption_token` from [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility), and cannot be empty. It is not the perk `redemption_token` used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem).
 </ParamField>
 
 ### Response
@@ -61,7 +61,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
       The identifier of the offer that was redeemed.
     </ResponseField>
 
-    <ResponseField name="partnership_id" type="string">
+    <ResponseField name="partnership_uuid" type="string">
       The UUID of the partnership the offer belongs to.
     </ResponseField>
 
@@ -112,7 +112,7 @@ curl --request POST \
             {
                 "item_id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
                 "offer_id": "sku-1",
-                "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+                "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                 "status": "SUCCESS",
                 "reward_transaction_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
                 "error_code": null,
@@ -121,7 +121,7 @@ curl --request POST \
             {
                 "item_id": "5d2b9c60-1f47-4a3e-b8c2-7e0a4d6f1b93",
                 "offer_id": "sku-2",
-                "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+                "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                 "status": "FAILED",
                 "reward_transaction_id": null,
                 "error_code": "external_transaction_error",

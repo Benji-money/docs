@@ -10,7 +10,7 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 </Note>
 
 <Note>
-  Member tokens expire. There is no refresh route. When one expires, mint a new one: run the Connect login flow again and exchange the new token.
+  On Sandbox, the exchange token lasts 30 minutes and can be exchanged once. On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again and exchange the new token.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
@@ -28,9 +28,6 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 - **Short-lived.** Exchange the token as soon as your server receives it from `onSuccess`.
 
 ### Return values
-<ResponseField name="user_id" type="integer" required>
-  The Benji Platform integer ID associated with the member.
-</ResponseField>
 <ResponseField name="user_uuid" type="string" required>
   The member's UUID. Use `user_uuid` on member endpoints.
 </ResponseField>
@@ -42,7 +39,7 @@ An object holding the member access token and its expiry.
     <Expandable title="properties" defaultOpen="true">
         <ResponseField name="access_token" type="string" required>The member access token. Send it as `Authorization: Bearer <access_token>`, together with your `x-api-key`, on [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token). Store it on your server only.</ResponseField>
         <ResponseField name="refresh_token" type="string">Not used. There is no refresh route. When the access token expires, the member gets a new one by signing in through Connect and exchanging again.</ResponseField>
-        <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires. Track this value. Member tokens expire; when one expires, mint a new one.</ResponseField>
+        <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires, in ISO 8601 UTC. On Sandbox the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. Track this value. There is no refresh endpoint; when it expires, send the member through Connect again.</ResponseField>
     </Expandable>
 </ResponseField>
 
@@ -51,13 +48,12 @@ An object holding the member access token and its expiry.
 {
     "code": "ok",
     "data": {
-        "user_id": 1,
         "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
         "merchant_id": 1,
         "token_data": {
             "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
             "refresh_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
-            "access_token_expires_at": "Tue, 22 Oct 2024 21:57:02 GMT"
+            "access_token_expires_at": "2026-12-10T23:47:12+00:00"
         }
     }
 }

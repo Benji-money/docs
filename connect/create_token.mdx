@@ -14,11 +14,11 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 <Note>
   For Connect (`1`), Transfer (`3`), and Redeem (`4`), this API resolves
   **merchant** and **partner** from **`partnership_id`**. Login (`5`) ignores
-  `partnership_id` and uses integer `partner_id`.
+  `partnership_id` and uses `partner_id`, the partner UUID.
 </Note>
 
 <Note>
-  Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token. Member tokens expire. There is no refresh route. When one expires, mint a new one: run Connect and exchange again.
+  On Sandbox, this connect token lasts 30 minutes. The response is only `token` and `connect_url`. Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token. On Sandbox, that token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again and exchange the new token.
 </Note>
 
 ### Request body
@@ -34,10 +34,11 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   Login = 5). See [Connect modes](/connect/modes).
 </ParamField>
 
-<ParamField body="partner_id" type="integer">
-  Your integer Benji partner ID. Required when `mode` is Login (`5`), and it
-  must be your own partner: a Login token for another partner is refused with
-  `403`.
+<ParamField body="partner_id" type="string">
+  The partner UUID. Required when `mode` is Login (`5`), and it must be your
+  own partner: a Login token for another partner is refused with `403`. Benji
+  gives you this UUID during onboarding. If you have at least one partnership,
+  you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list).
 </ParamField>
 
 <ParamField body="display_name" type="string">

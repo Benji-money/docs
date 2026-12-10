@@ -44,7 +44,7 @@ An array of campaign objects associated with your account
         </Expandable>
     </ResponseField>
     <ResponseField name="merchant_id" type="integer">The ID of the merchant partner associated with this campaign in the Benji Platform</ResponseField>
-    <ResponseField name="partner_id" type="integer">The ID of the partner associated with this campaign in the Benji Platform</ResponseField>
+    <ResponseField name="partner_uuid" type="string">The UUID of the partner associated with this campaign in the Benji Platform</ResponseField>
     <ResponseField name="base_reward" type="integer">The base reward conversion rate for earn and redeem type campaigns</ResponseField>
     <ResponseField name="start_date" type="datetime">The date this campaign will go live</ResponseField>
     <ResponseField name="end_date" type="datetime">The date this campaign will end</ResponseField>
@@ -72,7 +72,7 @@ An array of campaign objects associated with your account
             "merchant_id": 1,
             "name": "Test Campaign",
             "owner_id": 5,
-            "partner_id": 3,
+            "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "start_date": "2024-11-14T03:18:06+00:00",
             "total_rewards": 100,
             "trigger_type": 1

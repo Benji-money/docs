@@ -51,13 +51,13 @@ Each webhook displays:
 - **Entity Type**: The type of entity (User or Transaction)
 - **Event Name**: The specific event being monitored
 - **Status**: Whether the webhook is active or inactive
-- **Salt**: The authentication salt used for webhook [signature verification](/api-reference/webhooks/overview#webhook-authentication)
+- **Salt**: The authentication salt used for webhook [signature verification](/api-reference/webhooks/overview#delivery-retries-and-signatures)
 - **Actions**: Edit webhook configuration, delete the webhook, or send a test webhook
 
 **Entity Types and Events**
 
 - **USER**: user\_partner\_authentication_created
-- **TRANSACTION**: transaction\_authenticated, reward_transaction_created, reward_transaction_status_changed
+- **TRANSACTION**: transaction\_authenticated, reward_transaction_created, reward_transaction_status_changed, reward\_transaction\_fraud\_alert
 
 For detailed information about webhook authentication and payload formats, click the info icon next to the Add Webhook button.
 

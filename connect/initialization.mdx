@@ -48,9 +48,8 @@ When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay an
 | --- | --- | --- |
 | `mode` | Login: yes | `5` |
 | `login.container` | Login with any auth type except `DUMMY` | CSS selector or element. Connect renders the sign-in button inside it. Give it a size |
-| `tokenData.authType` | Login | Your partner's integration type (`0` `DUMMY` through `6` `OAUTH_PKCE`). Benji tells you which during onboarding. `DUMMY` shows a modal. Every other type shows the embedded button |
+| `tokenData.authType` | Login | An integer from 1 to 6. Benji gives you this at onboarding. It is not a field on the Create Token response |
 | `tokenData.partnerAuthLink` | Login | `connect_url` from Create Connect Token |
-| `tokenData.configToken` | Login, when the mint returns it | `config_token` from Create Connect Token |
 | `onLoginDisplayed` | no | Connect has painted the button. Use it to hide your own loading state. Keep your own loading timeout. Do not rely on this callback alone |
 
 ## Allowed site origins

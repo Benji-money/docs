@@ -7,14 +7,7 @@ api: 'GET https://api-staging.withbenji.com/campaigns'
 
 <Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
 
-<ParamField query="campaign_types" type="string" required>
- Comma-separated list of possible campaign type values:
-        <Expandable title="possible campaign type values" type="enum">
-            - **EARN (1)** : Indicating an earn rewards campaign type <br/>
-            - **REDEEM (2)** : Indicating a redeem rewards campaign type  <br/>
-            - **CONNECT_ONLY (3)** : Indicating a status sharing campaign with no ability to earn or redeem rewards
-        </Expandable>
-</ParamField>
+This endpoint returns all of the partner's campaigns, of every type. It does not accept a `campaign_types` filter. Unknown query fields are dropped.
 
 ### Return values
 <ResponseField name="campaigns" type="array" >
@@ -91,15 +84,6 @@ An array of campaign objects associated with your account
 {
   "code": "forbidden_error",
   "message": "Access forbidden. Insufficient permissions."
-}
-```
-
-{/* TODO: Benji to confirm the exact 422 code and message for a missing or invalid campaign_types value. */}
-
-```json 422
-{
-  "code": "invalid_request_parameters",
-  "message": "Missing or invalid campaign_types."
 }
 ```
 </ResponseExample>

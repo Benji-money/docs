@@ -135,13 +135,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   For Login (`mode` 5), your partner's sign-in URL. Pass it to the SDK as `tokenData.partnerAuthLink`. For other modes, the Benji Hosted Connect base URL. It may be empty if Hosted Connect is not enabled. Append `?connect_token=<token>` to open [Benji Hosted Connect](/connect/hosted/introduction).
 </ResponseField>
 
-{/* TODO: Benji to confirm whether a Login mint returns config_token, and whether the auth type is a mint field or only a value given during onboarding. */}
-
-<ResponseField name="config_token" type="string">
-  Login, when returned: the OAuth `state` value for this mint. Pass it to the SDK as `tokenData.configToken`.
-</ResponseField>
-
-The response does not include your auth type. Benji gives you your partner's `PartnerIntegrationType` during onboarding. Pass it as `tokenData.authType`.
+The mint returns only `token` and `connect_url`. It does not include an auth type. Benji gives you that integer, from 1 to 6, at onboarding. Pass it to the SDK as `tokenData.authType`.
 
 <ResponseExample>
 ```json 200

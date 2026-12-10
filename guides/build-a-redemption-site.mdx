@@ -97,11 +97,11 @@ Members sign in with their loyalty program through Benji Connect in **Login** mo
 
 ```typescript server/routes/connect-token.ts
 export async function createLoginConnectToken() {
-  const data = await benji<{ token: string; connect_url: string; config_token?: string }>("/auth/connect", {
+  const data = await benji<{ token: string; connect_url: string }>("/auth/connect", {
     method: "POST",
     body: { mode: 5, partner_id: process.env.BENJI_PARTNER_UUID },
   });
-  return { token: data.token, connect_url: data.connect_url, config_token: data.config_token };
+  return { token: data.token, connect_url: data.connect_url };
 }
 ```
 
@@ -127,9 +127,8 @@ export async function signIn() {
     mode: 5,
     login: { container: "#benji-login" },
     tokenData: {
-      authType: 6,
+      authType: 6, // integer 1 to 6, from Benji at onboarding, not from the mint response
       partnerAuthLink: mint.connect_url,
-      configToken: mint.config_token,
     },
     onLoginDisplayed: () => { /* hide your loading state; keep your own timeout */ },
     onSuccess: async (exchangeToken) => {

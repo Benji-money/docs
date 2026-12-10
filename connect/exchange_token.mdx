@@ -39,7 +39,7 @@ An object holding the member access token and its expiry.
     <Expandable title="properties" defaultOpen="true">
         <ResponseField name="access_token" type="string" required>The member access token. Send it as `Authorization: Bearer <access_token>`, together with your `x-api-key`, on [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token). Store it on your server only.</ResponseField>
         <ResponseField name="refresh_token" type="string">Not used. There is no refresh route. When the access token expires, the member gets a new one by signing in through Connect and exchanging again.</ResponseField>
-        <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires, in ISO 8601 UTC. On Sandbox the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. Track this value. There is no refresh endpoint; when it expires, send the member through Connect again.</ResponseField>
+        <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires, in ISO 8601 UTC with microseconds. On Sandbox the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. Track this value. There is no refresh endpoint; when it expires, send the member through Connect again.</ResponseField>
     </Expandable>
 </ResponseField>
 
@@ -53,7 +53,7 @@ An object holding the member access token and its expiry.
         "token_data": {
             "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
             "refresh_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
-            "access_token_expires_at": "2026-12-10T23:47:12+00:00"
+            "access_token_expires_at": "2026-12-10T23:47:12.123456+00:00"
         }
     }
 }

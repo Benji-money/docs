@@ -12,7 +12,7 @@ Once initialized, the Benji Connect SDK exposes the methods below. User-driven o
 
 Opens the Benji Connect UI in a modal. Call this after construction, typically from a button click or route handler.
 
-For Login (`mode: 5`) with an `authType` from `1` to `6`, `open()` mounts the Benji sign-in button in `login.container` instead. Call it once when the page loads, not from a click. See [Login](/connect/modes#login-mode-5).
+For Login (`mode: 5`) with an `authType` from `1` to `6` (any auth type except `DUMMY`, which is `0`), `open()` mounts the Benji sign-in button in `login.container` instead. Call it once when the page loads, not from a click. See [Login](/connect/modes#login-mode-5).
 
 ```javascript
 document.getElementById('connectBtn').addEventListener('click', async (e) => {

@@ -12,6 +12,8 @@ The **Benji Connect SDK** can be added to your application by including the SDK 
 <script src="https://unpkg.com/@benji-money/connect-sdk@1.1.4-beta.14/dist/connect-sdk.umd.global.js"></script>
 ```
 
+**Script tag.** The script defines the global `ConnectSDK` (`window.ConnectSDK`). Point a script tag only at the browser build, never at `dist/index.js` or the `.cjs` or `.mjs` module builds. There is no `dist/connect-sdk.umd.js`; the browser file is `connect-sdk.umd.global.js`. The older script URL `https://d1ochlq3jv1msw.cloudfront.net/connect/sdk/connect-sdk.js` currently returns `403`. In versions up to 1.1.4-beta.14 the browser build resets `window.ConnectSDK` to `undefined` after it loads. Until that is fixed, use the npm package with a bundler.
+
 or by installing the package via npm
 
 ```bash
@@ -31,11 +33,11 @@ pnpm add @benji-money/connect-sdk@1.1.4-beta.14
 ```
 
 <Warning>
-  Login (`mode: 5`) with a real partner sign-in needs SDK `1.1.4-beta.14`. These pins move to `1.1.4` once it is published. The current npm `latest` (`1.1.3`) stays on "Loading sign-in…" in Login mode. The older script URL `https://d1ochlq3jv1msw.cloudfront.net/connect/sdk/connect-sdk.js` currently returns `403`, and there is no `dist/connect-sdk.umd.js`; use `connect-sdk.umd.global.js`.
+  Login (`mode: 5`) with a real partner sign-in needs SDK `1.1.4-beta.14`. These pins move to `1.1.4` once it is published. The current npm `latest` (`1.1.3`) stays on "Loading sign-in…" in Login mode.
 </Warning>
 
 <Note>
-  The script build defines only the global `ConnectSDK` class. Enums such as `BenjiConnectMode` and `PartnerIntegrationType` come only from the npm import, so script-tag pages pass numbers: `mode: 5`, and `authType` from `1` to `6`.
+  The script build defines only the global `ConnectSDK` class. Enums such as `BenjiConnectMode` and `PartnerIntegrationType` come only from the npm import, so script-tag pages pass numbers: `mode: 5`, and `authType` from `1` to `6`. Through `1.1.4-beta.14` that global is cleared after load, so use the npm package until the reset is fixed.
 </Note>
 
 <Warning>
@@ -46,9 +48,21 @@ pnpm add @benji-money/connect-sdk@1.1.4-beta.14
 
 ## How the Benji Connect SDK loads Connect
 
-When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay and loads the Connect experience inside it.
+When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay and loads the Connect experience inside it. Login (`mode: 5`) is the exception. With any auth type except `DUMMY` (`authType` `0`, so an `authType` from `1` to `6`), `open()` does not show a modal. The SDK mounts a Benji sign-in button inside the element you pass as `login.container`, and the member clicks that button to open their loyalty program's sign-in. See [Login](/connect/modes#login-mode-5).
 
-Login (`mode: 5`) with an `authType` from `1` to `6` is the exception. The SDK mounts a Benji sign-in button inside the element you pass as `login.container`, and the member clicks that button to open their loyalty program's sign-in. See [Login](/connect/modes#login-mode-5).
+## Login options
+
+| Option | Required | Meaning |
+| --- | --- | --- |
+| `mode` | Login: yes | `5` |
+| `login.container` | Login with any auth type except `DUMMY` (`0`) | CSS selector or element. Connect renders the sign-in button inside it. Give it a size |
+| `tokenData.authType` | Login | An integer from 1 to 6. `0` is `DUMMY` and keeps the modal. Benji gives you this at onboarding. It is not a field on the Create Token response |
+| `tokenData.partnerAuthLink` | Login | `connect_url` from Create Connect Token. For Login, that URL is your partner's sign-in link |
+| `onLoginDisplayed` | no | Connect has painted the button. Use it to hide your own loading state. Keep your own loading timeout. Do not rely on this callback alone |
+
+## Allowed site origins
+
+Benji must register every site origin that shows Connect, for sandbox and for production, during onboarding. Send the scheme, host, and port. Sandbox allows no localhost origin. An unregistered origin makes sign-in hang at loading with no error, and no SDK callback fires.
 
 ## Initializing the Benji Connect SDK
 
@@ -73,22 +87,22 @@ The **Benji Connect SDK** is initialized with the following parameters:
 <ParamField body="tokenData" type="object">
   Login only.
 
-  - `authType` (`number`): your partner's sign-in type, `1` to `6`. Benji gives you this value during onboarding. With `mode: 5`, any value other than `0` mounts the sign-in button.
-  - `partnerAuthLink` (`string`): the `connect_url` returned by [Create Token](/connect/create_token) for a Login token.
+  - `authType` (`number`): your partner's sign-in type. `0` is `DUMMY` and keeps the modal. `1` to `6` mounts the sign-in button. Benji gives you this value during onboarding. It is not a field on the [Create Token](/connect/create_token) response.
+  - `partnerAuthLink` (`string`): the `connect_url` returned by [Create Token](/connect/create_token) for a Login token. For Login, that URL is your loyalty program's sign-in link.
   - `configToken` (`string`, optional): the OAuth `state` for the sign-in. Benji Connect looks it up itself when omitted.
 </ParamField>
 
 <ParamField body="login" type="object">
   Login only.
 
-  - `container` (`HTMLElement` or CSS selector): required for the sign-in button. The SDK mounts the button iframe inside it and fills it at 100% width and height, so give the element its own size.
+  - `container` (`HTMLElement` or CSS selector): required for the sign-in button when `authType` is not `DUMMY` (`0`). The SDK mounts the button iframe inside it and fills it at 100% width and height, so give the element its own size.
   - `windowTarget` (`"tab"` or `"popup"`): where the partner sign-in opens. Defaults to `"tab"`.
   - `buttonText` (`string`): button label. Defaults to `Login`.
   - `buttonTheme` (`object`): CSS values for the button.
 </ParamField>
 
 <ParamField body="onLoginDisplayed" type="callback function">
-  Login sign-in button only. Called once the button is visible, so you can remove a placeholder.
+  Login sign-in button only. Called once Connect has painted the button, so you can hide a placeholder or your own loading state. Keep your own loading timeout. Do not rely on this callback alone.
 </ParamField>
 
 <ParamField body="onLoginClicked" type="callback function">

@@ -18,7 +18,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 </Note>
 
 <Note>
-  On Sandbox, this connect token lasts 30 minutes. The response is only `token` and `connect_url`. Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token. On Sandbox, that token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again and exchange the new token.
+  On Sandbox, this connect token lasts 30 minutes. Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token. On Sandbox, that token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again and exchange the new token.
 </Note>
 
 ### Request body
@@ -128,14 +128,20 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 ### Return values
 
 <ResponseField name="token" type="string" required>
-  The connect token to pass when [initializing the Benji Connect
-  SDK](/connect/initialization) or as `connect_token` on the [**Benji Hosted
-  Connect**](/connect/hosted/introduction) URL.
+  The Connect token. Pass it when [initializing the Benji Connect SDK](/connect/initialization).
 </ResponseField>
 
 <ResponseField name="connect_url" type="string">
-  Base URL for **Benji Hosted Connect** for this partnership. Append `?connect_token=<token>` (and optional query parameters) to send users into **Benji Hosted Connect**. May be empty if **Benji Hosted Connect** URLs are not enabled for your account.
+  For Login (`mode` 5), your partner's sign-in URL. Pass it to the SDK as `tokenData.partnerAuthLink`. For other modes, the Benji Hosted Connect base URL. It may be empty if Hosted Connect is not enabled. Append `?connect_token=<token>` to open [Benji Hosted Connect](/connect/hosted/introduction).
 </ResponseField>
+
+{/* TODO: Benji to confirm whether a Login mint returns config_token, and whether the auth type is a mint field or only a value given during onboarding. */}
+
+<ResponseField name="config_token" type="string">
+  Login, when returned: the OAuth `state` value for this mint. Pass it to the SDK as `tokenData.configToken`.
+</ResponseField>
+
+The response does not include your auth type. Benji gives you your partner's `PartnerIntegrationType` during onboarding. Pass it as `tokenData.authType`.
 
 <ResponseExample>
 ```json 200

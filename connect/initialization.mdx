@@ -12,6 +12,8 @@ The **Benji Connect SDK** can be added to your application by including the SDK 
 <script src="https://d1ochlq3jv1msw.cloudfront.net/connect/sdk/connect-sdk.js"></script>
 ```
 
+**Script tag.** The script defines the global `ConnectSDK` (`window.ConnectSDK`). Point a script tag only at the browser build, never at `dist/index.js` or the `.cjs` or `.mjs` module builds. In versions up to 1.1.4-beta.14 the browser build resets `window.ConnectSDK` to `undefined` after it loads. Until that is fixed, use the npm package with a bundler.
+
 or by installing the package via npm
 
 ```bash
@@ -38,7 +40,22 @@ pnpm add @benji-money/connect-sdk
 
 ## How the Benji Connect SDK loads Connect
 
-When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay and loads the Connect experience inside it.
+When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay and loads the Connect experience inside it. With any auth type except `DUMMY`, `open()` does not show a modal. The member clicks the Benji button rendered in `login.container`.
+
+## Login options
+
+| Option | Required | Meaning |
+| --- | --- | --- |
+| `mode` | Login: yes | `5` |
+| `login.container` | Login with any auth type except `DUMMY` | CSS selector or element. Connect renders the sign-in button inside it. Give it a size |
+| `tokenData.authType` | Login | Your partner's integration type (`0` `DUMMY` through `6` `OAUTH_PKCE`). Benji tells you which during onboarding. `DUMMY` shows a modal. Every other type shows the embedded button |
+| `tokenData.partnerAuthLink` | Login | `connect_url` from Create Connect Token |
+| `tokenData.configToken` | Login, when the mint returns it | `config_token` from Create Connect Token |
+| `onLoginDisplayed` | no | Connect has painted the button. Use it to hide your own loading state. Keep your own loading timeout. Do not rely on this callback alone |
+
+## Allowed site origins
+
+Benji must register every site origin that shows Connect, for sandbox and for production, during onboarding. Send the scheme, host, and port. Sandbox allows no localhost origin. An unregistered origin makes sign-in hang at loading with no error, and no SDK callback fires.
 
 ## Initializing the Benji Connect SDK
 

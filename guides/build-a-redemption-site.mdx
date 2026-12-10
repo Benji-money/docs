@@ -43,6 +43,7 @@ The rule that drives the whole design: **the browser never holds a Benji credent
 - Pilot does not create members, reset balances, show offer IDs, or show live balances. The Developer page does not show partner, campaign, or partnership IDs.
 - Benji enables these endpoints for your sandbox API key during onboarding and confirms when your key is ready.
 - Access to the [Benji Connect SDK](/connect/initialization).
+- Your sandbox and production site origins registered with Benji for Connect. Sandbox allows no localhost origin. See [Allowed site origins](/connect/initialization#allowed-site-origins).
 - Request an allowlist from **Developer > IP Whitelisting** in Pilot, or contact Benji. See [Developer](/pilot/developer#ip-whitelisting).
 - A server-side session store (for example Redis) for member tokens.
 
@@ -92,15 +93,15 @@ export async function benji<T>(
 
 Members sign in with their loyalty program through Benji Connect in **Login** mode (`mode: 5`). Your server creates the Connect token, the browser opens Connect, and your server exchanges the result for a member access token.
 
-**2a. Your server creates a Login Connect token.** See [Create Connect Token](/connect/create_token). Login `partner_id` is the partner UUID. On Sandbox the connect token lasts 30 minutes. The response is only `token` and `connect_url`.
+**2a. Your server creates a Login Connect token.** See [Create Connect Token](/connect/create_token). Login `partner_id` is the partner UUID. On Sandbox the connect token lasts 30 minutes. This site route is `POST`, and it checks the CSRF header used on other state-changing routes.
 
 ```typescript server/routes/connect-token.ts
 export async function createLoginConnectToken() {
-  const data = await benji<{ token: string }>("/auth/connect", {
+  const data = await benji<{ token: string; connect_url: string; config_token?: string }>("/auth/connect", {
     method: "POST",
-    body: { mode: 5, partner_id: process.env.BENJI_PARTNER_ID },
+    body: { mode: 5, partner_id: process.env.BENJI_PARTNER_UUID },
   });
-  return { connect_token: data.token };
+  return { token: data.token, connect_url: data.connect_url, config_token: data.config_token };
 }
 ```
 
@@ -108,15 +109,29 @@ Rate-limit this route. It is public (anonymous visitors call it), so limit Conne
 
 **2b. The browser opens Connect and posts the exchange token to your server.** See [Initialization](/connect/initialization) and [Methods & Events](/connect/methods). Login `onSuccess` sends the exchange token only. It does not include `user_data` or a points balance.
 
+With any auth type except `DUMMY`, `open()` does not show a modal. The member clicks the Benji button in your container. Keep your own loading timeout. `onLoginDisplayed` is not a substitute for that timeout.
+
 ```typescript src/login.ts
 import { ConnectSDK } from "@benji-money/connect-sdk";
 
 export async function signIn() {
-  const { connect_token } = await fetch("/api/auth/connect-token").then((r) => r.json());
+  const mint = await fetch("/api/auth/connect-token", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "x-csrf-token": readCsrfCookie() },
+  }).then((r) => r.json());
 
   const sdk = new ConnectSDK({
     environment: "sandbox",
-    token: connect_token,
+    token: mint.token,
+    mode: 5,
+    login: { container: "#benji-login" },
+    tokenData: {
+      authType: 6,
+      partnerAuthLink: mint.connect_url,
+      configToken: mint.config_token,
+    },
+    onLoginDisplayed: () => { /* hide your loading state; keep your own timeout */ },
     onSuccess: async (exchangeToken) => {
       await fetch("/api/auth/exchange", {
         method: "POST",
@@ -289,17 +304,30 @@ After a successful redemption, drop any eligibility and member data you cached, 
 | `401` `cart_redemption_token_scope_mismatch` on `POST /transactions/redeem_cart_by_token` | The cart token belongs to a different member | Do not re-run Connect. The member token is still valid |
 | `401` on the API key | Your API key is missing, expired, or revoked | Alert your team. Do not retry |
 | `403` `forbidden_error` | Another member's `user_id` on `GET /users/{user_id}/products`, Campaign Eligibility, Bulk Eligibility, Cart Eligibility, or the cart routes under `/users/{user_id}/partners/{partner_id}/cart`. Also a partnership you do not own, a blocked link, or an IP outside an allowlist Benji applied | Do not re-run Connect. Fix the IDs |
+| `403` `{"message":"Missing Authentication Token"}` (header `x-amzn-errortype: MissingAuthenticationTokenException`) | No route matches this method and path on this host. That is a wrong method, path, or base URL. It is not a key problem | Check the method, path, and base URL against this reference, then contact Benji with the `x-amzn-requestid` and the time |
 | `404` `resource_not_found_error` | A reused single-offer `token` | Do not send that token again |
 | `409` | `out_of_stock`, `quantity_exceeds_stock`, `quantity_exceeds_purchase_limit`, `insufficient_funds`, `cart_redemption_token_scope_mismatch_error`, or `reservation_sold_out_error` | Show the reason. Do not mint a new token to retry the same redeem |
 | `410` `cart_redemption_token_invalid_error` | A reused `cart_redemption_token` | Do not send that token again |
 | `422` | The request body is invalid | Fix the request. Do not retry |
 | `429` | Rejected at the API Gateway. `{"message":"Too Many Requests"}` is the per-second limit. `{"message":"Limit Exceeded"}` is the staging daily quota. `exchange_token`, `redemption_token`, and `cart_redemption_token` are not consumed | Back off and retry. A redemption token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token |
-| `500` | Benji failed the request | Retry only when the call is safe to repeat. Redeem is not |
+| `500` `unexpected_error` | Benji failed the request. If the same request fails again after a short backoff, retrying will not help. Something in the request data, for example one cart item, triggers it | Retry eligibility at most a few times with backoff, never redeem. Then show the cart without live prices so the member can remove items, and report it to Benji. See [What to send Benji](#what-to-send-benji) |
 | `502` | `reservation_rebook_failed_error`, `cart_redemption_token_service_error`, or an upstream failure | Do not mint a new redemption token |
 | `504` on eligibility | The call failed | Retry, ideally with a short backoff and fewer IDs on a bulk call. A retry issues new redemption tokens, and tokens from the failed call expire unused. If eligibility fails, let the member retry |
 | `504` on redeem | The call failed or timed out | Do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through |
 
 Redeem requests have no client idempotency key. The single-use token is what stops a double charge. After a failed or timed-out redeem, including `504` or `400` (`external_transaction_error`), do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through. Debit or fulfillment may already have finished.
+
+### What to send Benji
+
+For any `5xx`, unexpected `4xx`, or `403` `Missing Authentication Token`, log and send:
+
+- the time (UTC), host, method and path, and the number of attempts
+- the request headers by name, with credentials shown only as length and last 4 characters (never the value)
+- the JSON body you sent, with every token field masked (UUIDs and offer IDs are fine to share)
+- the full response body and the `x-amzn-requestid`, `x-amz-apigw-id`, and `x-amzn-errortype` headers
+- your partner UUID and the member's `user_uuid`
+
+Never send the API key, member access tokens, exchange tokens, or redemption tokens.
 
 Do not call `GET /transactions/{id}` after a timeout. It allows `SUPER_ADMIN` only and returns `403` (`forbidden_error`) to partners. `failure_code` and `failure_source` are redacted. Check claims with [Get User Products](/api-reference/endpoint/users/products) and the balance from `GET /users/{user_id}?include=partner_status_tiers`. A missing claim does not prove that no debit occurred. `POST /transactions/redeem` emits `reward_transaction_created` only on `200`. Other outcomes emit `reward_transaction_status_changed`. `POST /transactions/redeem_cart_by_token` does not emit `reward_transaction_created`. It emits `cart_redeemed` (`entity_type` 4, `event_data.reward_transaction_ids`).
 

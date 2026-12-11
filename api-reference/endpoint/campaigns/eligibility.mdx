@@ -6,7 +6,7 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
 ---
 
 <Note>
-  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
@@ -14,15 +14,15 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
 </ParamField>
 
 <ParamField header="Authorization" type="string" required>
-  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
+  The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
 </ParamField>
 
 <ParamField path="partnership_id" type="string" required>
-  The UUID of the partnership to evaluate. Only active campaigns that belong to this partnership are considered.
+  The UUID of the partnership to evaluate, the `partnership_uuid` returned by [List Partnerships](/api-reference/endpoint/partnerships/list) and [Get Partnership](/api-reference/endpoint/partnerships/get). For example, `550e8400-e29b-41d4-a716-446655440000`. Only active campaigns that belong to this partnership are considered.
 </ParamField>
 
-<ParamField body="user_id" type="integer" required>
-  The Benji Platform identifier of the user to evaluate eligibility for.
+<ParamField body="user_id" type="string" required>
+  The UUID of the user to evaluate eligibility for.
 </ParamField>
 
 <ParamField body="campaign_type" type="integer">
@@ -41,11 +41,11 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
 
   <Expandable title="properties" defaultOpen="true">
     <ParamField body="offer_ids" type="array">
-      Non-empty list of unique offer IDs (strings) to evaluate, for example `["sku-1"]`. Required to evaluate `REDEEM` perk offers.
+      Non-empty list of unique offer IDs (strings) to evaluate, for example `["a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"]`. Required to evaluate `REDEEM` perk offers.
     </ParamField>
 
     <ParamField body="campaign_flow_ids" type="array">
-      Optional list of campaign flow IDs. When set, only these flows are evaluated. Use this when more than one active flow could match the same offer.
+      Optional list of campaign flow UUIDs. When set, only these flows are evaluated. Use this when more than one active flow could match the same offer.
     </ParamField>
   </Expandable>
 </ParamField>
@@ -54,30 +54,46 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
   Optional coupon code to validate against the evaluated `REDEEM` perk offers. The result of the check is returned in `coupon_valid`.
 </ParamField>
 
-<ParamField body="trigger_id" type="integer">
-  Restricts the evaluation to campaign flows that use this trigger.
+<ParamField body="trigger_id" type="string">
+  The custom trigger UUID. Restricts the evaluation to campaign flows that use this trigger. `trigger_type` stays the integer enum.
 </ParamField>
 
-<ParamField body="trigger_event_id" type="integer">
-  The ID of an existing trigger event. When sent together with `trigger_id`, the evaluation uses the transaction context stored on that trigger event.
+<ParamField body="trigger_event_uuid_id" type="string">
+  The UUID of the trigger event. When sent together with `trigger_id`, the evaluation uses the transaction context stored on that trigger event.
 </ParamField>
 
-<ParamField body="extra_data" type="object">
-  Optional user payload, in the same shape as the [Get User](/api-reference/endpoint/users/get) response. When provided, Benji does not look the user up again before evaluating eligibility.
-</ParamField>
+<Note>
+  Do not send a user payload (`extra_data`) with this request. Benji always loads the member's tier, balance, and attributes itself, and ignores any user data sent by partner credentials.
+</Note>
+
+### Access rules
+
+- `user_id` must be the member the access token was issued for.
+- The partnership must belong to your partner.
+- The member must be linked to your program, and the link must not be blocked.
+
+A request that breaks one of these rules is refused with `403` (`forbidden_error`) and no redemption token is issued. Another member's `user_id` is this `403`, not an expired member token. To price several partnerships for the same member in one call, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). To price a whole cart, use [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility).
 
 ### Response
 
+<Note>
+  The row returns `offer_id`, `campaign_uuid`, `campaign_flow_uuid`, pricing, limits, and `redemption_token` when the offer is eligible. It does not return offer names, descriptions, or images. Those come from your Benji onboarding packet.
+</Note>
+
 <ResponseField name="campaigns_eligibility" type="array" required>
-  One entry per evaluated campaign flow (or per offer, for `REDEEM` perk flows). An empty array is returned when the partnership does not exist or has no live campaign flows that match the request.
+  One entry per evaluated campaign flow (or per offer, for `REDEEM` perk flows). An empty array is returned when the partnership has no live campaign flows that match the request.
 
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="campaign_id" type="integer" required>
-      The ID of the campaign that was evaluated.
+    <ResponseField name="campaign_uuid" type="string" required>
+      UUID of the campaign that was evaluated.
     </ResponseField>
 
-    <ResponseField name="campaign_flow_id" type="integer" required>
-      The ID of the campaign flow that was evaluated.
+    <ResponseField name="campaign_flow_uuid" type="string" required>
+      UUID of the campaign flow that was evaluated.
+    </ResponseField>
+
+    <ResponseField name="trigger_uuid" type="string">
+      UUID of the custom trigger for this flow. `trigger_type` stays an integer enum.
     </ResponseField>
 
     <ResponseField name="is_eligible" type="boolean" required>
@@ -104,7 +120,8 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
         - **OUT_OF_STOCK (10)** <br />
         - **INSUFFICIENT_FUNDS (11)** <br />
         - **REQUIRES_LOGIN (12)** <br />
-        - **USER_BLOCKED (13)**
+        - **USER_BLOCKED (13)** <br />
+        - **UPSELL_CART_CONDITION (14)** : Upsell cart condition
       </Expandable>
     </ResponseField>
 
@@ -116,16 +133,16 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
       The reward amount after multipliers and discounts are applied. For `REDEEM` perk offers this is the points the user pays.
     </ResponseField>
 
-    <ResponseField name="multiplier_id" type="integer">
-      The ID of the multiplier applied to the reward, if any.
+    <ResponseField name="multiplier_uuid" type="string">
+      UUID of the multiplier applied to the reward, if any.
     </ResponseField>
 
-    <ResponseField name="trigger_event_id" type="integer">
-      The ID of the trigger event used for the evaluation, if any.
+    <ResponseField name="trigger_event_uuid_id" type="string">
+      The UUID of the trigger event used for the evaluation, if any.
     </ResponseField>
 
-    <ResponseField name="action_partner_id" type="integer">
-      The ID of the partner that owns the eligible action.
+    <ResponseField name="action_partner_uuid" type="string">
+      UUID of the partner that owns the eligible action.
     </ResponseField>
 
     <ResponseField name="offer_id" type="string">
@@ -168,8 +185,8 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
       The number of units of this offer currently in stock. `null` when the offer has no stock limit.
     </ResponseField>
 
-    <ResponseField name="product_id" type="integer">
-      The ID of the product the offer belongs to. Only returned when the offer belongs to a product with a limit.
+    <ResponseField name="product_category_uuid" type="string">
+      UUID of the product limit category. It is not an offer id.
     </ResponseField>
 
     <ResponseField name="product_max_limit" type="integer">
@@ -188,12 +205,8 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
       The limit configuration of the product the offer belongs to. Only returned when the offer belongs to a product with a limit.
 
       <Expandable title="product limit properties">
-        <ResponseField name="product_category_id" type="integer" required>
-          The ID of the product.
-        </ResponseField>
-
-        <ResponseField name="product_name" type="string">
-          The name of the product.
+        <ResponseField name="product_category_uuid" type="string" required>
+          UUID of the product limit category. Same value as `product_category_uuid` on the eligibility row. It is not an offer id.
         </ResponseField>
 
         <ResponseField name="variant_ids" type="array" required>
@@ -242,14 +255,55 @@ curl --request POST \
   --url https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/campaigns/eligibility \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
-  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Authorization: Bearer <member-access-token>' \
   --data '{
-    "user_id": 155,
+    "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
     "campaign_type": 2,
     "transaction_context": {
-      "offer_ids": ["sku-1"]
+      "offer_ids": ["a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"]
     }
   }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/campaigns/eligibility",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+        "Authorization": "Bearer <member-access-token>",
+    },
+    json={
+        "user_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+        "campaign_type": 2,
+        "transaction_context": {
+            "offer_ids": ["a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"],
+        },
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/campaigns/eligibility",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "<your-partner-api-key>",
+      Authorization: "Bearer <member-access-token>",
+    },
+    body: JSON.stringify({
+      user_id: "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+      campaign_type: 2,
+      transaction_context: {
+        offer_ids: ["a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"],
+      },
+    }),
+  },
+);
 ```
 
 </RequestExample>
@@ -262,17 +316,18 @@ curl --request POST \
     "data": {
         "campaigns_eligibility": [
             {
-                "campaign_id": 118,
-                "campaign_flow_id": 305,
+                "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+                "campaign_flow_uuid": "8e2b6c14-0a73-4d5f-9e21-b7c3a0d4f651",
+                "trigger_uuid": "5b7d3e21-9c48-4a06-b1f7-6e0a2c8d4b35",
                 "is_eligible": true,
                 "failure_reasons": [],
                 "failure_reason_id": null,
                 "base_reward_amount": 500.0,
                 "reward_amount": 450.0,
-                "multiplier_id": null,
-                "trigger_event_id": null,
-                "action_partner_id": 61,
-                "offer_id": "sku-1",
+                "multiplier_uuid": null,
+                "trigger_event_uuid_id": null,
+                "action_partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
+                "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71",
                 "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
                 "points_price_after_discount": 450.0,
                 "coupon_valid": false,
@@ -284,8 +339,9 @@ curl --request POST \
                 "available_count": 25
             },
             {
-                "campaign_id": 118,
-                "campaign_flow_id": 306,
+                "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+                "campaign_flow_uuid": "2f9a1c88-6d40-4b7e-8a15-3c6e0d2b7f94",
+                "trigger_uuid": "5b7d3e21-9c48-4a06-b1f7-6e0a2c8d4b35",
                 "is_eligible": false,
                 "failure_reasons": [
                     "Loyalty points balance 120 is too low for cost 800"
@@ -293,10 +349,10 @@ curl --request POST \
                 "failure_reason_id": 11,
                 "base_reward_amount": 800.0,
                 "reward_amount": 800.0,
-                "multiplier_id": null,
-                "trigger_event_id": null,
-                "action_partner_id": 61,
-                "offer_id": "sku-2",
+                "multiplier_uuid": null,
+                "trigger_event_uuid_id": null,
+                "action_partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
+                "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71",
                 "redemption_token": null,
                 "points_price_after_discount": null,
                 "coupon_valid": false,
@@ -326,6 +382,13 @@ curl --request POST \
 }
 ```
 
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
 ```json 422
 {
   "code": 422,
@@ -340,8 +403,15 @@ curl --request POST \
 
 ```json 500
 {
+  "code": "unexpected_error",
+  "message": "Unexpected error."
+}
+```
+
+```json 500
+{
   "code": "user_eligibility_data_unavailable",
-  "message": "Unable to load eligibility data for user 155."
+  "message": "Unable to load eligibility data for user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58."
 }
 ```
 
@@ -350,3 +420,4 @@ curl --request POST \
 <Tip>
   Evaluating eligibility for a `REDEEM` perk offer issues a new `redemption_token` for every eligible offer. Each token is single-use and lasts 600 seconds (10 minutes). Use it with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem). Request eligibility again if a token expires or has already been consumed.
 </Tip>
+

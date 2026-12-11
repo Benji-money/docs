@@ -68,8 +68,9 @@
             "pages": [
               "connect/introduction",
               "connect/initialization",
-              "connect/methods",
-              "connect/exchange_token"
+              "connect/login",
+              "connect/exchange_token",
+              "connect/methods"
             ]
           }
         ]
@@ -106,17 +107,27 @@
             ]
           },
           {
+            "group": "Guides",
+            "pages": [
+              "guides/build-a-redemption-site"
+            ]
+          },
+          {
             "group": "Member API",
             "pages": [
               "api-reference/endpoint/users/get",
+              "api-reference/endpoint/users/products",
+              "api-reference/endpoint/users/get-cart",
               "api-reference/endpoint/users/add-cart-item",
+              "api-reference/endpoint/users/update-cart-item",
+              "api-reference/endpoint/users/delete-cart-item",
+              "api-reference/endpoint/users/cancel-cart",
               "api-reference/endpoint/users/validate-cart"
             ]
           },
           {
             "group": "Reward API",
             "pages": [
-              "api-reference/endpoint/transactions/get",
               "api-reference/endpoint/transactions/redeem",
               "api-reference/endpoint/transactions/redeem-cart-by-token"
             ]
@@ -126,8 +137,12 @@
             "pages": [
               "api-reference/endpoint/partnerships/list",
               "api-reference/endpoint/partnerships/get",
+              "api-reference/endpoint/campaigns/list",
+              "api-reference/endpoint/campaigns/get",
               "api-reference/endpoint/triggers/send",
-              "api-reference/endpoint/campaigns/eligibility"
+              "api-reference/endpoint/campaigns/eligibility",
+              "api-reference/endpoint/campaigns/bulk-eligibility",
+              "api-reference/endpoint/campaigns/cart-eligibility"
             ]
           },
           {

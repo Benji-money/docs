@@ -29,16 +29,61 @@ api: 'POST https://api-staging.withbenji.com/partnerships/{partnership_id}/trigg
 
 ### Response
 
-<ResponseField name="trigger_event_id" type="string" required>
-  The UUID of the trigger event. This is the preferred identifier for referencing the trigger event.
+<ResponseField name="trigger_event_uuid_id" type="string" required>
+  The UUID of the trigger event.
 </ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/triggers \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --data '{
+    "trigger_name": "user_signup"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/triggers",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+    },
+    json={
+        "trigger_name": "user_signup",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/triggers",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "<your-partner-api-key>",
+    },
+    body: JSON.stringify({
+      trigger_name: "user_signup",
+    }),
+  },
+);
+```
+
+</RequestExample>
 
 <ResponseExample>
 ```json 200
 {
     "code": "ok",
     "data": {
-        "trigger_event_id": "f0f8ae48-f005-471c-9a15-ec53c207218c"
+        "trigger_event_uuid_id": "f0f8ae48-f005-471c-9a15-ec53c207218c"
     }
 }
 ```

@@ -10,7 +10,9 @@ Once initialized, the Benji Connect SDK exposes the methods below. User-driven o
 
 ### open()
 
-Opens the Benji Connect UI in a modal. Call this after construction, typically from a button click or route handler.
+Opens Connect in a modal. Call this after construction, typically from a button click or route handler.
+
+For Login (`mode: 5`), `open()` mounts the sign-in button in `login.container` instead. Call it once when the page loads, not from a click. See [Login](/connect/login).
 
 ```javascript
 document.getElementById('connectBtn').addEventListener('click', async (e) => {
@@ -21,9 +23,27 @@ document.getElementById('connectBtn').addEventListener('click', async (e) => {
 });
 ```
 
+```javascript
+async function mountSignIn() {
+  if (sdk) {
+    await sdk.open();
+  }
+}
+
+mountSignIn();
+```
+
+### close()
+
+Closes the Connect modal, or removes the mounted Login sign-in button.
+
+```javascript
+sdk.close();
+```
+
 ### ping()
 
-Returns the string `'pong'`. Intended for quick debugging to verify the **Benji Connect SDK** bundle loaded; not required for production flows.
+Returns the string `'pong'`. Use it to check that the SDK bundle loaded. It is not required in production.
 
 ## Events
 
@@ -31,31 +51,30 @@ Callbacks match the `@benji-money/connect-sdk` contract. Types below are exporte
 
 ### onSuccess
 
-Fired when the Connect **flow completes successfully** (transport event `FLOW_SUCCESS`). This is the signal that the user finished link, transfer, or redeem as configured by the [connect token](/connect/create_token) ([modes](/connect/modes)).
+Fired when the flow completes successfully. This is the signal that the member finished link, transfer, redeem, or Login as configured by [Create Token](/connect/create_token) ([modes](/connect/modes)).
 
 <Expandable title="onSuccess" defaultOpen="true">
 
 **Arguments**
 
-- **`token`** (`string`) — Short-lived **exchange** token. Use it with [Exchange Token](/connect/exchange_token) to obtain access and refresh tokens for user-scoped APIs. Exchange it promptly (see the Exchange Token page for validity).
+- **`token`** (`string`) — For Connect (`1`), Transfer (`3`), and Redeem (`4`), this is the member access token. Benji Connect already exchanged it. For Login (`mode: 5`, `action` `login`), this is the short-lived exchange token. Your server must pass it to [Exchange Token](/connect/exchange_token). Login sends this token only. It does not include `user_data` or a points balance. Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes).
 - **`metadata`** — Payload aligned with `BenjiConnectOnSuccessMetadata`:
   - **`context`** — SDK context (`namespace`, `version`).
-  - **`action`** (optional) — One of `connect`, `transfer`, `redeem` (`BenjiConnectAuthAction`).
+  - **`action`** (optional) — One of `connect`, `transfer`, `redeem`, or `login`. Login is a valid action.
   - **`user_data`** (optional) — Structured user and status:
-    - **`user`**: `id`, `first_name`, `last_name`, optional `uuid`
-    - **`status`**: `status_id`, `num_of_rewards`, `reward_status`, optional `partner_status_tier_id`
+    - **`user`**: `uuid` (the member id), `first_name`, `last_name`
+    - **`status`**: `status_id`, `num_of_rewards`, `reward_status`, optional `partner_status_tier_uuid` (the same UUID [Get User](/api-reference/endpoint/users/get) returns)
     - **`extra_data`** (optional): e.g. totals, dates
-  - **`transaction_data`** (optional) — When applicable: `action`, `amount`, `trigger_event_id`, `trigger_name`
+  - **`transaction_data`** (optional) — When applicable: `action`, `amount`, `trigger_event_uuid_id`, `trigger_name`
 
 Example shape (illustrative):
 
 ```json
 {
-  "context": { "namespace": "benji-connect-sdk", "version": "1.0.0" },
+  "context": { "namespace": "benji-connect-sdk" },
   "action": "connect",
   "user_data": {
     "user": {
-      "id": 12345,
       "first_name": "Test",
       "last_name": "User",
       "uuid": "550e8400-e29b-41d4-a716-446655440000"
@@ -63,13 +82,14 @@ Example shape (illustrative):
     "status": {
       "status_id": "********4156",
       "num_of_rewards": 45000,
-      "reward_status": "Mosaic 1"
+      "reward_status": "Mosaic 1",
+      "partner_status_tier_uuid": "1a6f4c92-8e30-4d7b-9b12-c5e0a3d7f846"
     }
   },
   "transaction_data": {
-    "action": "redeem",
+    "action": "connect",
     "amount": 1000,
-    "trigger_event_id": "abc-123",
+    "trigger_event_uuid_id": "f0f8ae48-f005-471c-9a15-ec53c207218c",
     "trigger_name": "connect"
   }
 }
@@ -79,7 +99,7 @@ Example shape (illustrative):
 
 ### onExit
 
-Fired when the user leaves the Connect UI (transport event `FLOW_EXIT`). The **Benji Connect SDK** closes the modal after this callback.
+Fired when the member leaves Connect. The SDK closes the modal after this callback. The Login sign-in button stays mounted after `onExit` so the member can try again. Call `close()` to remove it.
 
 <Expandable title="onExit" defaultOpen="true">
 
@@ -100,7 +120,7 @@ Fired when the user leaves the Connect UI (transport event `FLOW_EXIT`). The **B
 
 ### onEvent
 
-Fired for mid-flow and auxiliary transport events. The first argument is **`type`** (`BenjiConnectEventType`).
+Fired for mid-flow events. The first argument is `type` (`BenjiConnectEventType`).
 
 <Expandable title="onEvent" defaultOpen="true">
 
@@ -115,24 +135,24 @@ Fired for mid-flow and auxiliary transport events. The first argument is **`type
 
 **Routing (important):**
 
-- **`FLOW_SUCCESS`** invokes **`onSuccess`** with the exchange token — not **`onEvent`**.
-- **`FLOW_EXIT`** invokes **`onExit`** — not **`onEvent`**.
-- **`ERROR`** invokes **`onError`**.
+- A successful completion calls `onSuccess` with the member access token for modes `1`, `3`, and `4`, or the exchange token for Login (`mode: 5`). It does not call `onEvent`.
+- Leaving Connect calls `onExit`, not `onEvent`.
+- An error calls `onError`.
 
-**Practical distinction:** Implement **`onSuccess`** for “flow completed + exchange token.” Use **`onEvent`** when you need mid-flow **`AUTH_SUCCESS`** or generic **`EVENT`** data before completion.
+**Practical distinction:** Implement `onSuccess` for a completed flow. For Login, exchange its first argument. For the other modes, that argument is already the member access token. Use `onEvent` for mid-flow `AUTH_SUCCESS` or generic `EVENT` data before completion.
 
 </Expandable>
 
 ### onError
 
-Fired when an error occurs in the Connect flow (`ERROR` transport event).
+Fired when an error occurs in the Connect flow.
 
 <Expandable title="onError" defaultOpen="true">
 
 **Arguments**
 
 - **`error`** — Typically an `Error` instance or platform-specific error information.
-- **`error_id`** — Identifier for support correlation when applicable.
+- **`error_id`** (`string`) — Support identifier. Values are string placeholders: `'500'`, or `'400'` if the Login popup is blocked.
 - **`metadata`** — Additional context; includes **`context`** where provided.
 
 Documented error names include:

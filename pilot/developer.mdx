@@ -4,7 +4,7 @@ icon: "display-code"
 description: "Manage API authentication, webhook subscriptions, and platform integrations"
 ---
 
-The Developer Settings page provides tools for integrating with the Benji Platform programmatically. You can generate API keys for authentication, configure webhook endpoints to receive real-time updates, manage IP whitelisting, and connect to pre-built integrations.
+The Developer page has four tabs: API Tokens, Webhooks, Integrations, and IP Whitelisting. It does not show partner, campaign, or partnership IDs.
 
 ![Developer](/images/Developer.png)
 
@@ -24,7 +24,9 @@ Each API key displays:
 - **Key Value**: The API key value (masked for security)
 - **Actions**:
   - **Edit**: Modify the key name
-  - **Delete**: Remove the API key (this will invalidate it immediately)
+  - **Delete**: Remove the API key. Requests with the key are refused within a few minutes.
+
+**Rotating a key**: API keys do not need to be refreshed. To rotate one, add a second key, move your servers to it, then delete the old key.
 
 **Important**: Store your API keys securely when first generated. They provide access to your Benji Platform account and should never be shared publicly or committed to version control. If you delete a key, update any applications using it immediately to prevent authentication failures. After creating keys, they can be used with the [Benji API](/api-reference/authentication).
 
@@ -49,23 +51,21 @@ Each webhook displays:
 - **Entity Type**: The type of entity (User or Transaction)
 - **Event Name**: The specific event being monitored
 - **Status**: Whether the webhook is active or inactive
-- **Salt**: The authentication salt used for webhook [signature verification](/api-reference/webhooks/overview#webhook-authentication)
+- **Salt**: The authentication salt used for webhook [signature verification](/api-reference/webhooks/overview#delivery-retries-and-signatures)
 - **Actions**: Edit webhook configuration, delete the webhook, or send a test webhook
 
 **Entity Types and Events**
 
 - **USER**: user\_partner\_authentication_created
-- **TRANSACTION**: transaction\_authenticated, reward_transaction_created, reward_transaction_status_changed
+- **TRANSACTION**: transaction\_authenticated, reward_transaction_created, reward_transaction_status_changed, reward\_transaction\_fraud\_alert
 
 For detailed information about webhook authentication and payload formats, click the info icon next to the Add Webhook button.
 
-### IP Whitelist
+### IP Whitelisting
 
-The IP Whitelist tab allows you to request that specific IP addresses be whitelisted for your Benji Platform integration. This is typically used to restrict API access to known server IPs and improve the security of your integration.
+Request an allowlist from **Developer > IP Whitelisting** in Pilot, or contact Benji.
 
-**Requesting an IP Whitelist**
-
-Click the Add IP button and enter the IP address you want to whitelist. Once submitted, the request is sent to the Benji team for review. You will be notified once the IP has been approved and added.
+Once an allowlist is applied to a key, the gateway refuses requests that use that key from any other IP address with a `403` error. If your servers' outbound IP addresses change, request the new addresses before you switch.
 
 ### Integrations
 

@@ -1,30 +1,33 @@
 ---
-title: "Create a token to initialize the Benji Connect SDK"
+title: "Create a Connect token"
 description: "Create a token to initialize an instance of the Benji Connect SDK or Benji Hosted Connect."
 sidebarTitle: "Create Token"
 api: "POST https://api-staging.withbenji.com/auth/connect"
 ---
 
-<Note>
-  The `x-api-key` header value to be used on this API is your **partner API
-  key**, which can be generated through the [Developer](/pilot/developer) page
-  in Pilot.
-</Note>
+## Before you call
 
-<Note>
-  The Connect Token API resolves **merchant** and **partner** from
-  **`partnership_id`**.
-</Note>
+- Send your partner API key in `x-api-key`. Keys are on the [Developer](/pilot/developer) page in Pilot.
+- Connect (`1`), Transfer (`3`), and Redeem (`4`) use `partnership_id`. Login (`5`) ignores `partnership_id` and uses `partner_id`, your partner UUID.
+- Pass `mode` here (`1`, `3`, `4`, or `5`). On `ConnectSDK`, omit `mode` for Connect, Transfer, and Redeem. Pass `mode: 5` only for Login.
+- Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes). There is no refresh endpoint. When the member access token expires, or a member endpoint returns `401`, send the member through Connect again.
 
 ### Request body
 
-<ParamField body="partnership_id" type="string" required>
-  The unique identifier of the partnership on the Benji Platform.
+<ParamField body="partnership_id" type="string">
+  The UUID of the partnership. Required unless `mode` is Login (`5`). A missing
+  or invalid value returns `422`. Login ignores this field and uses `partner_id`.
 </ParamField>
 
 <ParamField body="mode" type="number" required>
-  The connection mode for the SDK (Connect = 1, Transfer = 3, and Redeem = 4).
-  See [Connect modes](/connect/modes).
+  Connect = `1`, Transfer = `3`, Redeem = `4`, Login = `5`. Pass this on Create Token. On `ConnectSDK`, omit `mode` except for Login, where you pass `mode: 5`. See [modes](/connect/modes).
+</ParamField>
+
+<ParamField body="partner_id" type="string">
+  The partner UUID. Required when `mode` is Login (`5`), and it must be your
+  own partner: a Login token for another partner is refused with `403`. Benji
+  gives you this UUID during onboarding. If you have at least one partnership,
+  you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list).
 </ParamField>
 
 <ParamField body="display_name" type="string">
@@ -63,7 +66,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   <Accordion title="Minimal request (Connect mode)">
 ```json
 {
-    "partnership_id": 49,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "mode": 1,
     "display_name": "Reward Cookies"
 }
@@ -73,7 +76,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   <Accordion title="With user_external_id">
 ```json
 {
-    "partnership_id": 49,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "mode": 1,
     "display_name": "Reward Cookies",
     "user_external_id": "user-1234"
@@ -84,7 +87,7 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   <Accordion title="Transfer mode (mode 3) with custom_attributes">
 ```json
 {
-    "partnership_id": 49,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "mode": 3,
     "display_name": "Reward Cookies",
     "custom_attributes": {
@@ -103,9 +106,18 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
   <Accordion title="Redeem mode (mode 4)">
 ```json
 {
-    "partnership_id": 49,
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "mode": 4,
     "display_name": "Reward Cookies"
+}
+```
+  </Accordion>
+
+  <Accordion title="Login (mode 5)">
+```json
+{
+    "mode": 5,
+    "partner_id": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90"
 }
 ```
   </Accordion>
@@ -113,15 +125,66 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 
 ### Return values
 
+These fields are on `data` in the `200` body (`{ "code": "ok", "data": { ... } }`).
+
 <ResponseField name="token" type="string" required>
-  The connect token to pass when [initializing the Benji Connect
-  SDK](/connect/initialization) or as `connect_token` on the [**Benji Hosted
-  Connect**](/connect/hosted/introduction) URL.
+  The Connect token. Pass it when [initializing the SDK](/connect/initialization).
 </ResponseField>
 
 <ResponseField name="connect_url" type="string">
-  Base URL for **Benji Hosted Connect** for this partnership. Append `?connect_token=<token>` (and optional query parameters) to send users into **Benji Hosted Connect**. May be empty if **Benji Hosted Connect** URLs are not enabled for your account.
+  - Login (`mode` 5): your partner's sign-in URL. Pass it to the SDK as `tokenData.partnerAuthLink`.
+  - Other modes: the Hosted Connect base URL. It may be empty if Hosted Connect is not enabled. Append `?connect_token=<token>` (and optional query parameters) to open [Hosted Connect](/connect/hosted/introduction).
 </ResponseField>
+
+Create Token returns only `token` and `connect_url`. `auth_type` is not in this response. Pass it to the SDK as described on [Login](/connect/login).
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/auth/connect \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --data '{
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+    "mode": 1,
+    "display_name": "Reward Cookies"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/auth/connect",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+    },
+    json={
+        "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+        "mode": 1,
+        "display_name": "Reward Cookies",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch("https://api-staging.withbenji.com/auth/connect", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-api-key": "<your-partner-api-key>",
+  },
+  body: JSON.stringify({
+    partnership_id: "550e8400-e29b-41d4-a716-446655440000",
+    mode: 1,
+    display_name: "Reward Cookies",
+  }),
+});
+```
+
+</RequestExample>
 
 <ResponseExample>
 ```json 200
@@ -136,14 +199,14 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 
 ```json 401
 {
-  "error": "unauthorized_partner",
+  "code": "unauthorized_partner",
   "message": "Invalid key, or key is not authorized to make this call"
 }
 ```
 
 ```json 500
 {
-  "error": "unexpected_error",
+  "code": "unexpected_error",
   "message": "An unexpected error has occurred"
 }
 ```

@@ -1,0 +1,102 @@
+---
+title: "Login (sign-in button)"
+description: "Mount the Benji sign-in button with the Connect SDK so a member can sign in and your server can exchange a member token."
+sidebarTitle: "Login"
+---
+
+Login (`mode: 5`) is SDK-only. Hosted Connect does not support it. Your server creates a Login token, the page mounts a Benji sign-in button, and the member's click opens their loyalty program's sign-in in a new tab. After `onSuccess`, exchange the token for a member access token. See the [redemption site guide](/guides/build-a-redemption-site).
+
+## Prerequisites
+
+- Install `@benji-money/connect-sdk@1.1.4-beta.14` with npm and a bundler. `1.1.3` stays on "Loading sign-in…" in Login mode. See [Initialization](/connect/initialization).
+- Create the token with [Create Token](/connect/create_token): `mode: 5` and your partner UUID in `partner_id`. You can only create Login tokens for your own partner.
+- Pass `login.container`, an element that exists when `open()` runs. Give it a size.
+- Benji must register every site origin that shows Connect, for sandbox and for production, during onboarding. Send the scheme, host, and port. Sandbox does not accept `localhost` origins. An unregistered origin makes sign-in hang at loading with no error, and no SDK callback fires.
+
+## auth_type
+
+`auth_type` is a top-level SDK option. It is not a field on the Create Token response. Benji gives you the value during onboarding. Omit it when there is no auth config.
+
+| Value | Name | What the member sees with `mode: 5` |
+| ----- | ---- | ----------------------------------- |
+| `0` | DUMMY | A modal that stays on "Loading sign-in…" for a real partner |
+| `1` | CUSTOM | The Benji sign-in button in `login.container` |
+| `2` | OKTA_OAUTH | The Benji sign-in button in `login.container` |
+| `3` | SQUARE_LOYALTY | The Benji sign-in button in `login.container` |
+| `4` | PARTNER_OTP | The Benji sign-in button in `login.container` |
+| `5` | PARTNER_ID | The Benji sign-in button in `login.container` |
+| `6` | OAUTH_PKCE | The Benji sign-in button in `login.container` |
+
+| You pass | What the member sees |
+| --- | --- |
+| `mode: 5`, `auth_type` `1`–`6`, `login.container` | The Benji sign-in button in your container |
+| `mode: 5` without `auth_type`, or `auth_type: 0` (`DUMMY`) | A modal that stays on "Loading sign-in…" for a real partner |
+
+## Mount the button
+
+Call `open()` once when the page loads, not from your own button. The click has to happen inside the Benji button for the browser to allow the new tab. See [`open()`](/connect/methods#open).
+
+```html
+<div id="benji-login" style="width: 240px; height: 48px"></div>
+```
+
+```typescript
+import { BenjiConnectMode, ConnectSDK } from "@benji-money/connect-sdk";
+
+const BENJI_AUTH_TYPE = 6; // OAUTH_PKCE. Integer 0 through 6 from onboarding. Not a Create Token response field.
+
+export async function mountSignIn() {
+  const mint = await fetch("/api/auth/connect-token", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "x-csrf-token": readCsrfCookie() },
+  }).then((r) => r.json());
+
+  const sdk = new ConnectSDK({
+    environment: "sandbox",
+    token: mint.token,
+    mode: BenjiConnectMode.LOGIN,
+    auth_type: BENJI_AUTH_TYPE,
+    login: { container: "#benji-login", buttonText: "Sign in" },
+    tokenData: {
+      partnerAuthLink: mint.connect_url,
+    },
+    onLoginDisplayed: () => { /* hide your loading state; keep your own timeout */ },
+    onSuccess: async (exchangeToken) => {
+      await fetch("/api/auth/exchange", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "x-csrf-token": readCsrfCookie() },
+        body: JSON.stringify({ exchange_token: exchangeToken }),
+      });
+    },
+    onExit: () => { /* member closed the sign-in tab: the button stays for a retry */ },
+  });
+  await sdk.open();
+}
+
+mountSignIn();
+```
+
+With the script tag instead of npm, pass `mode: 5`. The script build does not define `BenjiConnectMode`.
+
+## login options
+
+- `container` (`HTMLElement` or CSS selector): required when `auth_type` is not `DUMMY` (`0`). The SDK mounts the button iframe inside it and fills it at 100% width and height. Give it a size.
+- `windowTarget` (`"tab"` or `"popup"`): where the partner sign-in opens. Defaults to `"tab"`.
+- `buttonText` (`string`): button label. Defaults to `Login`.
+- `buttonTheme` (`object`): CSS values for the button.
+
+## tokenData
+
+- `partnerAuthLink` (`string`): the `connect_url` from [Create Token](/connect/create_token). For Login, that URL is your loyalty program's sign-in link.
+- `configToken` (`string`, optional): the OAuth `state` for the sign-in.
+
+## Callbacks
+
+- `onLoginDisplayed`: the button is visible. Use it to hide a placeholder. Keep your own loading timeout. Do not rely on this callback alone.
+- `onLoginClicked`: the member pressed the button, before the sign-in tab opens.
+- `onLoginHover`: the pointer or keyboard focus entered the button.
+- `onExit`: the member closed the sign-in tab. The button stays mounted so they can try again. Call [`close()`](/connect/methods#close) to remove it.
+- `onSuccess`: the flow completed. The SDK removes the button. For Login, the first argument is the short-lived exchange token, not a member access token. It does not include `user_data` or a points balance. Exchange it with [Exchange Token](/connect/exchange_token). Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes).
+- `onError`: the second argument is `error_id`, a string placeholder (`'500'`, or `'400'` if the Login popup is blocked).

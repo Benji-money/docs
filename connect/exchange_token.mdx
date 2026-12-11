@@ -1,72 +1,118 @@
 ---
-title: 'Exchange the Connect Token'
-description: 'Exchange the short-lived token returned from the Benji Connect SDK to a long-lived access token and refresh token using the Benji Platform API'
+title: 'Exchange Token'
+description: 'Exchange the token returned by SDK Login (mode 5) for a member access token.'
 sidebarTitle: "Exchange Token"
-api: 'POST https://authservice-staging.withbenji.com/access/token/exchange'
+api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 ---
 
-<Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
+<Note>
+  SDK Login (`mode: 5`) only. Call this from your server with your partner API key. It does not take a member access token: it returns one. For Connect (`1`), Transfer (`3`), and Redeem (`4`), do not call this endpoint. `onSuccess` already gives you the member access token. Partner API keys are on the [Developer](/pilot/developer) page in Pilot. Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes).
+</Note>
 
-<ParamField body="exchange_token" type="string" required>
-  The **string token** passed as the first argument to your **`onSuccess`** callback after a successful Connect flow ([Methods & Events](/connect/methods#onsuccess)). This is the exchange token produced when the transport layer completes with **`FLOW_SUCCESS`** — pass it here, not the raw connect token used to initialize the **Benji Connect SDK**.
+<ParamField header="x-api-key" type="string" required>
+  Your partner API key.
 </ParamField>
 
+<ParamField body="exchange_token" type="string" required>
+  The exchange token from SDK Login `onSuccess` ([Methods](/connect/methods#onsuccess)). For Login, that first argument is the short-lived exchange token. Pass it here, not the connect token from [Create Token](/connect/create_token).
+</ParamField>
+
+### Rules
+
+- **Single use.** An exchange token can be exchanged once. A second exchange of the same token fails, including when two requests race.
+- **Bound to your program.** The exchange token is issued for the partner the member signed in through. It can only be exchanged with an API key that belongs to that partner. An exchange with another partner's key fails, and the token is used up.
+- **Short-lived.** Exchange the token as soon as your server receives it from `onSuccess`.
 
 ### Return values
-<ResponseField name="user_id" type="integer" required>
-  The Benji Platform ID associated with the user.
+
+These fields are on `data` in the `200` body (`{ "code": "ok", "data": { ... } }`).
+
+<ResponseField name="user_uuid" type="string" required>
+  The member's UUID. Use `user_uuid` on member endpoints.
 </ResponseField>
-<ResponseField name="merchant_id" type="integer" required>
-  Your system ID as specified on the Benji Platform.
+<ResponseField name="merchant_uuid" type="string" required>
+  UUID of the merchant.
 </ResponseField>
 <ResponseField name="token_data" type="object" required>
-An object representing the access_token, refresh_token to use when using the Benji Platform APIs as well as the access token expiry date. Once an access token expires, you can use the refresh token to obtain a new access token silently without requiring the user to authenticate again.
+An object holding the member access token and its expiry.
     <Expandable title="properties" defaultOpen="true">
-        <ResponseField name="access_token" type="string" required>Access Token to use when making user-oriented requests to the Benji Platform APIs </ResponseField>
-        <ResponseField name="refresh_token" type="string" required>Refresh Token to [use](/api-reference/endpoint/authentication/refresh) in order to silently obtain a new access token when it expires </ResponseField>
-        <ResponseField name="access_token_expires_at" type="string" required>A string representing a datetime of when this access token will expire </ResponseField>
+        <ResponseField name="access_token" type="string" required>The member access token. Send it as `Authorization: Bearer <access_token>`, together with your `x-api-key`, on [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token). Store it on your server only.</ResponseField>
+        <ResponseField name="refresh_token" type="string">Returned but unused; ignore it. There is no refresh route. When the access token expires, the member gets a new one by signing in through Connect and exchanging again.</ResponseField>
+        <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires, in ISO 8601 UTC with microseconds. See [Token lifetimes](/connect/overview#token-lifetimes). On Sandbox this field currently reports 30 minutes, while the Sandbox JWT itself is long-lived. In Production the member access token lasts 14 days. There is no refresh endpoint. When it expires, send the member through Connect again.</ResponseField>
     </Expandable>
 </ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/access/token/exchange \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --data '{
+    "exchange_token": "b7e1c4a0-2d58-4f6b-9a13-0c5d8e2f4a67"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/access/token/exchange",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+    },
+    json={
+        "exchange_token": "b7e1c4a0-2d58-4f6b-9a13-0c5d8e2f4a67",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/access/token/exchange",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "<your-partner-api-key>",
+    },
+    body: JSON.stringify({
+      exchange_token: "b7e1c4a0-2d58-4f6b-9a13-0c5d8e2f4a67",
+    }),
+  },
+);
+```
+
+</RequestExample>
 
 <ResponseExample>
 ```json 200
 {
     "code": "ok",
     "data": {
-        "user_id": 1,
-        "merchant_id": 1,
+        "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+        "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
         "token_data": {
-            "access_token": "0c371a1c-aa81-11ef-b28c-0a58a9feac02",
-            "refresh_token": "05tghegts-aa81-sgte-hgte-u8nhgbvgtio",
-            "access_token_expires_at": "Tue, 22 Oct 2024 21:57:02 GMT"
+            "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "refresh_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "access_token_expires_at": "2026-12-10T23:47:12.123456+00:00"
         }
     }
 }
 ```
 
-```json 401
+```json 400
 {
-  "error": "invalid_exchange_token",
+  "code": "invalid_exchange_token_error",
   "message": "Invalid exchange token"
-}
-```
-
-```json 401
-{
-  "error": "expired_exchange_token",
-  "message": "The exchange token has expired"
 }
 ```
 </ResponseExample>
 
-<Tip>Access tokens are typically valid for 90 days. You can refresh an access token either before it expires proactively, or after calling an API and getting an expired_token 401 status code.</Tip>
-<Warning>Call the Exchange Token API soon after **`onSuccess`**. The exchange token is valid for **15 minutes** after the successful callback.</Warning>
+<Warning>
+  A token that is unknown, expired, already exchanged, or issued for another partner returns `400` with `code` `invalid_exchange_token_error`. The token cannot be used again. Send the member through Connect to get a new one. A missing or invalid API key returns `401`.
+</Warning>
 
-See also [Methods & Events](/connect/methods#onsuccess) in the **Benji Connect SDK** docs for the shape of **`onSuccess`** metadata alongside the token.
-
-
-
-
-
-
-
+See also [Methods & Events](/connect/methods#onsuccess) for the shape of `onSuccess` metadata alongside the token, and [API Authentication](/api-reference/authentication) for how the member access token is used.

@@ -2,20 +2,26 @@
 title: 'Get Campaign'
 description: 'Endpoint to retrieve campaign basic data'
 sidebarTitle: 'Get Campaign'
-api: 'GET https://campaignservice-staging.withbenji.com/campaigns/{id}'
+api: 'GET https://api-staging.withbenji.com/campaigns/{id}'
 ---
 
-<Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
+<Note>
+  Send the partner API key in the `x-api-key` header. A member access token is not required. A member token is refused.
+</Note>
 
-<ParamField path="id" type="integer" required>
-  The Benji Platform ID of the campaign
+<ParamField path="id" type="string" required>
+  The campaign UUID from [List Campaigns](/api-reference/endpoint/campaigns/list).
+</ParamField>
+
+<ParamField query="include" type="string">
+  `flows` returns `campaign_flows`. Each flow includes `display_name` and `actions[].extra_data.perk_id` (and optional `perk_name`). In Pilot, `perk_id` is the partner API `offer_id`, a UUID string. It is not `campaign_flow_id`. Flows do not include `image_url`. Offer names, descriptions, and images come from your Benji onboarding packet.
 </ParamField>
 
 ### Return values
 <ResponseField name="campaign" type="object" >
   A campaign object property
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="id" type="integer">Benji Platform campaign identifier</ResponseField>
+    <ResponseField name="campaign_uuid" type="string">UUID of the campaign.</ResponseField>
     <ResponseField name="name" type="string">The campaign display name as configured on the Benji Platform</ResponseField>
     <ResponseField name="description" type="string">The campaign's description as configured on the Benji platform</ResponseField>
     <ResponseField name="campaign_logo" type="string">URL of a marketing logo associated with the campaign</ResponseField>
@@ -24,7 +30,8 @@ api: 'GET https://campaignservice-staging.withbenji.com/campaigns/{id}'
         <Expandable title="possible campaign type values" type="enum">
             - **EARN (1)** : Indicating an earn rewards campaign type <br/>
             - **REDEEM (2)** : Indicating a redeem rewards campaign type  <br/>
-            - **CONNECT_ONLY (3)** : Indicating a status sharing campaign with no ability to earn or redeem rewards
+            - **CONNECT_ONLY (3)** : Indicating a status sharing campaign with no ability to earn or redeem rewards <br/>
+            - **TRANSFER (4)** : Campaigns that transfer points between programs
         </Expandable>
     </ResponseField>
     <ResponseField name="trigger_type" type="integer">
@@ -36,8 +43,8 @@ api: 'GET https://campaignservice-staging.withbenji.com/campaigns/{id}'
             - **CUSTOM (4)** : Indicating a campaign triggered by a custom action
         </Expandable>
     </ResponseField>
-    <ResponseField name="merchant_id" type="integer">The ID of the merchant partner associated with this campaign in the Benji Platform</ResponseField>
-    <ResponseField name="partner_id" type="integer">The ID of the partner associated with this campaign in the Benji Platform</ResponseField>
+    <ResponseField name="merchant_uuid" type="string">UUID of the merchant associated with this campaign.</ResponseField>
+    <ResponseField name="partner_uuid" type="string">The UUID of the partner associated with this campaign in the Benji Platform</ResponseField>
     <ResponseField name="base_reward" type="integer">The base reward conversion rate for earn and redeem type campaigns</ResponseField>
     <ResponseField name="start_date" type="datetime">The date this campaign will go live</ResponseField>
     <ResponseField name="end_date" type="datetime">The date this campaign will end</ResponseField>
@@ -45,6 +52,38 @@ api: 'GET https://campaignservice-staging.withbenji.com/campaigns/{id}'
     <ResponseField name="is_active" type="integer">Integer indicating if this campaign has been activated, 1 specifying active and 0 specifying not active</ResponseField>
   </Expandable>
 </ResponseField>
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url 'https://api-staging.withbenji.com/campaigns/7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a?include=flows' \
+  --header 'x-api-key: <your-partner-api-key>'
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api-staging.withbenji.com/campaigns/7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+    params={"include": "flows"},
+    headers={"x-api-key": "<your-partner-api-key>"},
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/campaigns/7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a?include=flows",
+  {
+    method: "GET",
+    headers: {
+      "x-api-key": "<your-partner-api-key>",
+    },
+  },
+);
+```
+
+</RequestExample>
 
 <ResponseExample>
 ```json 200
@@ -55,16 +94,13 @@ api: 'GET https://campaignservice-staging.withbenji.com/campaigns/{id}'
             "base_reward": 1,
             "campaign_logo": "testcampaign.png",
             "campaign_type": 1,
-            "created_date": "2024-11-20T00:30:57.256493+00:00",
             "description": "This is a test campaign",
             "end_date": null,
-            "id": 1,
+            "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
             "is_active": 1,
-            "is_deleted": 0,
-            "merchant_id": 1,
+            "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
             "name": "Test Campaign",
-            "owner_id": 5,
-            "partner_id": 3,
+            "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "start_date": "2024-11-14T03:18:06+00:00",
             "total_rewards": 100,
             "trigger_type": 1
@@ -73,29 +109,31 @@ api: 'GET https://campaignservice-staging.withbenji.com/campaigns/{id}'
 }
 ```
 
-```json 400
-{
-  "error": "invalid_token",
-  "message": "Invalid token"
-}
-```
-
 ```json 401
 {
-  "error": "unauthorized_request",
-  "message": "Token is not authorized to make this request"
+  "code": "unauthorized_error",
+  "message": "Unauthorized."
 }
 ```
 
-```json 404
+```json 403
 {
-  "error": "campaign_does_not_exist",
-  "message": "The campaign does not exist"
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
+```json 200
+{
+  "code": "ok",
+  "data": {
+    "campaign": null
+  }
 }
 ```
 </ResponseExample>
 
-<Tip>Note that you will only receive data that you as a loyalty partner or merchant partner are allowed to see based on the permissions in the access token you provide to the API.</Tip>
+<Tip>You only receive campaigns that belong to your partner.</Tip>
 
 
 

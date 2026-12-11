@@ -54,6 +54,31 @@ curl --request DELETE \
   --header 'Authorization: Bearer <member-access-token>'
 ```
 
+```python Python
+import requests
+
+response = requests.delete(
+    "https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/items/0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
+    headers={
+        "x-api-key": "<your-partner-api-key>",
+        "Authorization": "Bearer <member-access-token>",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/items/0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
+  {
+    method: "DELETE",
+    headers: {
+      "x-api-key": "<your-partner-api-key>",
+      Authorization: "Bearer <member-access-token>",
+    },
+  },
+);
+```
+
 </RequestExample>
 
 <ResponseExample>

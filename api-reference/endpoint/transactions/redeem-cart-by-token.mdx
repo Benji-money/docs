@@ -98,6 +98,43 @@ curl --request POST \
   }'
 ```
 
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/transactions/redeem_cart_by_token",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+        "Authorization": "Bearer <member-access-token>",
+        "X-Fingerprint-Visitor-Id": "<fingerprint-visitor-id>",
+        "X-Fingerprint-Event-Id": "<fingerprint-event-id>",
+    },
+    json={
+        "cart_redemption_token": "8c2d7a14-5e0b-4b7f-a1d9-3e6f0c9b2a58",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/transactions/redeem_cart_by_token",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "<your-partner-api-key>",
+      Authorization: "Bearer <member-access-token>",
+      "X-Fingerprint-Visitor-Id": "<fingerprint-visitor-id>",
+      "X-Fingerprint-Event-Id": "<fingerprint-event-id>",
+    },
+    body: JSON.stringify({
+      cart_redemption_token: "8c2d7a14-5e0b-4b7f-a1d9-3e6f0c9b2a58",
+    }),
+  },
+);
+```
+
 </RequestExample>
 
 <ResponseExample>

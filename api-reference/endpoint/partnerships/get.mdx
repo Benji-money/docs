@@ -125,6 +125,28 @@ curl --request GET \
   --header 'x-api-key: <your-partner-api-key>'
 ```
 
+```python Python
+import requests
+
+response = requests.get(
+    "https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000",
+    params={"include": "inactive,campaigns"},
+    headers={"x-api-key": "<your-partner-api-key>"},
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000?include=inactive,campaigns",
+  {
+    method: "GET",
+    headers: {
+      "x-api-key": "<your-partner-api-key>",
+    },
+  },
+);
+```
+
 </RequestExample>
 
 <ResponseExample>

@@ -51,6 +51,8 @@ The rule that drives the whole design: **the browser never holds a Benji credent
 
 Every Benji call goes through one helper that adds your API key, and the member token when the call is for a member, so no route handler builds headers by hand.
 
+<CodeGroup>
+
 ```typescript server/benji.ts
 const BENJI_API = process.env.BENJI_API_URL!; // https://api-staging.withbenji.com
 const PARTNER_API_KEY = process.env.BENJI_PARTNER_API_KEY!; // from your secret store
@@ -89,11 +91,64 @@ export async function benji<T>(
 }
 ```
 
+```python server/benji.py
+import os
+from typing import Any
+
+import requests
+
+BENJI_API = os.environ["BENJI_API_URL"]  # https://api-staging.withbenji.com
+PARTNER_API_KEY = os.environ["BENJI_PARTNER_API_KEY"]  # from your secret store
+
+
+class BenjiError(Exception):
+    def __init__(self, status: int, body: Any):
+        self.status = status
+        self.body = body
+        message = body.get("message") if isinstance(body, dict) else None
+        super().__init__(message or f"Benji API error {status}")
+
+
+def benji(
+    path: str,
+    method: str = "GET",
+    body: Any = None,
+    member_token: str | None = None,  # required for member endpoints
+    headers: dict[str, str] | None = None,
+) -> Any:
+    request_headers = {
+        "Content-Type": "application/json",
+        "x-api-key": PARTNER_API_KEY,
+    }
+    if member_token:
+        request_headers["Authorization"] = f"Bearer {member_token}"
+    if headers:
+        request_headers.update(headers)
+    response = requests.request(
+        method,
+        f"{BENJI_API}{path}",
+        headers=request_headers,
+        json=None if body is None else body,
+        timeout=30,
+    )
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = None
+    if not response.ok:
+        raise BenjiError(response.status_code, payload)
+    return payload.get("data") if isinstance(payload, dict) else None
+```
+
+</CodeGroup>
+
 ## Step 2: sign the member in with Benji Connect
 
 Members sign in with their loyalty program through Benji Connect in **Login** mode (`mode: 5`). Your server creates the Connect token, the browser opens Connect, and your server exchanges the result for a member access token.
 
 **2a. Your server creates a Login Connect token.** See [Create Connect Token](/connect/create_token). Login `partner_id` is the partner UUID. On Sandbox the connect token lasts 30 minutes. This site route is `POST`, and it checks the CSRF header used on other state-changing routes.
+
+<CodeGroup>
 
 ```typescript server/routes/connect-token.ts
 export async function createLoginConnectToken() {
@@ -104,6 +159,21 @@ export async function createLoginConnectToken() {
   return { token: data.token, connect_url: data.connect_url };
 }
 ```
+
+```python server/routes/connect_token.py
+import os
+
+
+def create_login_connect_token():
+    body = {"mode": 5}
+    partner_uuid = os.environ.get("BENJI_PARTNER_UUID")
+    if partner_uuid is not None:
+        body["partner_id"] = partner_uuid
+    data = benji("/auth/connect", method="POST", body=body)
+    return {"token": data["token"], "connect_url": data["connect_url"]}
+```
+
+</CodeGroup>
 
 Rate-limit the public Connect-token route. Anonymous visitors call it.
 
@@ -149,6 +219,8 @@ export async function signIn() {
 
 **2c. Your server exchanges the token and creates a session.** See [Exchange Token](/connect/exchange_token). Exchange tokens are single-use and short-lived, so exchange immediately and never retry the same token.
 
+<CodeGroup>
+
 ```typescript server/routes/exchange.ts
 type ExchangeResult = {
   user_uuid: string;
@@ -174,6 +246,41 @@ export async function exchange(exchangeToken: string, res: Response) {
 }
 ```
 
+```python server/routes/exchange.py
+import uuid
+
+
+def exchange(exchange_token: str, response):
+    result = benji(
+        "/access/token/exchange",
+        method="POST",
+        body={"exchange_token": exchange_token},
+    )
+
+    session_id = str(uuid.uuid4())
+    sessions.set(
+        session_id,
+        {
+            "memberUuid": result["user_uuid"],  # the member's user_uuid from Exchange Token
+            "memberToken": result["token_data"]["access_token"],
+            "expiresAt": result["token_data"]["access_token_expires_at"],
+        },
+    )
+
+    # httpOnly: the browser can send the cookie but cannot read it.
+    set_cookie(
+        response,
+        "__Host-session",
+        session_id,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        path="/",
+    )
+```
+
+</CodeGroup>
+
 From here on, member endpoints read `memberUuid` and `memberToken` from the session. Get User needs only `memberUuid` and your API key. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token on member endpoints, but your site should not let one member's page ask about another member in the first place.
 
 On Sandbox, the exchange token lasts 30 minutes and is single use, and the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. Track `expiresAt` on the session, and treat the member as signed out once that time has passed. There is no refresh endpoint. When the member token expires, or a member endpoint returns `401`, clear the session and send the member through Connect again: create a Login token, open the SDK, and exchange the new `exchange_token`.
@@ -184,7 +291,9 @@ On Sandbox, the exchange token lasts 30 minutes and is single use, and the membe
 
 Exchange returns the member's `user_uuid`, `merchant_uuid`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send the partner API key in the `x-api-key` header. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Read `total_rewards` on the returned row. Get User does not return `partner_id` on that object. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
 
-```typescript
+<CodeGroup>
+
+```typescript TypeScript
 const user = await benji<{ user: { partner_status_tiers: {
   user_uuid: string;
   total_rewards: number;
@@ -196,17 +305,34 @@ const user = await benji<{ user: { partner_status_tiers: {
 const balance = user.user.partner_status_tiers[0];
 ```
 
+```python Python
+user = benji(f"/users/{session['memberUuid']}?include=partner_status_tiers")  # the member's user_uuid; x-api-key only
+balance = user["user"]["partner_status_tiers"][0]
+```
+
+</CodeGroup>
+
 ## Step 3: list the offers
 
 **Partnerships.** [List Partnerships](/api-reference/endpoint/partnerships/list) and [Get Partnership](/api-reference/endpoint/partnerships/get) are general endpoints: they need only your API key, so you can cache them and use them for signed-out pages too.
 
-```typescript
+<CodeGroup>
+
+```typescript TypeScript
 const partnerships = await benji<{ partnerships: Partnership[] }>("/partnerships");
 ```
 
+```python Python
+partnerships = benji("/partnerships")
+```
+
+</CodeGroup>
+
 **Prices and availability for the signed-in member.** Eligibility is per member, so it needs the member token. `user_id`, `partnership_id`, and `partnership_ids` on these calls are UUID strings: the member's `user_uuid` from Exchange Token and the partnership `partnership_uuid` from List Partnerships (for example `550e8400-e29b-41d4-a716-446655440000`). `{partner_id}` on [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) and on the cart routes is the partner UUID. Benji gives you that UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list). For a page that shows several partnerships, use [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility) (up to 10 partnerships per call) instead of one call per partnership:
 
-```typescript
+<CodeGroup>
+
+```typescript TypeScript
 const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligibility/bulk", {
   method: "POST",
   memberToken: session.memberToken,
@@ -214,9 +340,26 @@ const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligi
 });
 ```
 
+```python Python
+rows = benji(
+    "/partnerships/eligibility/bulk",
+    method="POST",
+    member_token=session["memberToken"],
+    body={
+        "user_id": session["memberUuid"],
+        "partnership_ids": partnership_uuids[:10],
+        "campaign_type": 2,
+    },
+)["partnerships"]
+```
+
+</CodeGroup>
+
 For a product page, call [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) for one partnership with the offers on the page in `transaction_context.offer_ids`:
 
-```typescript
+<CodeGroup>
+
+```typescript TypeScript
 const eligibility = await benji<{ campaigns_eligibility: EligibilityRow[] }>(
   `/partnerships/${partnershipUuid}/campaigns/eligibility`,
   {
@@ -230,6 +373,21 @@ const eligibility = await benji<{ campaigns_eligibility: EligibilityRow[] }>(
   },
 );
 ```
+
+```python Python
+eligibility = benji(
+    f"/partnerships/{partnership_uuid}/campaigns/eligibility",
+    method="POST",
+    member_token=session["memberToken"],
+    body={
+        "user_id": session["memberUuid"],
+        "campaign_type": 2,  # REDEEM
+        "transaction_context": {"offer_ids": ["a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"]},
+    },
+)
+```
+
+</CodeGroup>
 
 Each row tells you whether the member can redeem the offer (`is_eligible`), why not (`failure_reason_id`), the points price (`reward_amount`), limits and stock, and, for eligible offers, a single-use `redemption_token`. Rows do not include offer names, descriptions, or images. Those come from your Benji onboarding packet.
 
@@ -247,13 +405,26 @@ There are two ways to spend points. Pick one per experience.
 
 The simplest checkout. Take the `redemption_token` from an eligible row and call [Redeem by Token](/api-reference/endpoint/transactions/redeem) right away; the token lasts 10 minutes.
 
-```typescript
+<CodeGroup>
+
+```typescript TypeScript
 const { reward_transaction } = await benji<RedeemResult>("/transactions/redeem", {
   method: "POST",
   memberToken: session.memberToken,
   body: { token: row.redemption_token, partnership_id: partnershipUuid },
 });
 ```
+
+```python Python
+reward_transaction = benji(
+    "/transactions/redeem",
+    method="POST",
+    member_token=session["memberToken"],
+    body={"token": row["redemption_token"], "partnership_id": partnership_uuid},
+)["reward_transaction"]
+```
+
+</CodeGroup>
 
 ### Cart: add, price, validate, redeem
 
@@ -262,7 +433,9 @@ The cart lives on Benji, keyed by the member UUID and the partner UUID. There is
 1. **Add.** For each offer, get a fresh `redemption_token` from eligibility and call [Add Item to Cart](/api-reference/endpoint/users/add-cart-item). Path `{user_id}` and `{partner_id}` are both UUIDs. Each cart item row is one unit.
 2. **Price.** To show live cart prices, including quantity limits and a coupon applied once across the cart, call [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) with one line per partnership and offer. Build the lines from Get Cart's `partnership_uuid`:
 
-   ```typescript
+   <CodeGroup>
+
+   ```typescript TypeScript
    const lines = new Map<string, CartLine>();
    for (const item of cart.items) {
      const lineId = `${item.partnership_uuid}:${item.offer_id}`;
@@ -278,10 +451,41 @@ The cart lives on Benji, keyed by the member UUID and the partner UUID. There is
    });
    ```
 
+   ```python Python
+   lines = {}
+   for item in cart["items"]:
+       line_id = f"{item['partnership_uuid']}:{item['offer_id']}"
+       line = lines.get(line_id)
+       if line:
+           line["quantity"] += 1
+           continue
+       lines[line_id] = {
+           "line_id": line_id,
+           "partnership_id": item["partnership_uuid"],
+           "offer_id": item["offer_id"],
+           "quantity": 1,
+       }
+
+   pricing = benji(
+       f"/partners/{partner_uuid}/cart_eligibility",  # partner UUID from onboarding or List Partnerships
+       method="POST",
+       member_token=session["memberToken"],
+       body={
+           "user_id": session["memberUuid"],
+           "coupon_code": coupon_code,
+           "lines": list(lines.values()),
+       },
+   )
+   ```
+
+   </CodeGroup>
+
 3. **Validate.** Call [Validate Cart](/api-reference/endpoint/users/validate-cart) when the member clicks checkout. It re-checks every item and returns a `cart_redemption_token` that lasts 10 minutes and is single use, in both Sandbox and Production. `coupon_code` applies a coupon, `""` clears it, and omitting the field keeps the coupon already stored on the cart. A `409` for an ineligible item includes `offer_id`.
 4. **Redeem.** Pass the `cart_redemption_token` to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). Check `status` and each entry of `results`: a cart can fail as a whole, and each failed item carries an `error_code`.
 
-```typescript
+<CodeGroup>
+
+```typescript TypeScript
 const result = await benji<RedeemCartResult>("/transactions/redeem_cart_by_token", {
   method: "POST",
   memberToken: session.memberToken,
@@ -293,6 +497,24 @@ if (result.status === "FAILED") {
   throw new CheckoutError(failed?.error_code, failed?.offer_id);
 }
 ```
+
+```python Python
+result = benji(
+    "/transactions/redeem_cart_by_token",
+    method="POST",
+    member_token=session["memberToken"],
+    body={"cart_redemption_token": validated["cart_redemption_token"]},
+    headers=fingerprint_headers,  # optional X-Fingerprint-Visitor-Id / X-Fingerprint-Event-Id
+)
+if result["status"] == "FAILED":
+    failed = next((item for item in result["results"] if item["status"] == "FAILED"), None)
+    raise CheckoutError(
+        None if failed is None else failed.get("error_code"),
+        None if failed is None else failed.get("offer_id"),
+    )
+```
+
+</CodeGroup>
 
 After a successful redemption, drop any eligibility and member data you cached, because the member's balance and limits have changed.
 

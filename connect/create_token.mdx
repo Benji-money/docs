@@ -137,6 +137,54 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 
 The mint returns only `token` and `connect_url`. It does not include `auth_type`. `auth_type` applies only in LOGIN mode. Pass it to the SDK as `auth_type`: `0` DUMMY, `1` CUSTOM, `2` OKTA_OAUTH, `3` SQUARE_LOYALTY, `4` PARTNER_OTP, `5` PARTNER_ID, `6` OAUTH_PKCE. It is omitted when there is no auth config.
 
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/auth/connect \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --data '{
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+    "mode": 1,
+    "display_name": "Reward Cookies"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/auth/connect",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+    },
+    json={
+        "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+        "mode": 1,
+        "display_name": "Reward Cookies",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch("https://api-staging.withbenji.com/auth/connect", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-api-key": "<your-partner-api-key>",
+  },
+  body: JSON.stringify({
+    partnership_id: "550e8400-e29b-41d4-a716-446655440000",
+    mode: 1,
+    display_name: "Reward Cookies",
+  }),
+});
+```
+
+</RequestExample>
+
 <ResponseExample>
 ```json 200
 {

@@ -33,6 +33,51 @@ api: 'POST https://api-staging.withbenji.com/partnerships/{partnership_id}/trigg
   The UUID of the trigger event.
 </ResponseField>
 
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/triggers \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --data '{
+    "trigger_name": "user_signup"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/triggers",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+    },
+    json={
+        "trigger_name": "user_signup",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/partnerships/550e8400-e29b-41d4-a716-446655440000/triggers",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "<your-partner-api-key>",
+    },
+    body: JSON.stringify({
+      trigger_name: "user_signup",
+    }),
+  },
+);
+```
+
+</RequestExample>
+
 <ResponseExample>
 ```json 200
 {

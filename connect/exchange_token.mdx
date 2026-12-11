@@ -43,6 +43,51 @@ An object holding the member access token and its expiry.
     </Expandable>
 </ResponseField>
 
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url https://api-staging.withbenji.com/access/token/exchange \
+  --header 'Content-Type: application/json' \
+  --header 'x-api-key: <your-partner-api-key>' \
+  --data '{
+    "exchange_token": "b7e1c4a0-2d58-4f6b-9a13-0c5d8e2f4a67"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/access/token/exchange",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+    },
+    json={
+        "exchange_token": "b7e1c4a0-2d58-4f6b-9a13-0c5d8e2f4a67",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/access/token/exchange",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "<your-partner-api-key>",
+    },
+    body: JSON.stringify({
+      exchange_token: "b7e1c4a0-2d58-4f6b-9a13-0c5d8e2f4a67",
+    }),
+  },
+);
+```
+
+</RequestExample>
+
 <ResponseExample>
 ```json 200
 {

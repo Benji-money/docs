@@ -140,6 +140,38 @@ def benji(
     return payload.get("data") if isinstance(payload, dict) else None
 ```
 
+```javascript JavaScript
+const BENJI_API = process.env.BENJI_API_URL; // https://api-staging.withbenji.com
+const PARTNER_API_KEY = process.env.BENJI_PARTNER_API_KEY; // from your secret store
+
+export class BenjiError extends Error {
+  constructor(status, body) {
+    super(body?.message ?? `Benji API error ${status}`);
+    this.status = status;
+    this.body = body;
+  }
+}
+
+export async function benji(path, options = {}) {
+  const response = await fetch(`${BENJI_API}${path}`, {
+    method: options.method ?? "GET",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": PARTNER_API_KEY,
+      ...(options.memberToken
+        ? { Authorization: `Bearer ${options.memberToken}` }
+        : {}),
+      ...options.headers,
+    },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: AbortSignal.timeout(30_000),
+  });
+  const json = await response.json().catch(() => null);
+  if (!response.ok) throw new BenjiError(response.status, json);
+  return json?.data;
+}
+```
+
 </CodeGroup>
 
 ## Step 2: sign the member in with Benji Connect
@@ -173,6 +205,16 @@ def create_login_connect_token():
     return {"token": data["token"], "connect_url": data["connect_url"]}
 ```
 
+```javascript JavaScript
+export async function createLoginConnectToken() {
+  const data = await benji("/auth/connect", {
+    method: "POST",
+    body: { mode: 5, partner_id: process.env.BENJI_PARTNER_UUID },
+  });
+  return { token: data.token, connect_url: data.connect_url };
+}
+```
+
 </CodeGroup>
 
 Rate-limit the public Connect-token route. Anonymous visitors call it.
@@ -184,6 +226,8 @@ With any auth type except `DUMMY` (`0`), `open()` does not show a modal. The mem
 ```html
 <div id="benji-login" style="width: 240px; height: 48px"></div>
 ```
+
+<CodeGroup>
 
 ```typescript src/login.ts
 import { BenjiConnectMode, ConnectSDK } from "@benji-money/connect-sdk";
@@ -224,6 +268,48 @@ export async function mountSignIn() {
 
 mountSignIn();
 ```
+
+```javascript JavaScript
+import { ConnectSDK } from "@benji-money/connect-sdk";
+
+const BENJI_AUTH_TYPE = 6; // OAUTH_PKCE. Integer 0 through 6 from onboarding. Not a Create Token response field.
+
+export async function mountSignIn() {
+  const mint = await fetch("/api/auth/connect-token", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "x-csrf-token": readCsrfCookie() },
+  }).then((r) => r.json());
+
+  const sdk = new ConnectSDK({
+    environment: "sandbox",
+    token: mint.token,
+    mode: 5,
+    auth_type: BENJI_AUTH_TYPE,
+    login: { container: "#benji-login", buttonText: "Sign in" },
+    tokenData: {
+      partnerAuthLink: mint.connect_url,
+    },
+    onLoginDisplayed: () => { /* hide your loading state; keep your own timeout */ },
+    onSuccess: async (exchangeToken) => {
+      await fetch("/api/auth/exchange", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "x-csrf-token": readCsrfCookie() },
+        body: JSON.stringify({ exchange_token: exchangeToken }),
+      });
+      location.reload(); // the session cookie is now set
+    },
+    onExit: () => { /* member closed the sign-in tab: stay signed out, and the button stays for a retry */ },
+    onError: (error) => { /* show a retryable sign-in error */ },
+  });
+  await sdk.open();
+}
+
+mountSignIn();
+```
+
+</CodeGroup>
 
 With the script tag instead of npm, use `new ConnectSDK({ mode: 5, ... })`: the script build does not define `BenjiConnectMode`. Login with a partner sign-in needs SDK `1.1.4-beta.14`. `1.1.3` stays on "Loading sign-in…" in Login mode.
 
@@ -298,6 +384,27 @@ def exchange(exchange_token: str, response):
     )
 ```
 
+```javascript JavaScript
+import { randomUUID } from "node:crypto";
+
+export async function exchange(exchangeToken, res) {
+  const result = await benji("/access/token/exchange", {
+    method: "POST",
+    body: { exchange_token: exchangeToken },
+  });
+
+  const sessionId = randomUUID();
+  await sessions.set(sessionId, {
+    memberUuid: result.user_uuid, // the member's user_uuid from Exchange Token
+    memberToken: result.token_data.access_token,
+    expiresAt: result.token_data.access_token_expires_at,
+  });
+
+  // httpOnly: the browser can send the cookie but cannot read it.
+  setCookie(res, "__Host-session", sessionId, { httpOnly: true, secure: true, sameSite: "lax", path: "/" });
+}
+```
+
 </CodeGroup>
 
 From here on, member endpoints read `memberUuid` and `memberToken` from the session. Get User needs only `memberUuid` and your API key. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token on member endpoints, but your site should not let one member's page ask about another member in the first place.
@@ -329,6 +436,13 @@ user = benji(f"/users/{session['memberUuid']}?include=partner_status_tiers")  # 
 balance = user["user"]["partner_status_tiers"][0]
 ```
 
+```javascript JavaScript
+const user = await benji(
+  `/users/${session.memberUuid}?include=partner_status_tiers`, // the member's user_uuid; x-api-key only
+);
+const balance = user.user.partner_status_tiers[0];
+```
+
 </CodeGroup>
 
 ## Step 3: list the offers
@@ -343,6 +457,10 @@ const partnerships = await benji<{ partnerships: Partnership[] }>("/partnerships
 
 ```python Python
 partnerships = benji("/partnerships")
+```
+
+```javascript JavaScript
+const partnerships = await benji("/partnerships");
 ```
 
 </CodeGroup>
@@ -370,6 +488,14 @@ rows = benji(
         "campaign_type": 2,
     },
 )["partnerships"]
+```
+
+```javascript JavaScript
+const { partnerships: rows } = await benji("/partnerships/eligibility/bulk", {
+  method: "POST",
+  memberToken: session.memberToken,
+  body: { user_id: session.memberUuid, partnership_ids: partnershipUuids.slice(0, 10), campaign_type: 2 },
+});
 ```
 
 </CodeGroup>
@@ -404,6 +530,21 @@ eligibility = benji(
         "transaction_context": {"offer_ids": ["a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"]},
     },
 )
+```
+
+```javascript JavaScript
+const eligibility = await benji(
+  `/partnerships/${partnershipUuid}/campaigns/eligibility`,
+  {
+    method: "POST",
+    memberToken: session.memberToken,
+    body: {
+      user_id: session.memberUuid,
+      campaign_type: 2, // REDEEM
+      transaction_context: { offer_ids: ["a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"] },
+    },
+  },
+);
 ```
 
 </CodeGroup>
@@ -441,6 +582,14 @@ reward_transaction = benji(
     member_token=session["memberToken"],
     body={"token": row["redemption_token"], "partnership_id": partnership_uuid},
 )["reward_transaction"]
+```
+
+```javascript JavaScript
+const { reward_transaction } = await benji("/transactions/redeem", {
+  method: "POST",
+  memberToken: session.memberToken,
+  body: { token: row.redemption_token, partnership_id: partnershipUuid },
+});
 ```
 
 </CodeGroup>
@@ -497,6 +646,22 @@ The cart lives on Benji, keyed by the member UUID and the partner UUID. There is
    )
    ```
 
+   ```javascript JavaScript
+   const lines = new Map();
+   for (const item of cart.items) {
+     const lineId = `${item.partnership_uuid}:${item.offer_id}`;
+     const line = lines.get(lineId);
+     if (line) { line.quantity += 1; continue; }
+     lines.set(lineId, { line_id: lineId, partnership_id: item.partnership_uuid, offer_id: item.offer_id, quantity: 1 });
+   }
+
+   const pricing = await benji(`/partners/${partnerUuid}/cart_eligibility`, { // partner UUID from onboarding or List Partnerships
+     method: "POST",
+     memberToken: session.memberToken,
+     body: { user_id: session.memberUuid, coupon_code: couponCode, lines: [...lines.values()] },
+   });
+   ```
+
    </CodeGroup>
 
 3. **Validate.** Call [Validate Cart](/api-reference/endpoint/users/validate-cart) when the member clicks checkout. It re-checks every item and returns a `cart_redemption_token` that lasts 10 minutes and is single use, in both Sandbox and Production. `coupon_code` applies a coupon, `""` clears it, and omitting the field keeps the coupon already stored on the cart. A `409` for an ineligible item includes `offer_id`.
@@ -531,6 +696,19 @@ if result["status"] == "FAILED":
         None if failed is None else failed.get("error_code"),
         None if failed is None else failed.get("offer_id"),
     )
+```
+
+```javascript JavaScript
+const result = await benji("/transactions/redeem_cart_by_token", {
+  method: "POST",
+  memberToken: session.memberToken,
+  body: { cart_redemption_token: validated.cart_redemption_token },
+  headers: fingerprintHeaders, // optional X-Fingerprint-Visitor-Id / X-Fingerprint-Event-Id
+});
+if (result.status === "FAILED") {
+  const failed = result.results.find((item) => item.status === "FAILED");
+  throw new CheckoutError(failed?.error_code, failed?.offer_id);
+}
 ```
 
 </CodeGroup>

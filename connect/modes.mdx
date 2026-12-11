@@ -56,6 +56,4 @@ Login needs SDK `1.1.4-beta.14` or later (see [Installation](/connect/initializa
 | `mode: 5`, `auth_type` `1`–`6`, `login.container` | The Benji sign-in button in your container |
 | `mode: 5` without `auth_type`, or `auth_type: 0` (`DUMMY`) | A modal that stays on "Loading sign-in…" for a real partner |
 
-Once the button is mounted, the iframe URL path is `/login-button.html`. If the path is `/` with `mode=5`, the SDK chose the modal because `auth_type` is missing.
-
 The button reports `onLoginDisplayed`, `onLoginHover`, and `onLoginClicked`. If the member closes the sign-in tab, `onExit` fires and the button stays mounted so they can try again. After `onSuccess`, the SDK removes the button.

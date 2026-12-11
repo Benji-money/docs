@@ -12,7 +12,7 @@ The **Benji Connect SDK** can be added to your application by including the SDK 
 <script src="https://unpkg.com/@benji-money/connect-sdk@1.1.4-beta.14/dist/connect-sdk.umd.global.js"></script>
 ```
 
-**Script tag.** The script defines the global `ConnectSDK` (`window.ConnectSDK`). Point a script tag only at the browser build, never at `dist/index.js` or the `.cjs` or `.mjs` module builds. There is no `dist/connect-sdk.umd.js`; the browser file is `connect-sdk.umd.global.js`. The older script URL `https://d1ochlq3jv1msw.cloudfront.net/connect/sdk/connect-sdk.js` currently returns `403`. In versions up to 1.1.4-beta.14 the browser build resets `window.ConnectSDK` to `undefined` after it loads. Until that is fixed, use the npm package with a bundler.
+**Script tag.** The script defines the global `ConnectSDK` (`window.ConnectSDK`). Point a script tag only at the browser build, never at `dist/index.js` or the `.cjs` or `.mjs` module builds. There is no `dist/connect-sdk.umd.js`; the browser file is `connect-sdk.umd.global.js`. Login with a partner sign-in needs `@benji-money/connect-sdk@1.1.4-beta.14`, installed with npm and a bundler. `1.1.3` stays on "Loading sign-in…" in Login mode.
 
 or by installing the package via npm
 
@@ -33,11 +33,11 @@ pnpm add @benji-money/connect-sdk@1.1.4-beta.14
 ```
 
 <Warning>
-  Login (`mode: 5`) with a real partner sign-in needs SDK `1.1.4-beta.14`. These pins move to `1.1.4` once it is published. The current npm `latest` (`1.1.3`) stays on "Loading sign-in…" in Login mode.
+  Login with a partner sign-in needs SDK `1.1.4-beta.14`. `1.1.3` stays on "Loading sign-in…" in Login mode.
 </Warning>
 
 <Note>
-  The script build defines only the global `ConnectSDK` class. Enums such as `BenjiConnectMode` and `PartnerIntegrationType` come only from the npm import, so script-tag pages pass numbers: `mode: 5`, and `auth_type` from `0` through `6`. Through `1.1.4-beta.14` that global is cleared after load, so use the npm package until the reset is fixed.
+  The script build defines only the global `ConnectSDK` class. Enums such as `BenjiConnectMode` and `PartnerIntegrationType` come only from the npm import, so script-tag pages pass numbers: `mode: 5`, and `auth_type` from `0` through `6`.
 </Note>
 
 <Warning>
@@ -92,7 +92,7 @@ The **Benji Connect SDK** is initialized with the following parameters:
   Login only.
 
   - `partnerAuthLink` (`string`): the `connect_url` returned by [Create Token](/connect/create_token) for a Login token. For Login, that URL is your loyalty program's sign-in link.
-  - `configToken` (`string`, optional): the OAuth `state` for the sign-in. Benji Connect looks it up itself when omitted.
+  - `configToken` (`string`, optional): the OAuth `state` for the sign-in.
 </ParamField>
 
 <ParamField body="login" type="object">

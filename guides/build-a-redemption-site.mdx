@@ -188,7 +188,7 @@ With any auth type except `DUMMY` (`0`), `open()` does not show a modal. The mem
 ```typescript src/login.ts
 import { BenjiConnectMode, ConnectSDK } from "@benji-money/connect-sdk";
 
-const BENJI_AUTH_TYPE = 6; // OAUTH_PKCE. Integer 0 through 6 from onboarding. Not a mint response field.
+const BENJI_AUTH_TYPE = 6; // OAUTH_PKCE. Integer 0 through 6 from onboarding. Not a Create Token response field.
 
 export async function mountSignIn() {
   const mint = await fetch("/api/auth/connect-token", {
@@ -225,7 +225,7 @@ export async function mountSignIn() {
 mountSignIn();
 ```
 
-With the script tag instead of npm, use `new ConnectSDK({ mode: 5, ... })`: the script build does not define `BenjiConnectMode`. Login with a partner sign-in needs `@benji-money/connect-sdk@1.1.4-beta.14`, installed with npm and a bundler. `1.1.3` stays on "Loading sign-in…" in Login mode.
+With the script tag instead of npm, use `new ConnectSDK({ mode: 5, ... })`: the script build does not define `BenjiConnectMode`. Login with a partner sign-in needs SDK `1.1.4-beta.14`. `1.1.3` stays on "Loading sign-in…" in Login mode.
 
 Benji must register every site origin that shows Connect, for sandbox and for production. Send the scheme, host, and port. Sandbox allows no localhost origin. An unregistered origin makes sign-in hang at loading with no error, and no SDK callback fires. See [Allowed site origins](/connect/initialization#allowed-site-origins).
 
@@ -234,7 +234,7 @@ Benji must register every site origin that shows Connect, for sandbox and for pr
 | A modal stays on "Loading sign-in…" | SDK `1.1.3`, or `auth_type` missing or `0` (`DUMMY`), so the SDK opened the modal | Use `1.1.4-beta.14` or later and pass `auth_type` from `1` to `6` |
 | `onError`: `login.container is required` | No `login.container`, or the selector matches nothing, for an auth type other than `DUMMY` | Pass an element that exists when `open()` runs |
 | Sign-in hangs at loading, no error, and no SDK callback fires | The page origin is not registered with Benji. Sandbox allows no localhost origin | Send Benji the scheme, host, and port |
-| The script fails to load, or `ConnectSDK` is undefined after the script loads | `connect-sdk.umd.js` does not exist | Use `@benji-money/connect-sdk@1.1.4-beta.14`, installed with npm and a bundler. The browser file is `dist/connect-sdk.umd.global.js` |
+| The script fails to load, or `ConnectSDK` is undefined after the script loads | `connect-sdk.umd.js` does not exist | Use `@benji-money/connect-sdk@1.1.4-beta.14`. The browser file is `dist/connect-sdk.umd.global.js` |
 
 **2c. Your server exchanges the token and creates a session.** See [Exchange Token](/connect/exchange_token). Exchange tokens are single-use and short-lived, so exchange immediately and never retry the same token.
 

@@ -22,7 +22,7 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
 </ParamField>
 
 <ParamField query="reward_transaction_ids" type="string">
-  Optional. A comma-separated list of reward transaction `reward_transaction_uuid` values.
+  Optional. A comma-separated list of reward transaction `uuid_id` values.
 </ParamField>
 
 ### Response
@@ -34,7 +34,7 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
     <ResponseField name="id" type="integer" required>
       The claim record ID.
     </ResponseField>
-    <ResponseField name="user_product_uuid" type="string" required>
+    <ResponseField name="uuid_id" type="string" required>
       UUID of the claim record.
     </ResponseField>
     <ResponseField name="user_uuid" type="string" required>
@@ -47,7 +47,7 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
       UUID of the merchant the offer belongs to.
     </ResponseField>
     <ResponseField name="reward_transaction_id" type="string" required>
-      The reward transaction `reward_transaction_uuid`.
+      The reward transaction `uuid_id`.
     </ResponseField>
     <ResponseField name="redemption_code" type="string">
       The code the member uses to collect the offer.

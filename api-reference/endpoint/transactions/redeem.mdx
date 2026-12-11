@@ -22,7 +22,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
 </ParamField>
 
 <ParamField body="partnership_id" type="string" required>
-  The UUID of the partnership the token was issued for, the partnership `partnership_uuid`. For example, `550e8400-e29b-41d4-a716-446655440000`.
+  The UUID of the partnership the token was issued for, the partnership `uuid_id`. For example, `550e8400-e29b-41d4-a716-446655440000`.
 </ParamField>
 
 ### Access rules
@@ -44,7 +44,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       Benji Platform reward transaction identifier
     </ResponseField>
 
-    <ResponseField name="reward_transaction_uuid" type="string">
+    <ResponseField name="uuid_id" type="string">
       UUID of the reward transaction
     </ResponseField>
 
@@ -165,7 +165,7 @@ curl --request POST \
     "data": {
         "reward_transaction": {
             "id": 5924,
-            "reward_transaction_uuid": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
+            "uuid_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
             "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
             "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",

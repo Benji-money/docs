@@ -24,7 +24,7 @@ Use this endpoint to load offers and prices for a page that lists several partne
 </ParamField>
 
 <ParamField body="partnership_ids" type="array" required>
-  The partnership UUIDs to evaluate, the `partnership_uuid` values returned by [List Partnerships](/api-reference/endpoint/partnerships/list). Send at least 1 and at most 10. Repeated IDs are evaluated once, in request order. Every partnership must belong to your partner.
+  The partnership UUIDs to evaluate, the `uuid_id` values returned by [List Partnerships](/api-reference/endpoint/partnerships/list). Send at least 1 and at most 10. Repeated IDs are evaluated once, in request order. Every partnership must belong to your partner.
 </ParamField>
 
 <ParamField body="campaign_type" type="integer">

@@ -36,7 +36,7 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
     </ParamField>
 
     <ParamField body="partnership_id" type="string" required>
-      The UUID of the partnership the offer belongs to, the `partnership_uuid` returned by [List Partnerships](/api-reference/endpoint/partnerships/list). The partnership must belong to the partner in the path.
+      The UUID of the partnership the offer belongs to, the `uuid_id` returned by [List Partnerships](/api-reference/endpoint/partnerships/list). The partnership must belong to the partner in the path.
     </ParamField>
 
     <ParamField body="offer_id" type="string" required>
@@ -75,8 +75,8 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
       The `line_id` you sent.
     </ResponseField>
 
-    <ResponseField name="partnership_uuid" type="string" required>
-      The UUID of the partnership of the line.
+    <ResponseField name="partnership_id" type="integer" required>
+      The partnership of the line.
     </ResponseField>
 
     <ResponseField name="quantity" type="integer" required>
@@ -156,7 +156,7 @@ curl --request POST \
         "lines": [
             {
                 "line_id": "550e8400-e29b-41d4-a716-446655440000:sku-1",
-                "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
+                "partnership_id": 42,
                 "quantity": 2,
                 "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
                 "campaign_flow_uuid": "8e2b6c14-0a73-4d5f-9e21-b7c3a0d4f651",

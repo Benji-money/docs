@@ -22,7 +22,7 @@ api: "GET https://api-staging.withbenji.com/partnerships"
 </ParamField>
 
 <ParamField query="ids" type="string">
-  A comma-separated list of partnership UUIDs (`partnership_uuid` values). When provided, only those partnerships are returned, still subject to the `include` filters below. To look up a single partnership, use [Get Partnership](/api-reference/endpoint/partnerships/get).
+  A comma-separated list of partnership UUIDs (`uuid_id` values). When provided, only those partnerships are returned, still subject to the `include` filters below. To look up a single partnership, use [Get Partnership](/api-reference/endpoint/partnerships/get).
 </ParamField>
 
 <ParamField query="include" type="string">
@@ -40,7 +40,7 @@ api: "GET https://api-staging.withbenji.com/partnerships"
   The partnerships that match the request. The list is empty when no partnerships match. Deleted partnerships are not returned.
 
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="partnership_uuid" type="string">
+    <ResponseField name="uuid_id" type="string">
       The UUID of the partnership. Use this identifier on [Get Partnership](/api-reference/endpoint/partnerships/get), as `partnership_id` on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) and [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility), and in `partnership_ids` on [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). May be null.
     </ResponseField>
 
@@ -127,8 +127,8 @@ api: "GET https://api-staging.withbenji.com/partnerships"
           UUID of the merchant associated with this campaign.
         </ResponseField>
 
-        <ResponseField name="partnership_uuid" type="string">
-          The UUID of the partnership this campaign belongs to. May be null.
+        <ResponseField name="partnership_id" type="integer">
+          The partnership this campaign belongs to. May be null.
         </ResponseField>
 
         <ResponseField name="is_active" type="integer">
@@ -206,7 +206,7 @@ curl --request GET \
     "partnerships": [
       {
         "id": 42,
-        "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
+        "uuid_id": "550e8400-e29b-41d4-a716-446655440000",
         "name": "Test Partnership",
         "description": "A partnership between merchant and loyalty partner",
         "img": "https://example.com/partnership-logo.png",
@@ -226,7 +226,7 @@ curl --request GET \
             "campaign_logo": null,
             "campaign_type": 2,
             "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
-            "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
+            "partnership_id": 42,
             "is_active": 1,
             "is_deleted": 0,
             "start_date": null,

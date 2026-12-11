@@ -1,6 +1,6 @@
 ---
 title: 'Create a transaction token'
-description: 'Create a token to authenticate the transaction and use in the create transaction API'
+description: 'Create a token to authenticate the transaction'
 sidebarTitle: "Authenticate"
 api: 'POST https://api-staging.withbenji.com/reward_transaction/auth'
 ---
@@ -22,7 +22,7 @@ api: 'POST https://api-staging.withbenji.com/reward_transaction/auth'
 
 ### Return values
 <ResponseField name="transaction_token" type="string" required>
-  The transaction token to use when calling the create transaction API
+  The transaction token.
 </ResponseField>
 <ResponseField name="authentication_status" type="integer" required>
     Integer representing an enum of one of the following transaction authentication status values:

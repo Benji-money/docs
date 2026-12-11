@@ -127,7 +127,6 @@
           {
             "group": "Reward API",
             "pages": [
-              "api-reference/endpoint/transactions/get",
               "api-reference/endpoint/transactions/redeem",
               "api-reference/endpoint/transactions/redeem-cart-by-token"
             ]

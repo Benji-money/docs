@@ -30,10 +30,7 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
   The partnership object.
   <Expandable title="properties" defaultOpen="true">
     <ResponseField name="partnership_uuid" type="string">
-      The UUID of the partnership. Use this identifier on this endpoint, as `partnership_id` on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) and [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility), and in `partnership_ids` on [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). May be null.
-    </ResponseField>
-    <ResponseField name="id" type="integer" required>
-      The internal identifier of the partnership.
+      The UUID of the partnership. `partnership_uuid` is the id partners pass as `partnership_id`. Use this identifier on this endpoint, as `partnership_id` on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) and [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility), and in `partnership_ids` on [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility).
     </ResponseField>
     <ResponseField name="name" type="string" required>
       The name of the partnership displayed to users and administrators.
@@ -47,23 +44,11 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
     <ResponseField name="merchant_uuid" type="string">
       UUID of the merchant in this partnership.
     </ResponseField>
-    <ResponseField name="related_partner_id" type="integer">
-      The identifier of the related partner in this partnership. May be null. When present, this is a positive integer.
-    </ResponseField>
     <ResponseField name="partner_uuid" type="string">
       The partner UUID. Benji gives you this UUID during onboarding. Use it as `partner_id` on cart routes and on [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility).
     </ResponseField>
     <ResponseField name="is_active" type="integer">
       Whether this partnership is currently active. Values: 1 = active, 0 = inactive.
-    </ResponseField>
-    <ResponseField name="is_deleted" type="integer">
-      Whether this partnership has been marked as deleted. Values: 1 = deleted, 0 = not deleted.
-    </ResponseField>
-    <ResponseField name="owner_uuid" type="string">
-      UUID of the admin user who owns this partnership.
-    </ResponseField>
-    <ResponseField name="is_demo" type="integer">
-      Whether this partnership is for demonstration purposes only. Values: 1 = demo, 0 = real.
     </ResponseField>
     <ResponseField name="created_date" type="string">
       The date and time when this partnership was created, in ISO 8601 format. May be null.
@@ -111,10 +96,6 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
           Whether the campaign is currently active. Values: 1 = active, 0 = inactive.
         </ResponseField>
 
-        <ResponseField name="is_deleted" type="integer">
-          Whether the campaign has been deleted. Values: 1 = deleted, 0 = not deleted.
-        </ResponseField>
-
         <ResponseField name="start_date" type="string">
           The date and time when this campaign becomes available, in ISO 8601 format. May be null.
         </ResponseField>
@@ -127,14 +108,6 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
           The date and time when this campaign was activated, in ISO 8601 format. May be null.
         </ResponseField>
 
-        <ResponseField name="owner_uuid" type="string">
-          UUID of the admin user who owns this campaign.
-        </ResponseField>
-
-        <ResponseField name="is_template" type="integer">
-          Whether this campaign is a template. Values: 1 = template, 0 = not a template.
-        </ResponseField>
-
         <ResponseField name="template_uuid" type="string">
           UUID of the template campaign this campaign is based on. May be null.
         </ResponseField>
@@ -143,21 +116,6 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
           The total amount of rewards distributed through this campaign so far, in the smallest currency unit (for example, cents).
         </ResponseField>
 
-        <ResponseField name="campaign_flows" type="array">
-          Not returned. `include=campaigns` omits `campaign_flows` and `offers`. Offer names, descriptions, and images come from your Benji onboarding packet. Flow labels are on [Get Campaign](/api-reference/endpoint/campaigns/get) with `include=flows`.
-        </ResponseField>
-
-        <ResponseField name="offers" type="array">
-          Not returned. `include=campaigns` omits `offers`.
-        </ResponseField>
-
-        <ResponseField name="goals" type="array">
-          Goals for this campaign, such as targets or limits for campaign performance metrics. May be null.
-        </ResponseField>
-
-        <ResponseField name="messaging_templates" type="array">
-          Transactional messaging template associations for this campaign. May be null.
-        </ResponseField>
       </Expandable>
     </ResponseField>
   </Expandable>
@@ -179,18 +137,13 @@ curl --request GET \
   "code": "ok",
   "data": {
     "partnership": {
-      "id": 42,
       "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
       "name": "Test Partnership",
       "description": "A partnership between merchant and loyalty partner",
       "img": "https://example.com/partnership-logo.png",
       "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
-      "related_partner_id": null,
       "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
       "is_active": 1,
-      "is_deleted": 0,
-      "owner_uuid": "6a1d9e33-4b70-4c8a-9f25-1e7b0c3d5a82",
-      "is_demo": 0,
       "created_date": "2024-11-20T00:30:57.256493+00:00",
       "campaigns": [
         {
@@ -202,16 +155,11 @@ curl --request GET \
           "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
           "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
           "is_active": 1,
-          "is_deleted": 0,
           "start_date": null,
           "end_date": null,
           "activation_date": null,
-          "owner_uuid": "6a1d9e33-4b70-4c8a-9f25-1e7b0c3d5a82",
-          "is_template": 0,
           "template_uuid": null,
-          "total_rewards": 0,
-          "goals": [],
-          "messaging_templates": []
+          "total_rewards": 0
         }
       ]
     }

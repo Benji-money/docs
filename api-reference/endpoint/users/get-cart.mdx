@@ -73,7 +73,7 @@ A member with no active cart still returns `200`, with `cart` set to `null`.
         <ResponseField name="offer_id" type="string" required>The offer identifier.</ResponseField>
         <ResponseField name="merchant_uuid" type="string">UUID of the merchant that provides the offer.</ResponseField>
         <ResponseField name="eligible_price_cents" type="integer" required>Integer loyalty points for this unit, from `reward_amount` on eligibility. Do not divide by 100 or format the value as dollars.</ResponseField>
-        <ResponseField name="currency" type="string">Legacy default only. Do not use it to format `eligible_price_cents` as money.</ResponseField>
+        <ResponseField name="currency" type="string">Do not use `currency` to format `eligible_price_cents`. `eligible_price_cents` is the points price from eligibility `reward_amount`.</ResponseField>
         <ResponseField name="redemption_token" type="string" required>The perk redemption token the item was added with.</ResponseField>
         <ResponseField name="eligibility_campaign_uuid" type="string">UUID of the campaign the item was found eligible under.</ResponseField>
         <ResponseField name="coupon_id" type="string">The coupon applied to the item, if any.</ResponseField>
@@ -125,7 +125,7 @@ curl --request GET \
         {
           "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
           "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
-          "offer_id": "sku-1",
+          "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71",
           "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
           "eligible_price_cents": 450,
           "currency": "USD",

@@ -31,9 +31,6 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
   The member's claimed offers.
 
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="id" type="integer" required>
-      The claim record ID.
-    </ResponseField>
     <ResponseField name="user_product_uuid" type="string" required>
       UUID of the claim record.
     </ResponseField>
@@ -46,8 +43,8 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
     <ResponseField name="merchant_uuid" type="string" required>
       UUID of the merchant the offer belongs to.
     </ResponseField>
-    <ResponseField name="reward_transaction_id" type="string" required>
-      The reward transaction `reward_transaction_uuid`.
+    <ResponseField name="reward_transaction_uuid" type="string" required>
+      The same UUID [Redeem by Token](/api-reference/endpoint/transactions/redeem) returns.
     </ResponseField>
     <ResponseField name="redemption_code" type="string">
       The code the member uses to collect the offer.

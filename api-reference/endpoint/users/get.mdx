@@ -52,7 +52,7 @@ Send your partner API key. You can read members who are linked to your program. 
       List of partner status tier objects associated with the user. Each object contains details about the user's status with a partner.
       <Expandable title="partner status tier properties">
         <ResponseField name="user_partner_uuid" type="string">UUID of this user-partner status row.</ResponseField>
-        <ResponseField name="user_uuid_id" type="string">UUID of the member. Stable across partners.</ResponseField>
+        <ResponseField name="user_uuid" type="string">The member's UUID from Exchange Token.</ResponseField>
         <ResponseField name="partner_status_tier_uuid" type="string">UUID of the partner status tier.</ResponseField>
         <ResponseField name="external_id" type="string">External system identifier for the partner status tier, if applicable.</ResponseField>
         <ResponseField name="first_name" type="string">First name as recorded for this partner status tier.</ResponseField>
@@ -97,7 +97,6 @@ curl --request GET \
             "email": "test@test.com",
             "external_id": null,
             "first_name": "Test",
-            "id": 155,
             "last_name": "User",
             "merchants": [
                 {
@@ -128,7 +127,7 @@ curl --request GET \
                     "total_rewards": 8696,
                     "total_rewards_earned": 8873,
                     "total_rewards_redeemed": 0,
-                    "user_uuid_id": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
+                    "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
                 }
             ],
             "phone_number": null
@@ -145,7 +144,8 @@ curl --request GET \
 
 ```json 403
 {
-  "message": "User is not authorized to access this resource with an explicit deny in an identity-based policy"
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
 }
 ```
 

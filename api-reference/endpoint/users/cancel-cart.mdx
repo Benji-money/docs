@@ -38,7 +38,7 @@ Cancels the member's active cart for the partner. The response cart has `status`
 - `401` when the `x-api-key` or member token is missing, bad, or expired. The body is `{"message":"Unauthorized"}` and has no `code`.
 - `403` `forbidden_error`: `Access forbidden. Insufficient permissions.` The member does not match the path.
 - `404` `resource_not_found_error`: `user <user_uuid> does not exist.`, `partner <partner_uuid> does not exist.`, or `partnership <partnership_uuid> does not exist.`
-- `404` `cart_not_found_error` when there is no active cart: `cart user_id=<user_id>, partner_id=<partner_id> does not exist.` The message prints integers even when the request sent UUIDs.
+- `404` `cart_not_found_error` when there is no active cart.
 
 <RequestExample>
 
@@ -102,13 +102,6 @@ curl --request DELETE \
 {
   "code": "resource_not_found_error",
   "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
-}
-```
-
-```json 404
-{
-  "code": "cart_not_found_error",
-  "message": "cart user_id=<user_id>, partner_id=<partner_id> does not exist."
 }
 ```
 

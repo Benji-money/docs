@@ -16,8 +16,8 @@ api: 'POST https://api-staging.withbenji.com/reward_transaction/auth'
 <ParamField body="campaign_id" type="string">
   The campaign UUID from [Get Campaign](/api-reference/endpoint/campaigns/get). Optional when a single campaign is running.
 </ParamField>
-<ParamField body="partner_id" type="integer">
-  For marketplace-only scenarios, if the user pre-selected a partner to earn or redeem points on. When not passed, the user's default loyalty partner will be used.
+<ParamField body="partner_id" type="string">
+  The partner UUID, the same value as `partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list). For marketplace-only scenarios, if the user pre-selected a partner to earn or redeem points on. When not passed, the user's default loyalty partner will be used.
 </ParamField>
 
 ### Return values

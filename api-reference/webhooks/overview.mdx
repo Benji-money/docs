@@ -41,7 +41,7 @@ Store the salt for your subscription. Benji gives it to you when it configures t
 
 Each delivery sets `X-Benji-Timestamp` to Unix time in seconds and `X-Benji-Signature` to `sha256=<hex>`. The hex is an HMAC-SHA256 of `<timestamp><raw body>` with no separator, keyed by the subscription salt. Both headers are regenerated on every retry. Verify the signature against the raw body and reject old timestamps.
 
-Benji makes 10 attempts in total: the initial delivery plus 9 retries. The delays before attempts 2 through 10 are 1 minute, 5 minutes, 15 minutes, 1 hour, 6 hours, then 24 hours for the last four. Each delay has about 10% jitter. Retries are polled every 10 minutes, so a short delay can wait up to 10 more minutes. After the 10th failure Benji stops. There is no alert and no replay.
+Benji makes 10 attempts in total: the initial delivery plus 9 retries. The delays before attempts 2 through 10 are 1 minute, 5 minutes, 15 minutes, 1 hour, 6 hours, then 24 hours for the last four. Each delay has about 10% jitter. After the 10th failure, delivery stops.
 
 There is no ordering guarantee and no delivery ID header. Make handlers idempotent using `event_name` and `entity_id`. For `reward_transaction_status_changed`, use `benji_transaction_id` and `status`.
 
@@ -75,7 +75,7 @@ The following events and their corresponding entity types are supported:
     - reward_transaction_status_changed : Indicating a transaction has been updated, typically meaning a status change on the transaction. This event currently delivers a custom body (`benji_transaction_id`, `status`, `merchant_transaction_id`, `external_partner_transaction_id`) rather than the standard envelope above.
     - reward_transaction_fraud_alert : Indicating a standalone reward transaction has been flagged for fraud. This event is not sent for transactions that belong to a cart; those are covered by `cart_fraud_alert`.
 </Expandable>
-<Tip>Typically after receiving a transaction entity webhook event, you will call [Get User Products](/api-reference/endpoint/users/products) for the member, passing the webhook `entity_id` in `reward_transaction_ids`, to see the claimed offer and its `redemption_code`. To see the updated points balance, call [Get User](/api-reference/endpoint/users/get) with `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. [Get Reward Transaction](/api-reference/endpoint/transactions/get) is not available to partners.</Tip>
+<Tip>Typically after receiving a transaction entity webhook event, you will call [Get User Products](/api-reference/endpoint/users/products) for the member, passing the webhook `entity_id` in `reward_transaction_ids`, to see the claimed offer and its `redemption_code`. To see the updated points balance, call [Get User](/api-reference/endpoint/users/get) with `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned.</Tip>
 
 #### Cart Events
 
@@ -109,7 +109,7 @@ Delivered fraud (and cart) webhook bodies use `event_name`, `entity_type`, `enti
 
 ```json
 {
-    "entity_id": "5924",
+    "entity_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
     "entity_type": 3,
     "event_name": "reward_transaction_fraud_alert",
     "event_data": {
@@ -119,5 +119,5 @@ Delivered fraud (and cart) webhook bodies use `event_name`, `entity_type`, `enti
 ```
 
 - **cart_fraud_alert**: `entity_id` is the cart UUID. `event_data.reward_transaction_ids` is the list of completed reward transaction UUIDs for that cart.
-- **reward_transaction_fraud_alert**: `entity_id` is the reward transaction identifier as a string. `event_data` includes `fraud_score` only.
+- **reward_transaction_fraud_alert**: `entity_id` is the `reward_transaction_uuid`. `event_data` includes `fraud_score` only.
 - **cart_redeemed**: uses the same envelope as `cart_fraud_alert`, with `event_data.reward_transaction_ids` and no `fraud_score`.

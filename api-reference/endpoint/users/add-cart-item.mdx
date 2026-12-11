@@ -6,7 +6,7 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 ---
 
 <Note>
-  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
@@ -14,7 +14,7 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 </ParamField>
 
 <ParamField header="Authorization" type="string" required>
-  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
+  The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
 </ParamField>
 
 <ParamField path="user_id" type="string" required>
@@ -122,7 +122,7 @@ A request that breaks one of these rules returns `403` (`forbidden_error`) and d
         </ResponseField>
 
         <ResponseField name="currency" type="string">
-          Legacy default only. Do not use it to format `eligible_price_cents` as money.
+          Do not use `currency` to format `eligible_price_cents`. `eligible_price_cents` is the points price from eligibility `reward_amount`.
         </ResponseField>
 
         <ResponseField name="redemption_token" type="string" required>
@@ -172,7 +172,7 @@ curl --request POST \
   --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/items \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
-  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Authorization: Bearer <member-access-token>' \
   --data '{
     "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
     "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
@@ -200,7 +200,7 @@ curl --request POST \
                 {
                     "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
                     "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
-                    "offer_id": "sku-1",
+                    "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71",
                     "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
                     "eligible_price_cents": 450,
                     "currency": "USD",

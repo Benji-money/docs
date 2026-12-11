@@ -1,10 +1,10 @@
 ---
 title: "Build a redemption site"
-description: "Build a member-facing site where your members sign in, browse offers, and redeem points, the same way Benji's own Partner Marketplace does"
+description: "Build a member-facing site where your members sign in, browse offers, and redeem points"
 sidebarTitle: "Build a Redemption Site"
 ---
 
-This guide shows how to build a site where your members sign in with their loyalty account, see the offers they can afford, and spend points on them. It follows the design of Benji's own **Partner Marketplace**, adapted to the public Benji Platform APIs.
+This guide shows how to build a site where your members sign in with their loyalty account, see the offers they can afford, and spend points on them.
 
 <Note>
   This guide describes the integration pattern, not a fixed contract. For exact request and response fields, always follow the linked API reference pages.
@@ -34,7 +34,7 @@ sequenceDiagram
   S->>A: Member endpoints (x-api-key + Bearer member token)
 ```
 
-The rule that drives the whole design: **the browser never holds a Benji credential.** Your partner API key and every member access token stay on your server. The browser only holds a session cookie for your own site. Partner Marketplace is built the same way: a browser app in front of a small backend-for-frontend (BFF) that is the only component that calls Benji.
+The rule that drives the whole design: **the browser never holds a Benji credential.** Your partner API key and every member access token stay on your server. A server route attaches both. The browser only holds a session cookie for your own site.
 
 ## Before you start
 
@@ -49,7 +49,7 @@ The rule that drives the whole design: **the browser never holds a Benji credent
 
 ## Step 1: one server-side API client
 
-Every Benji call goes through one helper that adds your API key, and the member token when the call is for a member. Partner Marketplace centralizes this the same way, so no route handler builds headers by hand.
+Every Benji call goes through one helper that adds your API key, and the member token when the call is for a member, so no route handler builds headers by hand.
 
 ```typescript server/benji.ts
 const BENJI_API = process.env.BENJI_API_URL!; // https://api-staging.withbenji.com
@@ -105,7 +105,7 @@ export async function createLoginConnectToken() {
 }
 ```
 
-Rate-limit this route. It is public (anonymous visitors call it), so limit Connect token requests per visitor, as Partner Marketplace does.
+Rate-limit the public Connect-token route. Anonymous visitors call it.
 
 **2b. The browser opens Connect and posts the exchange token to your server.** See [Initialization](/connect/initialization) and [Methods & Events](/connect/methods). Login `onSuccess` sends the exchange token only. It does not include `user_data` or a points balance.
 
@@ -182,10 +182,15 @@ On Sandbox, the exchange token lasts 30 minutes and is single use, and the membe
   Read `access_token_expires_at` from Exchange Token instead of assuming a fixed lifetime.
 </Note>
 
-Exchange returns the member's `user_uuid`, `merchant_uuid`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Partners only see their own partner's tier rows, so you do not match on `partner_id`. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
+Exchange returns the member's `user_uuid`, `merchant_uuid`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Read `total_rewards` on the returned row. Get User does not return `partner_id` on that object. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
 
 ```typescript
-const user = await benji<{ user: { partner_status_tiers: { partner_id: number; total_rewards: number; total_rewards_earned: number; total_rewards_redeemed: number }[] } }>(
+const user = await benji<{ user: { partner_status_tiers: {
+  user_uuid: string;
+  total_rewards: number;
+  total_rewards_earned: number;
+  total_rewards_redeemed: number;
+}[] } }>(
   `/users/${session.memberUuid}?include=partner_status_tiers`, // the member's user_uuid; x-api-key only
 );
 const balance = user.user.partner_status_tiers[0];
@@ -209,7 +214,7 @@ const { partnerships: rows } = await benji<BulkEligibility>("/partnerships/eligi
 });
 ```
 
-For a product page, call [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) for one partnership with the offers on the page in `transaction_context.offer_ids`, the same call Partner Marketplace makes:
+For a product page, call [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) for one partnership with the offers on the page in `transaction_context.offer_ids`:
 
 ```typescript
 const eligibility = await benji<{ campaigns_eligibility: EligibilityRow[] }>(
@@ -220,7 +225,7 @@ const eligibility = await benji<{ campaigns_eligibility: EligibilityRow[] }>(
     body: {
       user_id: session.memberUuid,
       campaign_type: 2, // REDEEM
-      transaction_context: { offer_ids: ["sku-1", "sku-2"] },
+      transaction_context: { offer_ids: ["a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"] },
     },
   },
 );
@@ -254,10 +259,10 @@ const { reward_transaction } = await benji<RedeemResult>("/transactions/redeem",
 
 ### Cart: add, price, validate, redeem
 
-This is the Partner Marketplace checkout. The cart lives on Benji, keyed by the member UUID and the partner UUID. There is no create-cart endpoint: [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) creates the active cart on the first item. There is no coupon endpoint.
+The cart lives on Benji, keyed by the member UUID and the partner UUID. There is no create-cart endpoint: [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) creates the active cart on the first item. There is no coupon endpoint.
 
 1. **Add.** For each offer, get a fresh `redemption_token` from eligibility and call [Add Item to Cart](/api-reference/endpoint/users/add-cart-item). Path `{user_id}` and `{partner_id}` are both UUIDs. Each cart item row is one unit.
-2. **Price.** To show live cart prices, including quantity limits and a coupon applied once across the cart, call [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) with one line per partnership and offer. Partner Marketplace builds its lines like this:
+2. **Price.** To show live cart prices, including quantity limits and a coupon applied once across the cart, call [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility) with one line per partnership and offer. Build the lines from Get Cart's `partnership_uuid`:
 
    ```typescript
    const lines = new Map<string, CartLine>();
@@ -303,12 +308,12 @@ After a successful redemption, drop any eligibility and member data you cached, 
 | `401` `cart_redemption_token_scope_mismatch` on `POST /transactions/redeem_cart_by_token` | The cart token belongs to a different member | Do not re-run Connect. The member token is still valid |
 | `401` on the API key | Your API key is missing, expired, or revoked | Alert your team. Do not retry |
 | `403` `forbidden_error` | Another member's `user_id` on `GET /users/{user_id}/products`, Campaign Eligibility, Bulk Eligibility, Cart Eligibility, or the cart routes under `/users/{user_id}/partners/{partner_id}/cart`. Also a partnership you do not own, a blocked link, or an IP outside an allowlist Benji applied | Do not re-run Connect. Fix the IDs |
-| `403` `{"message":"Missing Authentication Token"}` (header `x-amzn-errortype: MissingAuthenticationTokenException`) | No route matches this method and path on this host. That is a wrong method, path, or base URL. It is not a key problem | Check the method, path, and base URL against this reference, then contact Benji with the `x-amzn-requestid` and the time |
+| `403` `{"message":"Missing Authentication Token"}` | No route matches this method and path on this host. | Check the method, path, and base URL against this reference, then contact Benji with the time of the request. |
 | `404` `resource_not_found_error` | A reused single-offer `token` | Do not send that token again |
 | `409` | `out_of_stock`, `quantity_exceeds_stock`, `quantity_exceeds_purchase_limit`, `insufficient_funds`, `cart_redemption_token_scope_mismatch_error`, or `reservation_sold_out_error` | Show the reason. Do not mint a new token to retry the same redeem |
 | `410` `cart_redemption_token_invalid_error` | A reused `cart_redemption_token` | Do not send that token again |
 | `422` | The request body is invalid | Fix the request. Do not retry |
-| `429` | Rejected at the API Gateway. `{"message":"Too Many Requests"}` is the per-second limit. `{"message":"Limit Exceeded"}` is the staging daily quota. `exchange_token`, `redemption_token`, and `cart_redemption_token` are not consumed | Back off and retry. A redemption token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token |
+| `429` | `{"message":"Too Many Requests"}` is the per-second limit. `{"message":"Limit Exceeded"}` is the Sandbox daily limit. The single-use token is not consumed | Back off and retry. A redemption token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token |
 | `500` `unexpected_error` | Benji failed the request. If the same request fails again after a short backoff, retrying will not help. Something in the request data, for example one cart item, triggers it | Retry eligibility at most a few times with backoff, never redeem. Then show the cart without live prices so the member can remove items, and report it to Benji. See [What to send Benji](#what-to-send-benji) |
 | `502` | `reservation_rebook_failed_error`, `cart_redemption_token_service_error`, or an upstream failure | Do not mint a new redemption token |
 | `504` on eligibility | The call failed | Retry, ideally with a short backoff and fewer IDs on a bulk call. A retry issues new redemption tokens, and tokens from the failed call expire unused. If eligibility fails, let the member retry |
@@ -323,18 +328,18 @@ For any `5xx`, unexpected `4xx`, or `403` `Missing Authentication Token`, log an
 - the time (UTC), host, method and path, and the number of attempts
 - the request headers by name, with credentials shown only as length and last 4 characters (never the value)
 - the JSON body you sent, with every token field masked (UUIDs and offer IDs are fine to share)
-- the full response body and the `x-amzn-requestid`, `x-amz-apigw-id`, and `x-amzn-errortype` headers
+- the full response body
 - your partner UUID and the member's `user_uuid`
 
 Never send the API key, member access tokens, exchange tokens, or redemption tokens.
 
-Do not call `GET /transactions/{id}` after a timeout. It allows `SUPER_ADMIN` only and returns `403` (`forbidden_error`) to partners. `failure_code` and `failure_source` are redacted. Check claims with [Get User Products](/api-reference/endpoint/users/products) and the balance from `GET /users/{user_id}?include=partner_status_tiers`. A missing claim does not prove that no debit occurred. `POST /transactions/redeem` emits `reward_transaction_created` only on `200`. Other outcomes emit `reward_transaction_status_changed`. `POST /transactions/redeem_cart_by_token` does not emit `reward_transaction_created`. It emits `cart_redeemed` (`entity_type` 4, `event_data.reward_transaction_ids`).
+Check [Get User Products](/api-reference/endpoint/users/products), and read the balance from [Get User](/api-reference/endpoint/users/get) with `include=partner_status_tiers`. A missing claim does not prove that no debit occurred. `POST /transactions/redeem` emits `reward_transaction_created` only on `200`. Other outcomes emit `reward_transaction_status_changed`. `POST /transactions/redeem_cart_by_token` does not emit `reward_transaction_created`. It emits `cart_redeemed` (`entity_type` 4, `event_data.reward_transaction_ids`).
 
 ## Security checklist
 
 - Keep the partner API key in a secret store, load it only on the server, and never log it.
 - Keep member access tokens in your server-side session. Give the browser only an httpOnly, `Secure` session cookie.
-- Protect state-changing routes (cart changes, checkout, logout) with CSRF protection. Partner Marketplace uses a double-submit cookie: a JS-readable CSRF cookie echoed in an `x-csrf-token` header.
+- Protect cart changes, checkout, and logout with CSRF.
 - Take `user_id` and `partner_id` from the session and your configuration, never from the browser.
 - Rate-limit any public endpoint that mints Connect Login tokens, so anonymous traffic cannot use up your key's quota.
 - Send each credential header once per request. Duplicate `x-api-key` or `Authorization` headers are refused.

@@ -6,7 +6,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
 ---
 
 <Note>
-  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
@@ -14,7 +14,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
 </ParamField>
 
 <ParamField header="Authorization" type="string" required>
-  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
+  The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
 </ParamField>
 
 <ParamField body="token" type="string" required>
@@ -40,10 +40,6 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
   The reward transaction created by the redemption.
 
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="id" type="integer">
-      Benji Platform reward transaction identifier
-    </ResponseField>
-
     <ResponseField name="reward_transaction_uuid" type="string">
       UUID of the reward transaction
     </ResponseField>
@@ -119,10 +115,6 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       UUID of the custom trigger associated with the redemption, if any. `trigger_type` stays an integer enum.
     </ResponseField>
 
-    <ResponseField name="trigger_event_id" type="integer">
-      The ID of the trigger event associated with the redemption, if any
-    </ResponseField>
-
     <ResponseField name="trigger_event_uuid_id" type="string">
       The UUID of the trigger event associated with the redemption, if any
     </ResponseField>
@@ -148,7 +140,7 @@ curl --request POST \
   --url https://api-staging.withbenji.com/transactions/redeem \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
-  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Authorization: Bearer <member-access-token>' \
   --data '{
     "token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
     "partnership_id": "550e8400-e29b-41d4-a716-446655440000"
@@ -164,7 +156,6 @@ curl --request POST \
     "code": "ok",
     "data": {
         "reward_transaction": {
-            "id": 5924,
             "reward_transaction_uuid": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
             "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
@@ -179,7 +170,6 @@ curl --request POST \
             "transaction_status": 3,
             "external_partner_transaction_id": "TX-90311",
             "trigger_uuid": null,
-            "trigger_event_id": null,
             "trigger_event_uuid_id": null,
             "coupon_id": null,
             "cart_id": null,
@@ -192,7 +182,7 @@ curl --request POST \
 ```json 400
 {
   "code": "external_transaction_error",
-  "message": "Failed to claim product sku-1 for user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
+  "message": "Failed to claim product a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71 for user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
 }
 ```
 
@@ -238,7 +228,7 @@ curl --request POST \
 </Warning>
 
 <Note>
-  A `429` is rejected at the API Gateway before Benji processes the request. The body is `{"message":"Too Many Requests"}` for the per-second limit or `{"message":"Limit Exceeded"}` for the staging daily quota. The `redemption_token` is not consumed. Back off and retry the same request with the same token. The token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token. See [Rate limits](/api-reference/introduction#rate-limits).
+  A `429` body is `{"message":"Too Many Requests"}` for the per-second limit and `{"message":"Limit Exceeded"}` for the Sandbox daily limit. The single-use token is not consumed. Back off and retry. The token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token. See [Rate limits](/api-reference/introduction#rate-limits).
 </Note>
 
 <Tip>

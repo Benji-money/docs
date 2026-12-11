@@ -6,7 +6,9 @@ sidebarTitle: "Modes"
 
 ## Overview
 
-The mode on your [Create Token](/connect/create_token) request controls what the member does: link a loyalty account, move points (Transfer), spend points (Redeem), or sign in (Login). Modes `1`, `3`, and `4` apply to both [Hosted Connect](/connect/hosted/introduction) and the SDK. Login (`5`) is SDK-only.
+The mode on your [Create Token](/connect/create_token) request controls what the member does: link a loyalty account, move points (Transfer), spend points (Redeem), or sign in (Login). Pass `mode` (`1`, `3`, `4`, or `5`) on Create Token. On `ConnectSDK`, omit `mode` for Connect (`1`), Transfer (`3`), and Redeem (`4`). Pass `mode: 5` only for Login. Modes `1`, `3`, and `4` apply to both [Hosted Connect](/connect/hosted/introduction) and the SDK. Login (`5`) is SDK-only.
+
+Direct vs. Marketplace refers to partnership sourcing, not Connect `mode: 1`.
 
 | Mode         | Value | Typical use                                                                                      |
 | ------------ | ----- | ------------------------------------------------------------------------------------------------ |
@@ -14,12 +16,6 @@ The mode on your [Create Token](/connect/create_token) request controls what the
 | **Transfer** | `3`   | User transfers points (can be preselected amount via connect token `custom_attributes.actions`). |
 | **Redeem**   | `4`   | User redeems points for offers or perks.                                                         |
 | **Login**    | `5`   | User signs in to your site through their loyalty program, so your server gets a member token.   |
-
-<Tip>
-  **Pilot “Direct” partnership** ([concepts](/pilot/concepts)) describes how a
-  partnership is created—not the same as **Connect mode `1`**. Mode is always
-  the numeric field on the token request.
-</Tip>
 
 ## Connect (`mode`: 1)
 

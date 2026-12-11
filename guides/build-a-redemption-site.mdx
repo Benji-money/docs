@@ -146,7 +146,7 @@ def benji(
 
 Members sign in with their loyalty program through Benji Connect in **Login** mode (`mode: 5`). Your server creates the Connect token, the browser mounts the Benji sign-in button, and your server exchanges the result for a member access token.
 
-**2a. Your server creates a Login Connect token.** See [Create Token](/connect/create_token). Login `partner_id` is the partner UUID. On Sandbox the connect token lasts 30 minutes. This site route is `POST`, and it checks the CSRF header used on other state-changing routes.
+**2a. Your server creates a Login Connect token.** See [Create Token](/connect/create_token). Login `partner_id` is the partner UUID. Token lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes). This site route is `POST`, and it checks the CSRF header used on other state-changing routes.
 
 <CodeGroup>
 
@@ -302,7 +302,7 @@ def exchange(exchange_token: str, response):
 
 From here on, member endpoints read `memberUuid` and `memberToken` from the session. Get User needs only `memberUuid` and your API key. **Never take `user_id` from the browser.** The API refuses a `user_id` that does not match the token on member endpoints, but your site should not let one member's page ask about another member in the first place.
 
-On Sandbox, the exchange token lasts 30 minutes and is single use, and the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. Track `expiresAt` on the session, and treat the member as signed out once that time has passed. There is no refresh endpoint. When the member token expires, or a member endpoint returns `401`, clear the session and send the member through Connect again: create a Login token, open the SDK, and exchange the new `exchange_token`.
+Track `expiresAt` on the session, and treat the member as signed out once that time has passed. Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes). On Sandbox, `access_token_expires_at` currently reports 30 minutes, while the Sandbox JWT itself is long-lived. There is no refresh endpoint. When the member token expires, or a member endpoint returns `401`, clear the session and send the member through Connect again: create a Login token, open the SDK, and exchange the new `exchange_token`.
 
 <Note>
   Read `access_token_expires_at` from Exchange Token instead of assuming a fixed lifetime.

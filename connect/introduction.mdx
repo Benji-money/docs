@@ -21,8 +21,8 @@ Modes (link, transfer, redeem, or Login) come from the [Create Token](/connect/c
 1. [Create Token](/connect/create_token) on your server (`partnership_id`, `mode`, optional `user_external_id`, optional `custom_attributes`).
 2. [Initialize the SDK](/connect/initialization) with that token, your environment (`sandbox` or `production`), and callbacks (`onSuccess`, `onError`, `onExit`, `onEvent`).
 3. Call `open()` when the member starts Connect, for example from a button click. Login (`mode: 5`) is different: call `open()` when the page loads so it can mount the sign-in button. See [Login](/connect/login).
-4. [Handle callbacks](/connect/methods). `onSuccess` receives the exchange token when the flow completes.
-5. [Exchange the token](/connect/exchange_token) from `onSuccess`. Exchanging is required before you call member endpoints, including after Login. On Sandbox, the exchange token lasts 30 minutes and is single use, and the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again and exchange the new token.
+4. [Handle callbacks](/connect/methods). For Connect (`1`), Transfer (`3`), and Redeem (`4`), the first argument to `onSuccess` is the member access token. For Login (`mode: 5`), that argument is a short-lived exchange token.
+5. For Login only, [exchange that token](/connect/exchange_token) before you call member endpoints. Connect, Transfer, and Redeem already exchange internally, so do not call Exchange Token for those modes. Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes). There is no refresh endpoint. When the member access token expires, or a member endpoint returns `401`, send the member through Connect again.
 
 <Warning>
   Treat the member access token as a secret. Store it on your server only.

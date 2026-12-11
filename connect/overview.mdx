@@ -54,7 +54,7 @@ The SDK is a JavaScript/TypeScript library you load from npm or a script tag. Co
 | Feature             | Benji Hosted Connect                       | Benji Connect SDK                                      |
 | ------------------- | ------------------------------------------ | ------------------------------------------------------ |
 | **Integration**     | Redirect + APIs; optional query parameters | Embed the SDK; initialize with a token |
-| **Customization**   | Hosted Connect settings in Pilot           | Embedded in your UI                    |
+| **Customization**   | Pilot Landing Page: themes (Background Image or Enterprise), title and intro copy, background image, button color and text, favicon, custom domain, redirect URL, header and footer logos and colors, promotions, FAQs and how-tos (Enterprise theme), legal terms, and inactive-state messaging | Embedded in your UI |
 | **User experience** | Full-page Hosted Connect entry             | Modal, or a Login sign-in button       |
 | **Best for**        | Email campaigns, dedicated partner pages   | Web applications                       |
 | **Effort**          | Minimal                                    | Requires frontend integration                          |
@@ -63,6 +63,16 @@ The SDK is a JavaScript/TypeScript library you load from npm or a script tag. Co
   You can use both: Hosted Connect for campaigns, and the SDK for logged-in web
   sessions.
 </Tip>
+
+## Token lifetimes
+
+| Token | Sandbox | Production |
+| ----- | ------- | ---------- |
+| Connect token | 30 minutes | 14 days |
+| Exchange token (SDK Login `mode: 5` only) | 30 minutes | 14 days |
+| Member access token | `access_token_expires_at` currently reports 30 minutes. The Sandbox JWT itself is long-lived. | 14 days |
+
+There is no refresh endpoint. When the member access token expires, or a member endpoint returns `401`, send the member through Connect again.
 
 ## Integration checklist
 
@@ -76,5 +86,5 @@ Use this list when wiring Hosted Connect, the SDK, and your backend.
 | Hosted Connect URL           | Use `connect_url` + `?connect_token=<token>`; configure the redirect URL and optional custom domain in Pilot | [Hosted Connect](/connect/hosted/introduction)                 |
 | SDK                          | Install the package, [initialize](/connect/initialization), call `open()`, handle [callbacks](/connect/methods) | [Introduction](/connect/introduction)                        |
 | Login                        | `mode: 5` mounts a sign-in button. See `auth_type` on the Login page                                         | [Login](/connect/login)                                        |
-| Long-lived access            | `POST` [Exchange Token](/connect/exchange_token) with the token from `onSuccess` within **15 minutes**       | [Exchange Token](/connect/exchange_token)                      |
+| Member access                | For SDK Login (`mode: 5`), exchange the `onSuccess` token. For Connect, Transfer, and Redeem, `onSuccess` already returns the member access token. See [token lifetimes](/connect/overview#token-lifetimes) | [Exchange Token](/connect/exchange_token), [Methods](/connect/methods#onsuccess) |
 | Async updates                | Subscribe to webhooks for user and transaction lifecycle                                                     | [Webhooks overview](/api-reference/webhooks/overview)          |

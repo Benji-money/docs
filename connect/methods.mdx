@@ -57,7 +57,7 @@ Fired when the flow completes successfully. This is the signal that the member f
 
 **Arguments**
 
-- **`token`** (`string`) — Exchange token. On Sandbox it lasts 30 minutes and is single use. Use it with [Exchange Token](/connect/exchange_token) to obtain a member access token. On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When one expires, send the member through Connect again. Exchange the exchange token promptly. Login (`action` `login`) sends this token only. It does not include `user_data` or a points balance.
+- **`token`** (`string`) — For Connect (`1`), Transfer (`3`), and Redeem (`4`), this is the member access token. Benji Connect already exchanged it. For Login (`mode: 5`, `action` `login`), this is the short-lived exchange token. Your server must pass it to [Exchange Token](/connect/exchange_token). Login sends this token only. It does not include `user_data` or a points balance. Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes).
 - **`metadata`** — Payload aligned with `BenjiConnectOnSuccessMetadata`:
   - **`context`** — SDK context (`namespace`, `version`).
   - **`action`** (optional) — One of `connect`, `transfer`, `redeem`, or `login`. Login is a valid action.
@@ -135,11 +135,11 @@ Fired for mid-flow events. The first argument is `type` (`BenjiConnectEventType`
 
 **Routing (important):**
 
-- A successful completion calls `onSuccess` with the exchange token, not `onEvent`.
+- A successful completion calls `onSuccess` with the member access token for modes `1`, `3`, and `4`, or the exchange token for Login (`mode: 5`). It does not call `onEvent`.
 - Leaving Connect calls `onExit`, not `onEvent`.
 - An error calls `onError`.
 
-**Practical distinction:** Implement **`onSuccess`** for “flow completed + exchange token.” Use **`onEvent`** when you need mid-flow **`AUTH_SUCCESS`** or generic **`EVENT`** data before completion.
+**Practical distinction:** Implement `onSuccess` for a completed flow. For Login, exchange its first argument. For the other modes, that argument is already the member access token. Use `onEvent` for mid-flow `AUTH_SUCCESS` or generic `EVENT` data before completion.
 
 </Expandable>
 
@@ -152,7 +152,7 @@ Fired when an error occurs in the Connect flow.
 **Arguments**
 
 - **`error`** — Typically an `Error` instance or platform-specific error information.
-- **`error_id`** — Identifier for support correlation when applicable.
+- **`error_id`** (`string`) — Support identifier. Values are string placeholders: `'500'`, or `'400'` if the Login popup is blocked.
 - **`metadata`** — Additional context; includes **`context`** where provided.
 
 Documented error names include:

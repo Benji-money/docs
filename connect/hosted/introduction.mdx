@@ -49,7 +49,7 @@ Hosted Connect chooses the partnership from:
 2. Send the member to Hosted Connect. Create Token returns `token` and `connect_url`. Open `<connect_url>?connect_token=<token>`. You can add the query parameters in the table below. Pass `state` when you need to match the return visit to a cart or a request. Hosted Connect sends that same `state` back on the [redirect](#redirect-url-and-query-parameters).
 3. The member completes Connect (link, transfer, or redeem, depending on [mode](/connect/modes)). Login (`5`) is not available here.
 4. If you set a redirect URL in Pilot, the browser returns to that URL with the query parameters in [Redirect URL and query parameters](#redirect-url-and-query-parameters).
-5. Call [Exchange Token](/connect/exchange_token) with the token from a successful flow. On Sandbox, the exchange token lasts 30 minutes and is single use, and the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again. Subscribe to [webhooks](/api-reference/webhooks/overview) for later updates.
+5. The redirect does not return an exchange token. Read `status`, and when they are present, `state`, `benji_user_uuid`, and `trigger_event_uuid_id`. Subscribe to [webhooks](/api-reference/webhooks/overview) for later updates.
 
 ## Your identity provider
 

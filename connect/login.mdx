@@ -98,4 +98,5 @@ With the script tag instead of npm, pass `mode: 5`. The script build does not de
 - `onLoginClicked`: the member pressed the button, before the sign-in tab opens.
 - `onLoginHover`: the pointer or keyboard focus entered the button.
 - `onExit`: the member closed the sign-in tab. The button stays mounted so they can try again. Call [`close()`](/connect/methods#close) to remove it.
-- `onSuccess`: the flow completed. The SDK removes the button. The callback receives the exchange token only. It does not include `user_data` or a points balance. Exchange it with [Exchange Token](/connect/exchange_token).
+- `onSuccess`: the flow completed. The SDK removes the button. For Login, the first argument is the short-lived exchange token, not a member access token. It does not include `user_data` or a points balance. Exchange it with [Exchange Token](/connect/exchange_token). Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes).
+- `onError`: the second argument is `error_id`, a string placeholder (`'500'`, or `'400'` if the Login popup is blocked).

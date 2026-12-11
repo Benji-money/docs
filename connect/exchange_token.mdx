@@ -1,16 +1,12 @@
 ---
 title: 'Exchange Token'
-description: 'Exchange a short-lived Connect result for a member access token. Use it after Hosted Connect or the SDK, including Login.'
+description: 'Exchange the token returned by SDK Login (mode 5) for a member access token.'
 sidebarTitle: "Exchange Token"
 api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 ---
 
 <Note>
-  Call this from your server. It does not take a member access token: it is the call that returns one. Partner API keys are on the [Developer](/pilot/developer) page in Pilot.
-</Note>
-
-<Note>
-  On Sandbox, the exchange token lasts 30 minutes and can be exchanged once. On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again and exchange the new token.
+  SDK Login (`mode: 5`) only. Call this from your server with your partner API key. It does not take a member access token: it returns one. For Connect (`1`), Transfer (`3`), and Redeem (`4`), do not call this endpoint. `onSuccess` already gives you the member access token. Partner API keys are on the [Developer](/pilot/developer) page in Pilot. Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes).
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
@@ -18,7 +14,7 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 </ParamField>
 
 <ParamField body="exchange_token" type="string" required>
-  The exchange token from `onSuccess` ([Methods & Events](/connect/methods#onsuccess)). Pass that value here, not the connect token from [Create Token](/connect/create_token).
+  The exchange token from SDK Login `onSuccess` ([Methods](/connect/methods#onsuccess)). For Login, that first argument is the short-lived exchange token. Pass it here, not the connect token from [Create Token](/connect/create_token).
 </ParamField>
 
 ### Rules
@@ -42,7 +38,7 @@ An object holding the member access token and its expiry.
     <Expandable title="properties" defaultOpen="true">
         <ResponseField name="access_token" type="string" required>The member access token. Send it as `Authorization: Bearer <access_token>`, together with your `x-api-key`, on [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token). Store it on your server only.</ResponseField>
         <ResponseField name="refresh_token" type="string">Returned but unused; ignore it. There is no refresh route. When the access token expires, the member gets a new one by signing in through Connect and exchanging again.</ResponseField>
-        <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires, in ISO 8601 UTC with microseconds. On Sandbox the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. Track this value. There is no refresh endpoint; when it expires, send the member through Connect again.</ResponseField>
+        <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires, in ISO 8601 UTC with microseconds. See [Token lifetimes](/connect/overview#token-lifetimes). On Sandbox this field currently reports 30 minutes, while the Sandbox JWT itself is long-lived. In Production the member access token lasts 14 days. There is no refresh endpoint. When it expires, send the member through Connect again.</ResponseField>
     </Expandable>
 </ResponseField>
 

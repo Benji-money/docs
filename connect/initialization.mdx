@@ -68,7 +68,7 @@ The **Benji Connect SDK** is initialized with the following parameters:
 </ParamField>
 
 <ParamField body="mode" type="number">
-  The [mode](/connect/modes) the connect token was created with. Pass `5` for Login. Omit it for Connect.
+  Pass `mode` (`1`, `3`, `4`, or `5`) on [Create Token](/connect/create_token). On `ConnectSDK`, omit `mode` for Connect (`1`), Transfer (`3`), and Redeem (`4`). Pass `mode: 5` only for Login. See [modes](/connect/modes).
 </ParamField>
 
 <ParamField body="auth_type" type="number">
@@ -104,7 +104,7 @@ The **Benji Connect SDK** is initialized with the following parameters:
 </ParamField>
 
 <ParamField body="onSuccess" type="callback function">
-  Called when the flow completes successfully. Receives the exchange token and [metadata](/connect/methods#onsuccess).
+  Called when the flow completes successfully. For Connect, Transfer, and Redeem, the first argument is the member access token. For Login (`mode: 5`), it is the exchange token. See [metadata](/connect/methods#onsuccess).
 </ParamField>
 
 <ParamField body="onExit" type="callback function">
@@ -113,7 +113,7 @@ The **Benji Connect SDK** is initialized with the following parameters:
 </ParamField>
 
 <ParamField body="onError" type="callback function">
-  Called when an error is reported from the Connect flow (`ERROR`).
+  Called when an error is reported from the Connect flow. The second argument is `error_id`, a string placeholder: `'500'`, or `'400'` if the Login popup is blocked.
 </ParamField>
 
 <ParamField body="onEvent" type="callback function">
@@ -137,11 +137,11 @@ function initializeSDK(token) {
 
     onSuccess: (exchangeToken, metadata) => {
       console.log("Benji Connect successful");
-      // Exchange `exchangeToken` via Exchange Token API; use metadata for UI
+      // Login: exchangeToken is the exchange token. Other modes: it is the member access token.
     },
 
-    onError: (error, errorId, metadata) => {
-      console.log("Benji Connect onError", error, errorId);
+    onError: (error, error_id, metadata) => {
+      console.log("Benji Connect onError", error, error_id);
     },
 
     onExit: (metadata) => {
@@ -177,10 +177,10 @@ function initializeSDK(token: string): void {
 
     onError: (
       error: Error,
-      errorId: string,
+      error_id: string,
       metadata: BenjiConnectMetadata,
     ) => {
-      console.log("Benji Connect onError", error, errorId);
+      console.log("Benji Connect onError", error, error_id);
     },
 
     onExit: (metadata: BenjiConnectOnExitMetadata) => {

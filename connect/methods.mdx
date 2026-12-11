@@ -43,7 +43,7 @@ Fired when the Connect **flow completes successfully** (transport event `FLOW_SU
   - **`action`** (optional) — One of `connect`, `transfer`, `redeem`, or `login`. Login is a valid action.
   - **`user_data`** (optional) — Structured user and status:
     - **`user`**: `uuid` (the member id), `first_name`, `last_name`
-    - **`status`**: `status_id`, `num_of_rewards`, `reward_status`, optional `partner_status_tier_id`
+    - **`status`**: `status_id`, `num_of_rewards`, `reward_status`, optional `partner_status_tier_uuid` (the same UUID [Get User](/api-reference/endpoint/users/get) returns)
     - **`extra_data`** (optional): e.g. totals, dates
   - **`transaction_data`** (optional) — When applicable: `action`, `amount`, `trigger_event_uuid_id`, `trigger_name`
 
@@ -62,7 +62,8 @@ Example shape (illustrative):
     "status": {
       "status_id": "********4156",
       "num_of_rewards": 45000,
-      "reward_status": "Mosaic 1"
+      "reward_status": "Mosaic 1",
+      "partner_status_tier_uuid": "1a6f4c92-8e30-4d7b-9b12-c5e0a3d7f846"
     }
   },
   "transaction_data": {

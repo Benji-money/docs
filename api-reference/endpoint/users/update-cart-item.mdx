@@ -46,7 +46,7 @@ Updates gift fields on one cart item. This endpoint cannot change the quantity o
 ### Response
 
 <ResponseField name="cart" type="object" required>
-  The cart after the gift fields are updated. Fields match [Get Cart](/api-reference/endpoint/users/get-cart). `eligible_price_cents` is integer loyalty points from eligibility `reward_amount`, not cents. Do not use `currency` to format `eligible_price_cents`. `eligible_price_cents` is the points price from eligibility `reward_amount`.
+  The cart after the gift fields are updated. Fields match [Get Cart](/api-reference/endpoint/users/get-cart). Do not use `currency` to format `eligible_price_cents`. `eligible_price_cents` is the points price from eligibility `reward_amount`.
 </ResponseField>
 
 ### Errors

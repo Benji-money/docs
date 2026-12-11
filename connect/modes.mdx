@@ -48,3 +48,14 @@ On [**Benji Hosted Connect**](/connect/hosted/introduction), **`mode`** and opti
 ## Login (`mode`: 5)
 
 Used when your own site needs to sign the member in, for example a redemption site built on the Benji Platform APIs. Create the token with `mode: 5` and your partner UUID in `partner_id` instead of a `partnership_id`. After `onSuccess`, your server exchanges the exchange token with [Exchange Token](/connect/exchange_token) for the member access token that [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token) require. You can only create Login tokens for your own partner. See the [redemption site guide](/guides/build-a-redemption-site).
+
+Login needs SDK `1.1.4-beta.14` or later (see [Installation](/connect/initialization)). Benji gives you your partner's `auth_type` during onboarding. It is not a field on the Create Token response. With `mode: 5` and an `auth_type` from `1` to `6` (any auth type except `DUMMY`, which is `0`), the SDK does not open a modal. It mounts a Benji sign-in button in `login.container`, and the member's click inside that button opens your loyalty program's sign-in in a new tab. Mount it with `open()` when the page loads, not from your own button: the click has to happen inside the Benji button for the browser to allow the new tab.
+
+| You pass | What the member sees |
+| --- | --- |
+| `mode: 5`, `auth_type` `1`–`6`, `login.container` | The Benji sign-in button in your container |
+| `mode: 5` without `auth_type`, or `auth_type: 0` (`DUMMY`) | A modal that stays on "Loading sign-in…" for a real partner |
+
+Once the button is mounted, the iframe URL path is `/login-button.html`. If the path is `/` with `mode=5`, the SDK chose the modal because `auth_type` is missing.
+
+The button reports `onLoginDisplayed`, `onLoginHover`, and `onLoginClicked`. If the member closes the sign-in tab, `onExit` fires and the button stays mounted so they can try again. After `onSuccess`, the SDK removes the button.

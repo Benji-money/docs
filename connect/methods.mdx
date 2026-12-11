@@ -12,6 +12,8 @@ Once initialized, the Benji Connect SDK exposes the methods below. User-driven o
 
 Opens the Benji Connect UI in a modal. Call this after construction, typically from a button click or route handler.
 
+For Login (`mode: 5`) with an `auth_type` from `1` to `6` (any auth type except `DUMMY`, which is `0`), `open()` mounts the Benji sign-in button in `login.container` instead. Call it once when the page loads, not from a click. See [Login](/connect/modes#login-mode-5).
+
 ```javascript
 document.getElementById('connectBtn').addEventListener('click', async (e) => {
   e.preventDefault();
@@ -83,7 +85,7 @@ Example shape (illustrative):
 
 ### onExit
 
-Fired when the user leaves the Connect UI (transport event `FLOW_EXIT`). The **Benji Connect SDK** closes the modal after this callback.
+Fired when the user leaves the Connect UI (transport event `FLOW_EXIT`). The **Benji Connect SDK** closes the modal after this callback. The Login sign-in button stays mounted after `onExit` so the member can try again. Call `close()` to remove it.
 
 <Expandable title="onExit" defaultOpen="true">
 

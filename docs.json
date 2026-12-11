@@ -54,7 +54,8 @@
             "pages": [
               "connect/overview",
               "connect/modes",
-              "connect/create_token"
+              "connect/create_token",
+              "connect/exchange_token"
             ]
           },
           {
@@ -68,8 +69,8 @@
             "pages": [
               "connect/introduction",
               "connect/initialization",
-              "connect/methods",
-              "connect/exchange_token"
+              "connect/login",
+              "connect/methods"
             ]
           }
         ]

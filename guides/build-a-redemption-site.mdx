@@ -146,7 +146,7 @@ def benji(
 
 Members sign in with their loyalty program through Benji Connect in **Login** mode (`mode: 5`). Your server creates the Connect token, the browser mounts the Benji sign-in button, and your server exchanges the result for a member access token.
 
-**2a. Your server creates a Login Connect token.** See [Create Connect Token](/connect/create_token). Login `partner_id` is the partner UUID. On Sandbox the connect token lasts 30 minutes. This site route is `POST`, and it checks the CSRF header used on other state-changing routes.
+**2a. Your server creates a Login Connect token.** See [Create Token](/connect/create_token). Login `partner_id` is the partner UUID. On Sandbox the connect token lasts 30 minutes. This site route is `POST`, and it checks the CSRF header used on other state-changing routes.
 
 <CodeGroup>
 
@@ -177,7 +177,7 @@ def create_login_connect_token():
 
 Rate-limit the public Connect-token route. Anonymous visitors call it.
 
-**2b. The browser mounts the Benji sign-in button and posts the exchange token to your server.** See [Initialization](/connect/initialization), [Login](/connect/modes#login-mode-5), and [Methods & Events](/connect/methods). Use SDK `1.1.4-beta.14` or later. `BENJI_AUTH_TYPE` is your partner's `auth_type`, an integer from `0` through `6` that Benji gives you during onboarding. It is not a field on the Create Token response. Mount the button when the page loads. The member clicks the Benji button itself, which opens your loyalty program's sign-in in a new tab. Login `onSuccess` sends the exchange token only. It does not include `user_data` or a points balance.
+**2b. The browser mounts the Benji sign-in button and posts the exchange token to your server.** See [Initialization](/connect/initialization), [Login](/connect/login), and [Methods & Events](/connect/methods). Use SDK `1.1.4-beta.14` or later. `BENJI_AUTH_TYPE` is your partner's `auth_type`. Values are on [Login](/connect/login). It is not a field on the Create Token response. Mount the button when the page loads. The member clicks the Benji button itself, which opens your loyalty program's sign-in in a new tab. Login `onSuccess` sends the exchange token only. It does not include `user_data` or a points balance.
 
 With any auth type except `DUMMY` (`0`), `open()` does not show a modal. The member clicks the Benji button in your container. Keep your own loading timeout. `onLoginDisplayed` is not a substitute for that timeout.
 

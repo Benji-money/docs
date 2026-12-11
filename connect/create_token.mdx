@@ -1,37 +1,25 @@
 ---
-title: "Create a token to initialize the Benji Connect SDK"
+title: "Create a Connect token"
 description: "Create a token to initialize an instance of the Benji Connect SDK or Benji Hosted Connect."
 sidebarTitle: "Create Token"
 api: "POST https://api-staging.withbenji.com/auth/connect"
 ---
 
-<Note>
-  The `x-api-key` header value to be used on this API is your **partner API
-  key**, which can be generated through the [Developer](/pilot/developer) page
-  in Pilot.
-</Note>
+## Before you call
 
-<Note>
-  For Connect (`1`), Transfer (`3`), and Redeem (`4`), this API resolves
-  **merchant** and **partner** from **`partnership_id`**. Login (`5`) ignores
-  `partnership_id` and uses `partner_id`, the partner UUID.
-</Note>
-
-<Note>
-  On Sandbox, this connect token lasts 30 minutes. Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token. On Sandbox, that token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again and exchange the new token.
-</Note>
+- Send your partner API key in `x-api-key`. Keys are on the [Developer](/pilot/developer) page in Pilot.
+- Connect (`1`), Transfer (`3`), and Redeem (`4`) use `partnership_id`. Login (`5`) ignores `partnership_id` and uses `partner_id`, your partner UUID.
+- On Sandbox, this connect token lasts 30 minutes. Completing Connect and calling [Exchange Token](/connect/exchange_token) returns a member access token. On Sandbox, that token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When a member endpoint returns `401`, send the member through Connect again and exchange the new token.
 
 ### Request body
 
 <ParamField body="partnership_id" type="string">
-  The UUID of the partnership. Required for Connect (`1`), Transfer (`3`), and
-  Redeem (`4`). A missing or invalid value returns `422`. Login (`5`) ignores
-  this field.
+  The UUID of the partnership. Required unless `mode` is Login (`5`). A missing
+  or invalid value returns `422`. Login ignores this field and uses `partner_id`.
 </ParamField>
 
 <ParamField body="mode" type="number" required>
-  The connection mode for the SDK (Connect = 1, Transfer = 3, Redeem = 4, and
-  Login = 5). See [Connect modes](/connect/modes).
+  Connect = `1`, Transfer = `3`, Redeem = `4`, Login = `5`. See [modes](/connect/modes).
 </ParamField>
 
 <ParamField body="partner_id" type="string">
@@ -123,19 +111,31 @@ api: "POST https://api-staging.withbenji.com/auth/connect"
 }
 ```
   </Accordion>
+
+  <Accordion title="Login (mode 5)">
+```json
+{
+    "mode": 5,
+    "partner_id": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90"
+}
+```
+  </Accordion>
 </AccordionGroup>
 
 ### Return values
 
+These fields are on `data` in the `200` body (`{ "code": "ok", "data": { ... } }`).
+
 <ResponseField name="token" type="string" required>
-  The Connect token. Pass it when [initializing the Benji Connect SDK](/connect/initialization).
+  The Connect token. Pass it when [initializing the SDK](/connect/initialization).
 </ResponseField>
 
 <ResponseField name="connect_url" type="string">
-  For Login (`mode` 5), your partner's sign-in URL. Pass it to the SDK as `tokenData.partnerAuthLink`. For other modes, the Benji Hosted Connect base URL. It may be empty if Hosted Connect is not enabled. Append `?connect_token=<token>` (and optional query parameters) to open [Benji Hosted Connect](/connect/hosted/introduction).
+  - Login (`mode` 5): your partner's sign-in URL. Pass it to the SDK as `tokenData.partnerAuthLink`.
+  - Other modes: the Hosted Connect base URL. It may be empty if Hosted Connect is not enabled. Append `?connect_token=<token>` (and optional query parameters) to open [Hosted Connect](/connect/hosted/introduction).
 </ResponseField>
 
-Create Token returns only `token` and `connect_url`. It does not include `auth_type`. `auth_type` applies only in LOGIN mode. Pass it to the SDK as `auth_type`: `0` DUMMY, `1` CUSTOM, `2` OKTA_OAUTH, `3` SQUARE_LOYALTY, `4` PARTNER_OTP, `5` PARTNER_ID, `6` OAUTH_PKCE. It is omitted when there is no auth config.
+Create Token returns only `token` and `connect_url`. `auth_type` is not in this response. Pass it to the SDK as described on [Login](/connect/login).
 
 <RequestExample>
 

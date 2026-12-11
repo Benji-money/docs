@@ -1,12 +1,12 @@
 ---
 title: "Connect modes"
-description: "Connect, Transfer, and Redeem modes for Benji Connect tokens and the Benji Connect SDK."
+description: "Connect, Transfer, Redeem, and Login modes for Connect tokens."
 sidebarTitle: "Modes"
 ---
 
 ## Overview
 
-The **mode** on your [connect token](/connect/create_token) controls what the user does in Benji Connect: link their loyalty account, move points (**Transfer**), or spend points (**Redeem**). Modes apply to both [Benji Hosted Connect](/connect/hosted/introduction) and the [Benji Connect SDK](/connect/introduction).
+The mode on your [Create Token](/connect/create_token) request controls what the member does: link a loyalty account, move points (Transfer), spend points (Redeem), or sign in (Login). Modes `1`, `3`, and `4` apply to both [Hosted Connect](/connect/hosted/introduction) and the SDK. Login (`5`) is SDK-only.
 
 | Mode         | Value | Typical use                                                                                      |
 | ------------ | ----- | ------------------------------------------------------------------------------------------------ |
@@ -23,7 +23,7 @@ The **mode** on your [connect token](/connect/create_token) controls what the us
 
 ## Connect (`mode`: 1)
 
-Default linking flow: authenticate and connect the member’s loyalty account. Use a minimal [Create Token](/connect/create_token) body with `partnership_id` and `mode: 1` (or rely on API defaults where supported).
+Default linking flow: authenticate and connect the member’s loyalty account. Use a minimal [Create Token](/connect/create_token) body with `partnership_id` and `mode: 1`.
 
 ## Transfer (`mode`: 3)
 
@@ -41,19 +41,8 @@ Used when the user should redeem points. Connect token **`mode`** set to **`4`**
 
 See the Redeem example on [Create Token](/connect/create_token).
 
-## Benji Hosted Connect query parameters
-
-On [**Benji Hosted Connect**](/connect/hosted/introduction), **`mode`** and optional **`amount`** in the URL can influence token creation for transfer/redeem-style entry points. Prefer server-side [Create Token](/connect/create_token) for production so amounts and partnership context are authoritative.
+Hosted Connect query parameters are on [Hosted Connect](/connect/hosted/introduction).
 
 ## Login (`mode`: 5)
 
-Used when your own site needs to sign the member in, for example a redemption site built on the Benji Platform APIs. Create the token with `mode: 5` and your partner UUID in `partner_id` instead of a `partnership_id`. After `onSuccess`, your server exchanges the exchange token with [Exchange Token](/connect/exchange_token) for the member access token that [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token) require. You can only create Login tokens for your own partner. See the [redemption site guide](/guides/build-a-redemption-site).
-
-Login needs SDK `1.1.4-beta.14` or later (see [Installation](/connect/initialization)). Benji gives you your partner's `auth_type` during onboarding. It is not a field on the Create Token response. With `mode: 5` and an `auth_type` from `1` to `6` (any auth type except `DUMMY`, which is `0`), the SDK does not open a modal. It mounts a Benji sign-in button in `login.container`, and the member's click inside that button opens your loyalty program's sign-in in a new tab. Mount it with `open()` when the page loads, not from your own button: the click has to happen inside the Benji button for the browser to allow the new tab.
-
-| You pass | What the member sees |
-| --- | --- |
-| `mode: 5`, `auth_type` `1`–`6`, `login.container` | The Benji sign-in button in your container |
-| `mode: 5` without `auth_type`, or `auth_type: 0` (`DUMMY`) | A modal that stays on "Loading sign-in…" for a real partner |
-
-The button reports `onLoginDisplayed`, `onLoginHover`, and `onLoginClicked`. If the member closes the sign-in tab, `onExit` fires and the button stays mounted so they can try again. After `onSuccess`, the SDK removes the button.
+Login (`5`) is SDK-only. Hosted Connect does not support it. Create the token with `mode: 5` and your partner UUID in `partner_id`, then mount the sign-in button as described on [Login](/connect/login). A worked example is in the [redemption site guide](/guides/build-a-redemption-site).

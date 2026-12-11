@@ -10,9 +10,9 @@ Once initialized, the Benji Connect SDK exposes the methods below. User-driven o
 
 ### open()
 
-Opens the Benji Connect UI in a modal. Call this after construction, typically from a button click or route handler.
+Opens Connect in a modal. Call this after construction, typically from a button click or route handler.
 
-For Login (`mode: 5`) with an `auth_type` from `1` to `6` (any auth type except `DUMMY`, which is `0`), `open()` mounts the Benji sign-in button in `login.container` instead. Call it once when the page loads, not from a click. See [Login](/connect/modes#login-mode-5).
+For Login (`mode: 5`), `open()` mounts the sign-in button in `login.container` instead. Call it once when the page loads, not from a click. See [Login](/connect/login).
 
 ```javascript
 document.getElementById('connectBtn').addEventListener('click', async (e) => {
@@ -23,9 +23,27 @@ document.getElementById('connectBtn').addEventListener('click', async (e) => {
 });
 ```
 
+```javascript
+async function mountSignIn() {
+  if (sdk) {
+    await sdk.open();
+  }
+}
+
+mountSignIn();
+```
+
+### close()
+
+Closes the Connect modal, or removes the mounted Login sign-in button.
+
+```javascript
+sdk.close();
+```
+
 ### ping()
 
-Returns the string `'pong'`. Intended for quick debugging to verify the **Benji Connect SDK** bundle loaded; not required for production flows.
+Returns the string `'pong'`. Use it to check that the SDK bundle loaded. It is not required in production.
 
 ## Events
 
@@ -33,13 +51,13 @@ Callbacks match the `@benji-money/connect-sdk` contract. Types below are exporte
 
 ### onSuccess
 
-Fired when the Connect **flow completes successfully** (transport event `FLOW_SUCCESS`). This is the signal that the user finished link, transfer, or redeem as configured by the [connect token](/connect/create_token) ([modes](/connect/modes)).
+Fired when the flow completes successfully. This is the signal that the member finished link, transfer, redeem, or Login as configured by [Create Token](/connect/create_token) ([modes](/connect/modes)).
 
 <Expandable title="onSuccess" defaultOpen="true">
 
 **Arguments**
 
-- **`token`** (`string`) — **Exchange** token. On Sandbox it lasts 30 minutes and is single use. Use it with [Exchange Token](/connect/exchange_token) to obtain a member access token. On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When one expires, send the member through Connect again. Exchange the exchange token promptly (see the Exchange Token page). Login (`action` `login`) sends this token only. It does not include `user_data` or a points balance.
+- **`token`** (`string`) — Exchange token. On Sandbox it lasts 30 minutes and is single use. Use it with [Exchange Token](/connect/exchange_token) to obtain a member access token. On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When one expires, send the member through Connect again. Exchange the exchange token promptly. Login (`action` `login`) sends this token only. It does not include `user_data` or a points balance.
 - **`metadata`** — Payload aligned with `BenjiConnectOnSuccessMetadata`:
   - **`context`** — SDK context (`namespace`, `version`).
   - **`action`** (optional) — One of `connect`, `transfer`, `redeem`, or `login`. Login is a valid action.
@@ -53,7 +71,7 @@ Example shape (illustrative):
 
 ```json
 {
-  "context": { "namespace": "benji-connect-sdk", "version": "1.0.0" },
+  "context": { "namespace": "benji-connect-sdk" },
   "action": "connect",
   "user_data": {
     "user": {
@@ -69,7 +87,7 @@ Example shape (illustrative):
     }
   },
   "transaction_data": {
-    "action": "redeem",
+    "action": "connect",
     "amount": 1000,
     "trigger_event_uuid_id": "f0f8ae48-f005-471c-9a15-ec53c207218c",
     "trigger_name": "connect"
@@ -79,13 +97,9 @@ Example shape (illustrative):
 
 </Expandable>
 
-<Note>
-  On Sandbox, the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. There is no refresh endpoint. When one expires, send the member through Connect again.
-</Note>
-
 ### onExit
 
-Fired when the user leaves the Connect UI (transport event `FLOW_EXIT`). The **Benji Connect SDK** closes the modal after this callback. The Login sign-in button stays mounted after `onExit` so the member can try again. Call `close()` to remove it.
+Fired when the member leaves Connect. The SDK closes the modal after this callback. The Login sign-in button stays mounted after `onExit` so the member can try again. Call `close()` to remove it.
 
 <Expandable title="onExit" defaultOpen="true">
 
@@ -106,7 +120,7 @@ Fired when the user leaves the Connect UI (transport event `FLOW_EXIT`). The **B
 
 ### onEvent
 
-Fired for mid-flow and auxiliary transport events. The first argument is **`type`** (`BenjiConnectEventType`).
+Fired for mid-flow events. The first argument is `type` (`BenjiConnectEventType`).
 
 <Expandable title="onEvent" defaultOpen="true">
 
@@ -121,9 +135,9 @@ Fired for mid-flow and auxiliary transport events. The first argument is **`type
 
 **Routing (important):**
 
-- **`FLOW_SUCCESS`** invokes **`onSuccess`** with the exchange token — not **`onEvent`**.
-- **`FLOW_EXIT`** invokes **`onExit`** — not **`onEvent`**.
-- **`ERROR`** invokes **`onError`**.
+- A successful completion calls `onSuccess` with the exchange token, not `onEvent`.
+- Leaving Connect calls `onExit`, not `onEvent`.
+- An error calls `onError`.
 
 **Practical distinction:** Implement **`onSuccess`** for “flow completed + exchange token.” Use **`onEvent`** when you need mid-flow **`AUTH_SUCCESS`** or generic **`EVENT`** data before completion.
 
@@ -131,7 +145,7 @@ Fired for mid-flow and auxiliary transport events. The first argument is **`type
 
 ### onError
 
-Fired when an error occurs in the Connect flow (`ERROR` transport event).
+Fired when an error occurs in the Connect flow.
 
 <Expandable title="onError" defaultOpen="true">
 

@@ -4,65 +4,52 @@ description: "Importing and initializing the Benji Connect SDK to start connecti
 sidebarTitle: "Initialization"
 ---
 
-## Installing the Benji Connect SDK
+## Before you start
 
-The **Benji Connect SDK** can be added to your application by including the SDK script in your HTML head.
+<Warning>
+  You will be able to access the packages and scripts below once you are authorized to use the Benji SDKs. Contact your account manager for more information.
+</Warning>
 
-```html
-<script src="https://unpkg.com/@benji-money/connect-sdk@1.1.4-beta.14/dist/connect-sdk.umd.global.js"></script>
-```
+## Allowed site origins
 
-**Script tag.** The script defines the global `ConnectSDK` (`window.ConnectSDK`). Point a script tag only at the browser build, never at `dist/index.js` or the `.cjs` or `.mjs` module builds. There is no `dist/connect-sdk.umd.js`; the browser file is `connect-sdk.umd.global.js`.
-
-or by installing the package via npm
-
-```bash
-npm install @benji-money/connect-sdk@1.1.4-beta.14
-```
-
-or by installing the package via yarn
-
-```bash
-yarn add @benji-money/connect-sdk@1.1.4-beta.14
-```
-
-or by installing the package via pnpm
-
-```bash
-pnpm add @benji-money/connect-sdk@1.1.4-beta.14
-```
+Benji must register every site origin that shows Connect, for sandbox and for production, during onboarding. Send the scheme, host, and port. Sandbox does not accept `localhost` origins. An unregistered origin makes sign-in hang at loading with no error, and no SDK callback fires.
 
 <Warning>
   Login with a partner sign-in needs SDK `1.1.4-beta.14`. `1.1.3` stays on "Loading sign-in…" in Login mode.
 </Warning>
 
-<Note>
-  The script build defines only the global `ConnectSDK` class. Enums such as `BenjiConnectMode` and `PartnerIntegrationType` come only from the npm import, so script-tag pages pass numbers: `mode: 5`, and `auth_type` from `0` through `6`.
-</Note>
+## Install
 
-<Warning>
-  Note that you will be able to access the above packages/scripts once
-  authorized to use the Benji SDKs. Contact your account manager for additional
-  info.
-</Warning>
+<Tabs>
+  <Tab title="Script tag">
+    ```html
+    <script src="https://unpkg.com/@benji-money/connect-sdk@1.1.4-beta.14/dist/connect-sdk.umd.global.js"></script>
+    ```
 
-## How the Benji Connect SDK loads Connect
+    The script defines the global `ConnectSDK` (`window.ConnectSDK`). Point a script tag only at the browser build, never at `dist/index.js` or the `.cjs` or `.mjs` module builds. There is no `dist/connect-sdk.umd.js`; the browser file is `connect-sdk.umd.global.js`.
 
-When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay and loads the Connect experience inside it. Login (`mode: 5`) is the exception. For `auth_type` `1` through `6` (anything except `DUMMY` `0`), `open()` does not show a modal. The SDK mounts a Benji sign-in button inside the element you pass as `login.container`, and the member clicks that button to open their loyalty program's sign-in. See [Login](/connect/modes#login-mode-5).
+    The script build defines only the `ConnectSDK` class. Enums such as `BenjiConnectMode` and `PartnerIntegrationType` come only from the npm import, so script-tag pages pass numbers: `mode: 5`, and `auth_type` from `0` through `6`. See [Login](/connect/login).
+  </Tab>
+  <Tab title="npm">
+    ```bash
+    npm install @benji-money/connect-sdk@1.1.4-beta.14
+    ```
+  </Tab>
+  <Tab title="yarn">
+    ```bash
+    yarn add @benji-money/connect-sdk@1.1.4-beta.14
+    ```
+  </Tab>
+  <Tab title="pnpm">
+    ```bash
+    pnpm add @benji-money/connect-sdk@1.1.4-beta.14
+    ```
+  </Tab>
+</Tabs>
 
-## Login options
+## How the SDK loads Connect
 
-| Option | Required | Meaning |
-| --- | --- | --- |
-| `mode` | Login: yes | `5` |
-| `login.container` | Login with any auth type except `DUMMY` (0) | CSS selector or element. Connect renders the sign-in button inside it. Give it a size |
-| `auth_type` | Login only | `0` DUMMY, `1` CUSTOM, `2` OKTA_OAUTH, `3` SQUARE_LOYALTY, `4` PARTNER_OTP, `5` PARTNER_ID, `6` OAUTH_PKCE. Omitted when there is no auth config. It is not a field on the Create Token response |
-| `tokenData.partnerAuthLink` | Login | `connect_url` from Create Connect Token |
-| `onLoginDisplayed` | no | Connect has painted the button. Use it to hide your own loading state. Keep your own loading timeout. Do not rely on this callback alone |
-
-## Allowed site origins
-
-Benji must register every site origin that shows Connect, for sandbox and for production, during onboarding. Send the scheme, host, and port. Sandbox allows no localhost origin. An unregistered origin makes sign-in hang at loading with no error, and no SDK callback fires.
+When you call `open()`, the SDK opens Connect in a modal. Login (`mode: 5`) mounts a sign-in button instead. See [Login](/connect/login).
 
 ## Initializing the Benji Connect SDK
 
@@ -85,7 +72,7 @@ The **Benji Connect SDK** is initialized with the following parameters:
 </ParamField>
 
 <ParamField body="auth_type" type="number">
-  Login only. `0` DUMMY, `1` CUSTOM, `2` OKTA_OAUTH, `3` SQUARE_LOYALTY, `4` PARTNER_OTP, `5` PARTNER_ID, `6` OAUTH_PKCE. `0` keeps the modal. `1` through `6` mount the sign-in button. Omitted when there is no auth config. It is not a field on the [Create Token](/connect/create_token) response.
+  Login only. Top-level option, values `0` through `6`. See [Login](/connect/login). It is not a field on the [Create Token](/connect/create_token) response.
 </ParamField>
 
 <ParamField body="tokenData" type="object">
@@ -98,7 +85,7 @@ The **Benji Connect SDK** is initialized with the following parameters:
 <ParamField body="login" type="object">
   Login only.
 
-  - `container` (`HTMLElement` or CSS selector): required for the sign-in button when `auth_type` is not `DUMMY` (`0`). The SDK mounts the button iframe inside it and fills it at 100% width and height, so give the element its own size.
+  - `container` (`HTMLElement` or CSS selector): required for the sign-in button when `auth_type` is not `DUMMY` (`0`). The SDK mounts the button iframe inside it and fills it at 100% width and height. Give it a size.
   - `windowTarget` (`"tab"` or `"popup"`): where the partner sign-in opens. Defaults to `"tab"`.
   - `buttonText` (`string`): button label. Defaults to `Login`.
   - `buttonTheme` (`object`): CSS values for the button.
@@ -117,8 +104,7 @@ The **Benji Connect SDK** is initialized with the following parameters:
 </ParamField>
 
 <ParamField body="onSuccess" type="callback function">
-  Called when the flow completes successfully (`FLOW_SUCCESS`). Receives the
-  exchange token and [metadata](/connect/methods#onsuccess).
+  Called when the flow completes successfully. Receives the exchange token and [metadata](/connect/methods#onsuccess).
 </ParamField>
 
 <ParamField body="onExit" type="callback function">
@@ -135,7 +121,7 @@ The **Benji Connect SDK** is initialized with the following parameters:
   Events](/connect/methods#onevent).
 </ParamField>
 
-Types are **optional**. The same runtime behavior applies to JavaScript and TypeScript; TypeScript users can import types from `@benji-money/connect-sdk` for autocomplete.
+TypeScript types are optional. JavaScript and TypeScript behave the same at runtime. TypeScript users can import types from `@benji-money/connect-sdk` for autocomplete.
 
 <CodeGroup>
 
@@ -149,9 +135,9 @@ function initializeSDK(token) {
     environment: "sandbox",
     token: token,
 
-    onSuccess: (token, metadata) => {
+    onSuccess: (exchangeToken, metadata) => {
       console.log("Benji Connect successful");
-      // Exchange `token` via Exchange Token API; use metadata for UI
+      // Exchange `exchangeToken` via Exchange Token API; use metadata for UI
     },
 
     onError: (error, errorId, metadata) => {
@@ -185,8 +171,8 @@ function initializeSDK(token: string): void {
     environment: "sandbox",
     token,
 
-    onSuccess: (token: string, metadata: BenjiConnectOnSuccessMetadata) => {
-      console.log("Benji Connect successful", token, metadata.action);
+    onSuccess: (exchangeToken: string, metadata: BenjiConnectOnSuccessMetadata) => {
+      console.log("Benji Connect successful", exchangeToken, metadata.action);
     },
 
     onError: (

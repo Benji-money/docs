@@ -1,12 +1,12 @@
 ---
-title: 'Exchange the Connect Token'
-description: 'Exchange the short-lived token returned from the Benji Connect SDK for a member access token using the Benji Platform API'
+title: 'Exchange Token'
+description: 'Exchange a short-lived Connect result for a member access token. Use it after Hosted Connect or the SDK, including Login.'
 sidebarTitle: "Exchange Token"
 api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 ---
 
 <Note>
-  Call this endpoint from your server with your **partner API key** in the `x-api-key` header. It does not take a member access token: it is the call that returns one. Partner API keys are generated on the [Developer](/pilot/developer) page in Pilot.
+  Call this from your server. It does not take a member access token: it is the call that returns one. Partner API keys are on the [Developer](/pilot/developer) page in Pilot.
 </Note>
 
 <Note>
@@ -18,7 +18,7 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 </ParamField>
 
 <ParamField body="exchange_token" type="string" required>
-  The **string token** passed as the first argument to your **`onSuccess`** callback after a successful Connect flow ([Methods & Events](/connect/methods#onsuccess)). This is the exchange token produced when the transport layer completes with **`FLOW_SUCCESS`**. Pass it here, not the connect token used to initialize the **Benji Connect SDK**.
+  The exchange token from `onSuccess` ([Methods & Events](/connect/methods#onsuccess)). Pass that value here, not the connect token from [Create Token](/connect/create_token).
 </ParamField>
 
 ### Rules
@@ -28,6 +28,9 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 - **Short-lived.** Exchange the token as soon as your server receives it from `onSuccess`.
 
 ### Return values
+
+These fields are on `data` in the `200` body (`{ "code": "ok", "data": { ... } }`).
+
 <ResponseField name="user_uuid" type="string" required>
   The member's UUID. Use `user_uuid` on member endpoints.
 </ResponseField>
@@ -38,7 +41,7 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 An object holding the member access token and its expiry.
     <Expandable title="properties" defaultOpen="true">
         <ResponseField name="access_token" type="string" required>The member access token. Send it as `Authorization: Bearer <access_token>`, together with your `x-api-key`, on [member endpoints](/api-reference/authentication#member-endpoints-partner-api-key-and-member-access-token). Store it on your server only.</ResponseField>
-        <ResponseField name="refresh_token" type="string">Not used. There is no refresh route. When the access token expires, the member gets a new one by signing in through Connect and exchanging again.</ResponseField>
+        <ResponseField name="refresh_token" type="string">Returned but unused; ignore it. There is no refresh route. When the access token expires, the member gets a new one by signing in through Connect and exchanging again.</ResponseField>
         <ResponseField name="access_token_expires_at" type="string" required>When the member access token expires, in ISO 8601 UTC with microseconds. On Sandbox the member access token lasts 24 hours. Production values are confirmed during onboarding and approval. Track this value. There is no refresh endpoint; when it expires, send the member through Connect again.</ResponseField>
     </Expandable>
 </ResponseField>
@@ -116,4 +119,4 @@ const response = await fetch(
   A token that is unknown, expired, already exchanged, or issued for another partner returns `400` with `code` `invalid_exchange_token_error`. The token cannot be used again. Send the member through Connect to get a new one. A missing or invalid API key returns `401`.
 </Warning>
 
-See also [Methods & Events](/connect/methods#onsuccess) in the **Benji Connect SDK** docs for the shape of **`onSuccess`** metadata alongside the token, and [API Authentication](/api-reference/authentication) for how the member access token is used.
+See also [Methods & Events](/connect/methods#onsuccess) for the shape of `onSuccess` metadata alongside the token, and [API Authentication](/api-reference/authentication) for how the member access token is used.

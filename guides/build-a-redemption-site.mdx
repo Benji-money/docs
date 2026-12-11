@@ -53,7 +53,7 @@ Every Benji call goes through one helper that adds your API key, and the member 
 
 <CodeGroup>
 
-```typescript server/benji.ts
+```typescript TypeScript
 const BENJI_API = process.env.BENJI_API_URL!; // https://api-staging.withbenji.com
 const PARTNER_API_KEY = process.env.BENJI_PARTNER_API_KEY!; // from your secret store
 
@@ -91,7 +91,7 @@ export async function benji<T>(
 }
 ```
 
-```python server/benji.py
+```python Python
 import os
 from typing import Any
 
@@ -182,7 +182,7 @@ Members sign in with their loyalty program through Benji Connect in **Login** mo
 
 <CodeGroup>
 
-```typescript server/routes/connect-token.ts
+```typescript TypeScript
 export async function createLoginConnectToken() {
   const data = await benji<{ token: string; connect_url: string }>("/auth/connect", {
     method: "POST",
@@ -192,7 +192,7 @@ export async function createLoginConnectToken() {
 }
 ```
 
-```python server/routes/connect_token.py
+```python Python
 import os
 
 
@@ -223,13 +223,13 @@ Rate-limit the public Connect-token route. Anonymous visitors call it.
 
 With any auth type except `DUMMY` (`0`), `open()` does not show a modal. The member clicks the Benji button in your container. Keep your own loading timeout. `onLoginDisplayed` is not a substitute for that timeout.
 
-```html
+```html HTML
 <div id="benji-login" style="width: 240px; height: 48px"></div>
 ```
 
 <CodeGroup>
 
-```typescript src/login.ts
+```typescript TypeScript
 import { BenjiConnectMode, ConnectSDK } from "@benji-money/connect-sdk";
 
 const BENJI_AUTH_TYPE = 6; // OAUTH_PKCE. Integer 0 through 6 from onboarding. Not a Create Token response field.
@@ -326,7 +326,7 @@ Benji must register every site origin that shows Connect, for sandbox and for pr
 
 <CodeGroup>
 
-```typescript server/routes/exchange.ts
+```typescript TypeScript
 type ExchangeResult = {
   user_uuid: string;
   merchant_uuid: string;
@@ -351,7 +351,7 @@ export async function exchange(exchangeToken: string, res: Response) {
 }
 ```
 
-```python server/routes/exchange.py
+```python Python
 import uuid
 
 

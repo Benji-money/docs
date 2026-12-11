@@ -7,7 +7,7 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/partners/{partner_id
 
 There is no endpoint to create a cart. [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) creates the active cart when the first item is added. There is no coupon endpoint. On [Validate Cart](/api-reference/endpoint/users/validate-cart), `coupon_code` applies a coupon, `""` clears it, and omitting `coupon_code` keeps the coupon already stored on the cart.
 
-Path `{user_id}` and `{partner_id}` are UUIDs. Responses use `user_uuid` and `partner_uuid`. Each item's `partnership_id` is an integer.
+Path `{user_id}` and `{partner_id}` are UUIDs. Responses use `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`.
 
 <Note>
   This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication).
@@ -69,7 +69,7 @@ A member with no active cart still returns `200`, with `cart` set to `null`.
 
       <Expandable title="cart item properties">
         <ResponseField name="id" type="string" required>UUID of the cart item.</ResponseField>
-        <ResponseField name="partnership_id" type="integer" required>The partnership the offer belongs to.</ResponseField>
+        <ResponseField name="partnership_uuid" type="string" required>UUID of the partnership the offer belongs to.</ResponseField>
         <ResponseField name="offer_id" type="string" required>The offer identifier.</ResponseField>
         <ResponseField name="merchant_uuid" type="string">UUID of the merchant that provides the offer.</ResponseField>
         <ResponseField name="eligible_price_cents" type="integer" required>Integer loyalty points for this unit, from `reward_amount` on eligibility. Do not divide by 100 or format the value as dollars.</ResponseField>
@@ -124,7 +124,7 @@ curl --request GET \
       "items": [
         {
           "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
-          "partnership_id": 42,
+          "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
           "offer_id": "sku-1",
           "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
           "eligible_price_cents": 450,

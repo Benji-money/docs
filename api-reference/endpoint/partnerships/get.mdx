@@ -44,8 +44,8 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
     <ResponseField name="img" type="string">
       The URL of the partnership logo or image. May be null if no image is provided.
     </ResponseField>
-    <ResponseField name="merchant_id" type="integer">
-      The identifier of the merchant in this partnership. When present, this is a positive integer.
+    <ResponseField name="merchant_uuid" type="string">
+      UUID of the merchant in this partnership.
     </ResponseField>
     <ResponseField name="related_partner_id" type="integer">
       The identifier of the related partner in this partnership. May be null. When present, this is a positive integer.
@@ -59,8 +59,8 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
     <ResponseField name="is_deleted" type="integer">
       Whether this partnership has been marked as deleted. Values: 1 = deleted, 0 = not deleted.
     </ResponseField>
-    <ResponseField name="owner_id" type="integer">
-      The identifier of the user who created or owns this partnership.
+    <ResponseField name="owner_uuid" type="string">
+      UUID of the admin user who owns this partnership.
     </ResponseField>
     <ResponseField name="is_demo" type="integer">
       Whether this partnership is for demonstration purposes only. Values: 1 = demo, 0 = real.
@@ -72,8 +72,8 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
       Campaigns associated with this partnership. Returned when `include` contains `campaigns`. May be null when campaigns are not included.
 
       <Expandable title="campaign properties">
-        <ResponseField name="id" type="integer" required>
-          The unique identifier of the campaign.
+        <ResponseField name="uuid_id" type="string" required>
+          UUID of the campaign.
         </ResponseField>
 
         <ResponseField name="name" type="string" required>
@@ -99,8 +99,8 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
           </Expandable>
         </ResponseField>
 
-        <ResponseField name="merchant_id" type="integer">
-          The identifier of the merchant associated with this campaign. When present, this is a positive integer.
+        <ResponseField name="merchant_uuid" type="string">
+          UUID of the merchant associated with this campaign.
         </ResponseField>
 
         <ResponseField name="partnership_uuid" type="string">
@@ -127,16 +127,16 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
           The date and time when this campaign was activated, in ISO 8601 format. May be null.
         </ResponseField>
 
-        <ResponseField name="owner_id" type="integer">
-          The identifier of the user who created or owns this campaign.
+        <ResponseField name="owner_uuid" type="string">
+          UUID of the admin user who owns this campaign.
         </ResponseField>
 
         <ResponseField name="is_template" type="integer">
           Whether this campaign is a template. Values: 1 = template, 0 = not a template.
         </ResponseField>
 
-        <ResponseField name="template_id" type="integer">
-          The template campaign ID this campaign is based on. May be null if it is not based on a template.
+        <ResponseField name="template_uuid" type="string">
+          UUID of the template campaign this campaign is based on. May be null.
         </ResponseField>
 
         <ResponseField name="total_rewards" type="integer">
@@ -184,31 +184,31 @@ curl --request GET \
       "name": "Test Partnership",
       "description": "A partnership between merchant and loyalty partner",
       "img": "https://example.com/partnership-logo.png",
-      "merchant_id": 1,
+      "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
       "related_partner_id": null,
       "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
       "is_active": 1,
       "is_deleted": 0,
-      "owner_id": 5,
+      "owner_uuid": "6a1d9e33-4b70-4c8a-9f25-1e7b0c3d5a82",
       "is_demo": 0,
       "created_date": "2024-11-20T00:30:57.256493+00:00",
       "campaigns": [
         {
-          "id": 118,
+          "uuid_id": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
           "name": "Redeem perk campaign",
           "description": null,
           "campaign_logo": null,
           "campaign_type": 2,
-          "merchant_id": 1,
+          "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
           "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
           "is_active": 1,
           "is_deleted": 0,
           "start_date": null,
           "end_date": null,
           "activation_date": null,
-          "owner_id": 5,
+          "owner_uuid": "6a1d9e33-4b70-4c8a-9f25-1e7b0c3d5a82",
           "is_template": 0,
-          "template_id": null,
+          "template_uuid": null,
           "total_rewards": 0,
           "goals": [],
           "messaging_templates": []

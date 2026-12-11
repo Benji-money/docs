@@ -9,7 +9,7 @@ api: "POST https://api-staging.withbenji.com/partners/{partner_id}/cart_eligibil
   This is a member endpoint. It requires both your **partner API key** in the `x-api-key` header and the member's access token in the `Authorization` header. See [API Authentication](/api-reference/authentication).
 </Note>
 
-Use this endpoint to show live prices for the offers in a member's cart, including quantity limits and a coupon applied once across every line. It prices offers from one or more partnerships that belong to your partner. It does not change the cart and does not redeem anything. The response includes `offer_id`, `campaign_id`, `campaign_flow_id`, pricing, limits, and `redemption_token`. It does not include offer names, descriptions, or images. Those come from your Benji onboarding packet.
+Use this endpoint to show live prices for the offers in a member's cart, including quantity limits and a coupon applied once across every line. It prices offers from one or more partnerships that belong to your partner. It does not change the cart and does not redeem anything. The response includes `offer_id`, `campaign_uuid`, `campaign_flow_uuid`, pricing, limits, and `redemption_token`. It does not include offer names, descriptions, or images. Those come from your Benji onboarding packet.
 
 <ParamField header="x-api-key" type="string" required>
   Your partner API key. Required together with `Authorization`.
@@ -47,8 +47,8 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
       The number of units, 1 or more.
     </ParamField>
 
-    <ParamField body="campaign_flow_id" type="integer">
-      Restricts this line to one campaign flow when several flows offer the same item.
+    <ParamField body="campaign_flow_id" type="string">
+      Campaign flow UUID. Restricts this line to one campaign flow when several flows offer the same item.
     </ParamField>
   </Expandable>
 </ParamField>
@@ -58,7 +58,7 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
 </ParamField>
 
 <ParamField body="campaign_flow_ids" type="array">
-  Optional list of campaign flow IDs allowed for lines that do not set their own `campaign_flow_id`.
+  Optional list of campaign flow UUIDs allowed for lines that do not set their own `campaign_flow_id`.
 </ParamField>
 
 <Warning>
@@ -158,8 +158,8 @@ curl --request POST \
                 "line_id": "550e8400-e29b-41d4-a716-446655440000:sku-1",
                 "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                 "quantity": 2,
-                "campaign_id": 118,
-                "campaign_flow_id": 305,
+                "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+                "campaign_flow_uuid": "8e2b6c14-0a73-4d5f-9e21-b7c3a0d4f651",
                 "offer_id": "sku-1",
                 "is_eligible": true,
                 "failure_reasons": [],

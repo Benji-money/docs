@@ -52,20 +52,20 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       The UUID of the partner whose points were redeemed
     </ResponseField>
 
-    <ResponseField name="merchant_id" type="integer">
-      The ID of the merchant that provides the redeemed offer in the Benji Platform
+    <ResponseField name="merchant_uuid" type="string">
+      UUID of the merchant that provides the redeemed offer
     </ResponseField>
 
     <ResponseField name="user_uuid" type="string">
       The UUID of the member who redeemed
     </ResponseField>
 
-    <ResponseField name="campaign_id" type="integer">
-      The ID of the campaign that was redeemed
+    <ResponseField name="campaign_uuid" type="string">
+      UUID of the campaign that was redeemed
     </ResponseField>
 
-    <ResponseField name="campaign_flow_id" type="integer">
-      The ID of the campaign flow that was redeemed
+    <ResponseField name="campaign_flow_uuid" type="string">
+      UUID of the campaign flow that was redeemed
     </ResponseField>
 
     <ResponseField name="partnership_uuid" type="string">
@@ -115,8 +115,8 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       The identifier of the redemption on the loyalty partner's system
     </ResponseField>
 
-    <ResponseField name="trigger_id" type="integer">
-      The ID of the trigger associated with the redemption, if any
+    <ResponseField name="trigger_uuid" type="string">
+      UUID of the custom trigger associated with the redemption, if any. `trigger_type` stays an integer enum.
     </ResponseField>
 
     <ResponseField name="trigger_event_id" type="integer">
@@ -167,10 +167,10 @@ curl --request POST \
             "id": 5924,
             "uuid_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
             "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
-            "merchant_id": 93,
+            "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
             "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
-            "campaign_id": 118,
-            "campaign_flow_id": 305,
+            "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+            "campaign_flow_uuid": "8e2b6c14-0a73-4d5f-9e21-b7c3a0d4f651",
             "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
             "transaction_amount": 0.0,
             "reward_amount": 450,
@@ -178,7 +178,7 @@ curl --request POST \
             "transaction_type": 2,
             "transaction_status": 3,
             "external_partner_transaction_id": "TX-90311",
-            "trigger_id": null,
+            "trigger_uuid": null,
             "trigger_event_id": null,
             "trigger_event_uuid_id": null,
             "coupon_id": null,

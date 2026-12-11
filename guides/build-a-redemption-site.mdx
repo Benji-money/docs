@@ -152,7 +152,7 @@ export async function signIn() {
 ```typescript server/routes/exchange.ts
 type ExchangeResult = {
   user_uuid: string;
-  merchant_id: number;
+  merchant_uuid: string;
   token_data: { access_token: string; access_token_expires_at: string };
 };
 
@@ -182,7 +182,7 @@ On Sandbox, the exchange token lasts 30 minutes and is single use, and the membe
   Read `access_token_expires_at` from Exchange Token instead of assuming a fixed lifetime.
 </Note>
 
-Exchange returns the member's `user_uuid`, `merchant_id`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Partners only see their own partner's tier rows, so you do not match on `partner_id`. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
+Exchange returns the member's `user_uuid`, `merchant_uuid`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Partners only see their own partner's tier rows, so you do not match on `partner_id`. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
 
 ```typescript
 const user = await benji<{ user: { partner_status_tiers: { partner_id: number; total_rewards: number; total_rewards_earned: number; total_rewards_redeemed: number }[] } }>(

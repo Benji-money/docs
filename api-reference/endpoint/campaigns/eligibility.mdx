@@ -45,7 +45,7 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
     </ParamField>
 
     <ParamField body="campaign_flow_ids" type="array">
-      Optional list of campaign flow IDs. When set, only these flows are evaluated. Use this when more than one active flow could match the same offer.
+      Optional list of campaign flow UUIDs. When set, only these flows are evaluated. Use this when more than one active flow could match the same offer.
     </ParamField>
   </Expandable>
 </ParamField>
@@ -54,8 +54,8 @@ api: "POST https://api-staging.withbenji.com/partnerships/{partnership_id}/campa
   Optional coupon code to validate against the evaluated `REDEEM` perk offers. The result of the check is returned in `coupon_valid`.
 </ParamField>
 
-<ParamField body="trigger_id" type="integer">
-  Restricts the evaluation to campaign flows that use this trigger.
+<ParamField body="trigger_id" type="string">
+  The custom trigger UUID. Restricts the evaluation to campaign flows that use this trigger. `trigger_type` stays the integer enum.
 </ParamField>
 
 <ParamField body="trigger_event_id" type="integer">
@@ -77,19 +77,23 @@ A request that breaks one of these rules is refused with `403` (`forbidden_error
 ### Response
 
 <Note>
-  The row returns `offer_id`, `campaign_id`, `campaign_flow_id`, pricing, limits, and `redemption_token` when the offer is eligible. It does not return offer names, descriptions, or images. Those come from your Benji onboarding packet.
+  The row returns `offer_id`, `campaign_uuid`, `campaign_flow_uuid`, pricing, limits, and `redemption_token` when the offer is eligible. It does not return offer names, descriptions, or images. Those come from your Benji onboarding packet.
 </Note>
 
 <ResponseField name="campaigns_eligibility" type="array" required>
   One entry per evaluated campaign flow (or per offer, for `REDEEM` perk flows). An empty array is returned when the partnership has no live campaign flows that match the request.
 
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="campaign_id" type="integer" required>
-      The ID of the campaign that was evaluated.
+    <ResponseField name="campaign_uuid" type="string" required>
+      UUID of the campaign that was evaluated.
     </ResponseField>
 
-    <ResponseField name="campaign_flow_id" type="integer" required>
-      The ID of the campaign flow that was evaluated.
+    <ResponseField name="campaign_flow_uuid" type="string" required>
+      UUID of the campaign flow that was evaluated.
+    </ResponseField>
+
+    <ResponseField name="trigger_uuid" type="string">
+      UUID of the custom trigger for this flow. `trigger_type` stays an integer enum.
     </ResponseField>
 
     <ResponseField name="is_eligible" type="boolean" required>
@@ -128,8 +132,8 @@ A request that breaks one of these rules is refused with `403` (`forbidden_error
       The reward amount after multipliers and discounts are applied. For `REDEEM` perk offers this is the points the user pays.
     </ResponseField>
 
-    <ResponseField name="multiplier_id" type="integer">
-      The ID of the multiplier applied to the reward, if any.
+    <ResponseField name="multiplier_uuid" type="string">
+      UUID of the multiplier applied to the reward, if any.
     </ResponseField>
 
     <ResponseField name="trigger_event_id" type="integer">
@@ -180,8 +184,8 @@ A request that breaks one of these rules is refused with `403` (`forbidden_error
       The number of units of this offer currently in stock. `null` when the offer has no stock limit.
     </ResponseField>
 
-    <ResponseField name="product_id" type="integer">
-      The integer product limit category id. It matches `product_limit.product_category_id`. It is not an offer id.
+    <ResponseField name="product_category_uuid" type="string">
+      UUID of the product limit category. It is not an offer id.
     </ResponseField>
 
     <ResponseField name="product_max_limit" type="integer">
@@ -200,8 +204,8 @@ A request that breaks one of these rules is refused with `403` (`forbidden_error
       The limit configuration of the product the offer belongs to. Only returned when the offer belongs to a product with a limit.
 
       <Expandable title="product limit properties">
-        <ResponseField name="product_category_id" type="integer" required>
-          The integer product limit category id. This is the same value as `product_id` on the eligibility row. It is not an offer id.
+        <ResponseField name="product_category_uuid" type="string" required>
+          UUID of the product limit category. Same value as `product_category_uuid` on the eligibility row. It is not an offer id.
         </ResponseField>
 
         <ResponseField name="variant_ids" type="array" required>
@@ -270,14 +274,15 @@ curl --request POST \
     "data": {
         "campaigns_eligibility": [
             {
-                "campaign_id": 118,
-                "campaign_flow_id": 305,
+                "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+                "campaign_flow_uuid": "8e2b6c14-0a73-4d5f-9e21-b7c3a0d4f651",
+                "trigger_uuid": "5b7d3e21-9c48-4a06-b1f7-6e0a2c8d4b35",
                 "is_eligible": true,
                 "failure_reasons": [],
                 "failure_reason_id": null,
                 "base_reward_amount": 500.0,
                 "reward_amount": 450.0,
-                "multiplier_id": null,
+                "multiplier_uuid": null,
                 "trigger_event_id": null,
                 "action_partner_id": 61,
                 "offer_id": "sku-1",
@@ -292,8 +297,9 @@ curl --request POST \
                 "available_count": 25
             },
             {
-                "campaign_id": 118,
-                "campaign_flow_id": 306,
+                "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+                "campaign_flow_uuid": "2f9a1c88-6d40-4b7e-8a15-3c6e0d2b7f94",
+                "trigger_uuid": "5b7d3e21-9c48-4a06-b1f7-6e0a2c8d4b35",
                 "is_eligible": false,
                 "failure_reasons": [
                     "Loyalty points balance 120 is too low for cost 800"
@@ -301,7 +307,7 @@ curl --request POST \
                 "failure_reason_id": 11,
                 "base_reward_amount": 800.0,
                 "reward_amount": 800.0,
-                "multiplier_id": null,
+                "multiplier_uuid": null,
                 "trigger_event_id": null,
                 "action_partner_id": 61,
                 "offer_id": "sku-2",

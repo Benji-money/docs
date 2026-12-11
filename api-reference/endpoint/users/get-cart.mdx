@@ -71,11 +71,11 @@ A member with no active cart still returns `200`, with `cart` set to `null`.
         <ResponseField name="id" type="string" required>UUID of the cart item.</ResponseField>
         <ResponseField name="partnership_uuid" type="string" required>UUID of the partnership the offer belongs to.</ResponseField>
         <ResponseField name="offer_id" type="string" required>The offer identifier.</ResponseField>
-        <ResponseField name="merchant_id" type="integer">The merchant that provides the offer.</ResponseField>
+        <ResponseField name="merchant_uuid" type="string">UUID of the merchant that provides the offer.</ResponseField>
         <ResponseField name="eligible_price_cents" type="integer" required>Integer loyalty points for this unit, from `reward_amount` on eligibility. Do not divide by 100 or format the value as dollars.</ResponseField>
         <ResponseField name="currency" type="string">Legacy default only. Do not use it to format `eligible_price_cents` as money.</ResponseField>
         <ResponseField name="redemption_token" type="string" required>The perk redemption token the item was added with.</ResponseField>
-        <ResponseField name="eligibility_campaign_id" type="integer">The campaign the item was found eligible under.</ResponseField>
+        <ResponseField name="eligibility_campaign_uuid" type="string">UUID of the campaign the item was found eligible under.</ResponseField>
         <ResponseField name="coupon_id" type="string">The coupon applied to the item, if any.</ResponseField>
         <ResponseField name="eligibility_checked_at" type="string">When eligibility for the item was checked, in ISO 8601 format.</ResponseField>
         <ResponseField name="is_gift" type="integer" required>`1` if the item is a gift, `0` if it is not.</ResponseField>
@@ -126,11 +126,11 @@ curl --request GET \
           "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
           "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
           "offer_id": "sku-1",
-          "merchant_id": 93,
+          "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
           "eligible_price_cents": 450,
           "currency": "USD",
           "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
-          "eligibility_campaign_id": 118,
+          "eligibility_campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
           "coupon_id": null,
           "eligibility_checked_at": "2026-12-02T15:04:11.590118+00:00",
           "is_gift": 0,

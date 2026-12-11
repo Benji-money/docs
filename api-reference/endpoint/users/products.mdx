@@ -43,8 +43,8 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
     <ResponseField name="product_id" type="string" required>
       The offer ID, the same UUID as `offer_id` on eligibility and cart items. In Pilot this value is called `perk_id`. It is not `campaign_flow_id`.
     </ResponseField>
-    <ResponseField name="merchant_id" type="integer" required>
-      The merchant the offer belongs to.
+    <ResponseField name="merchant_uuid" type="string" required>
+      UUID of the merchant the offer belongs to.
     </ResponseField>
     <ResponseField name="reward_transaction_id" type="string" required>
       The reward transaction `uuid_id`.
@@ -52,8 +52,8 @@ api: "GET https://api-staging.withbenji.com/users/{user_id}/products"
     <ResponseField name="redemption_code" type="string">
       The code the member uses to collect the offer.
     </ResponseField>
-    <ResponseField name="redemption_code_id" type="string">
-      The identifier of the redemption code.
+    <ResponseField name="redemption_code_uuid" type="string">
+      UUID of the redemption code.
     </ResponseField>
     <ResponseField name="expires_at" type="string">
       When the claim expires.

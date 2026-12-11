@@ -31,8 +31,8 @@ api: 'POST https://api-staging.withbenji.com/access/token/exchange'
 <ResponseField name="user_uuid" type="string" required>
   The member's UUID. Use `user_uuid` on member endpoints.
 </ResponseField>
-<ResponseField name="merchant_id" type="integer" required>
-  Your system ID as specified on the Benji Platform.
+<ResponseField name="merchant_uuid" type="string" required>
+  UUID of the merchant.
 </ResponseField>
 <ResponseField name="token_data" type="object" required>
 An object holding the member access token and its expiry.
@@ -49,7 +49,7 @@ An object holding the member access token and its expiry.
     "code": "ok",
     "data": {
         "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
-        "merchant_id": 1,
+        "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
         "token_data": {
             "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
             "refresh_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",

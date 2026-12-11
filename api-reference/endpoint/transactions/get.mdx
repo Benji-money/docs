@@ -20,11 +20,11 @@ api: 'GET https://api-staging.withbenji.com/transactions/{id}'
     <ResponseField name="id" type="integer">Benji Platform reward transaction identifier</ResponseField>
     <ResponseField name="partner_uuid" type="string">The UUID of the partner associated with this transaction in the Benji Platform</ResponseField>
     <ResponseField name="partnership_uuid" type="string">The UUID of the partnership associated with this transaction in the Benji Platform</ResponseField>
-    <ResponseField name="campaign_id" type="integer">The ID of the campaign triggered for this transaction in the Benji Platform</ResponseField>
+    <ResponseField name="campaign_uuid" type="string">UUID of the campaign triggered for this transaction</ResponseField>
     <ResponseField name="user_uuid" type="string">The UUID of the user associated with the transaction in the Benji Platform</ResponseField>
     <ResponseField name="trigger_event_uuid_id" type="string">The UUID of the trigger event associated with the transaction in the Benji Platform</ResponseField>
     <ResponseField name="trigger_event_id" type="integer">The ID of the trigger event associated with the transaction in the Benji Platform</ResponseField>
-    <ResponseField name="merchant_id" type="integer">The ID of the merchant partner associated with this campaign in the Benji Platform</ResponseField>
+    <ResponseField name="merchant_uuid" type="string">UUID of the merchant associated with this transaction</ResponseField>
     <ResponseField name="transaction_amount" type="integer">The total dollar amount of the transaction</ResponseField>
     <ResponseField name="reward_amount" type="integer">The total amount of rewards earned or redeemed on this transaction</ResponseField>
     <ResponseField name="external_order_id" type="string">The external reference of the order on the merchant partner system</ResponseField>
@@ -58,13 +58,13 @@ api: 'GET https://api-staging.withbenji.com/transactions/{id}'
     "code": "ok",
     "data": {
         "reward_transaction": {
-            "campaign_id": "675976-khkgyt7-9876-khfiy",
+            "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
             "created_date": "2025-08-18T20:45:01.186277+00:00",
             "external_id": null,
             "external_order_id": null,
             "external_partner_transaction_id": null,
             "id": 5924,
-            "merchant_id": 41,
+            "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
             "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "partnership_uuid": "partnership-uuid",
             "trigger_event_uuid_id": "trigger-event-uuid",

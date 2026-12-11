@@ -13,8 +13,8 @@ api: 'POST https://api-staging.withbenji.com/reward_transaction/auth'
 <ParamField body="external_transaction_id" type="string" required>
   The unique identifier in your system of the order transaction.
 </ParamField>
-<ParamField body="campaign_id" type="integer">
-  The ID of the [campaign](/api-reference/endpoint/campaigns/get) associated with the transaction. Note that in cases of a single running campaign, this field is optional.
+<ParamField body="campaign_id" type="string">
+  The campaign UUID from [Get Campaign](/api-reference/endpoint/campaigns/get). Optional when a single campaign is running.
 </ParamField>
 <ParamField body="partner_id" type="integer">
   For marketplace-only scenarios, if the user pre-selected a partner to earn or redeem points on. When not passed, the user's default loyalty partner will be used.

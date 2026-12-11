@@ -15,7 +15,7 @@ An array of campaign objects associated with your account
 <Expandable title="items">
   A campaign object property
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="id" type="string">UUID of the campaign. Use it on [Get Campaign](/api-reference/endpoint/campaigns/get).</ResponseField>
+    <ResponseField name="uuid_id" type="string">UUID of the campaign. Use it as `id` on [Get Campaign](/api-reference/endpoint/campaigns/get).</ResponseField>
     <ResponseField name="name" type="string">The campaign display name as configured on the Benji Platform</ResponseField>
     <ResponseField name="description" type="string">The campaign's description as configured on the Benji platform</ResponseField>
     <ResponseField name="campaign_logo" type="string">URL of a marketing logo associated with the campaign</ResponseField>
@@ -36,7 +36,7 @@ An array of campaign objects associated with your account
             - **CUSTOM (4)** : Indicating a campaign triggered by a custom action
         </Expandable>
     </ResponseField>
-    <ResponseField name="merchant_id" type="integer">The ID of the merchant partner associated with this campaign in the Benji Platform</ResponseField>
+    <ResponseField name="merchant_uuid" type="string">UUID of the merchant associated with this campaign.</ResponseField>
     <ResponseField name="partner_uuid" type="string">The UUID of the partner associated with this campaign in the Benji Platform</ResponseField>
     <ResponseField name="base_reward" type="integer">The base reward conversion rate for earn and redeem type campaigns</ResponseField>
     <ResponseField name="start_date" type="datetime">The date this campaign will go live</ResponseField>
@@ -59,9 +59,9 @@ An array of campaign objects associated with your account
                 "campaign_type": 1,
                 "description": "This is a test campaign",
                 "end_date": null,
-                "id": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+                "uuid_id": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
                 "is_active": 1,
-                "merchant_id": 1,
+                "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
                 "name": "Test Campaign",
                 "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
                 "start_date": "2024-11-14T03:18:06+00:00",

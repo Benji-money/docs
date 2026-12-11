@@ -69,7 +69,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem_cart_by_token"
       The result for this item. Either `SUCCESS` or `FAILED`.
     </ResponseField>
 
-    <ResponseField name="reward_transaction_id" type="string">
+    <ResponseField name="reward_transaction_uuid" type="string">
       UUID of the reward transaction created for the item. `null` when the item failed.
     </ResponseField>
 
@@ -114,7 +114,7 @@ curl --request POST \
                 "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71",
                 "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                 "status": "SUCCESS",
-                "reward_transaction_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
+                "reward_transaction_uuid": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
                 "error_code": null,
                 "error_message": null
             },
@@ -123,7 +123,7 @@ curl --request POST \
                 "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71",
                 "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
                 "status": "FAILED",
-                "reward_transaction_id": null,
+                "reward_transaction_uuid": null,
                 "error_code": "external_transaction_error",
                 "error_message": "Failed to claim product a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71 for user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
             }

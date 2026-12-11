@@ -51,9 +51,9 @@ A request that breaks one of these rules returns `403` (`forbidden_error`) and d
 ### Response
 
 <ResponseField name="cart" type="object" required>
-  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Get Cart](/api-reference/endpoint/users/get-cart): `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`. `eligible_price_cents` is integer loyalty points from eligibility `reward_amount`, not cents. `currency` is a legacy default.
+  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Get Cart](/api-reference/endpoint/users/get-cart): `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`. `eligible_price_cents` is integer loyalty points from eligibility `reward_amount`, not cents. Do not use `currency` to format `eligible_price_cents`. `eligible_price_cents` is the points price from eligibility `reward_amount`.
 
-  A `409` for an ineligible item includes `offer_id`. `out_of_stock`, `quantity_exceeds_stock`, and `quantity_exceeds_purchase_limit` use the messages in the examples below. Validate Cart uses the Campaign Eligibility reasons as strings. Reason 12 (`requires_login`) is `session_expired`. It also adds `quantity_exceeds_stock` and `quantity_exceeds_purchase_limit`. A missing reason falls back to `status_tier_condition_failed`. These eligibility codes use `This cart item is not eligible.` and `offer_id`: `incomplete_transaction_context`, `transaction_amount_condition_failed`, `item_price_condition_failed`, `product_condition_failed`, `status_tier_condition_failed`, `custom_attribute_condition_failed`, `transaction_session_incomplete`, `user_limit_exceeded`, `user_limit_minimum_not_met`, `insufficient_funds`, `session_expired`, `user_blocked`, `upsell_cart_condition`.
+  A `409` for an ineligible item includes `offer_id`. These codes use `This cart item is not eligible.` and `offer_id`: `incomplete_transaction_context`, `transaction_amount_condition_failed`, `item_price_condition_failed`, `product_condition_failed`, `status_tier_condition_failed`, `custom_attribute_condition_failed`, `transaction_session_incomplete`, `user_limit_exceeded`, `user_limit_minimum_not_met`, `insufficient_funds`, `session_expired`, `user_blocked`, `upsell_cart_condition`, `out_of_stock`, `quantity_exceeds_stock`, `quantity_exceeds_purchase_limit`.
 
   `404` `cart_not_found_error` when there is no active cart. `cart_validation_eligibility_service_error` is `Failed to validate cart eligibility for partnership_id=<id>`.
 </ResponseField>
@@ -153,7 +153,7 @@ curl --request POST \
 ```json 409
 {
   "code": "out_of_stock",
-  "message": "This cart item is out of stock.",
+  "message": "This cart item is not eligible.",
   "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"
 }
 ```
@@ -161,7 +161,7 @@ curl --request POST \
 ```json 409
 {
   "code": "quantity_exceeds_stock",
-  "message": "The requested quantity isn't available. Please reduce your selection.",
+  "message": "This cart item is not eligible.",
   "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"
 }
 ```
@@ -169,7 +169,7 @@ curl --request POST \
 ```json 409
 {
   "code": "quantity_exceeds_purchase_limit",
-  "message": "You've exceeded the allowed quantity for this offer.",
+  "message": "This cart item is not eligible.",
   "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"
 }
 ```

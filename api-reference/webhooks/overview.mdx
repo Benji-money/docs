@@ -70,8 +70,8 @@ The following events and their corresponding entity types are supported:
 <Tip>Typically after receiving a user entity webhook event, you will interact with [Get User](/api-reference/endpoint/users/get) using the member's UUID to receive additional user data. Send the partner API key in the `x-api-key` header. You can read members who are linked to your program. Fields for other programs are not returned.</Tip>
 #### Transaction Events
 <Expandable title="Transaction Events">
-    - transaction_authenticated : Indicating a [transaction authentication token](/api-reference/endpoint/transactions/authenticate) has been created. This event currently delivers a custom body (`transaction_amount`, `reward_amount`, `redeem_amount`, `external_user_id`, `partner_id`) rather than the standard envelope above.
-    - reward_transaction_created : Indicating a [transaction has been created](/api-reference/endpoint/transactions/create)
+    - transaction_authenticated : Indicating a transaction authentication token has been created. This event currently delivers a custom body (`transaction_amount`, `reward_amount`, `redeem_amount`, `external_user_id`, `partner_id`) rather than the standard envelope above.
+    - reward_transaction_created : Indicating a transaction has been created.
     - reward_transaction_status_changed : Indicating a transaction has been updated, typically meaning a status change on the transaction. This event currently delivers a custom body (`benji_transaction_id`, `status`, `merchant_transaction_id`, `external_partner_transaction_id`) rather than the standard envelope above.
     - reward_transaction_fraud_alert : Indicating a standalone reward transaction has been flagged for fraud. This event is not sent for transactions that belong to a cart; those are covered by `cart_fraud_alert`.
 </Expandable>

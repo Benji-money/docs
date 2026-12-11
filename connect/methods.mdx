@@ -42,10 +42,10 @@ Fired when the Connect **flow completes successfully** (transport event `FLOW_SU
   - **`context`** — SDK context (`namespace`, `version`).
   - **`action`** (optional) — One of `connect`, `transfer`, `redeem`, or `login`. Login is a valid action.
   - **`user_data`** (optional) — Structured user and status:
-    - **`user`**: `id`, `first_name`, `last_name`, optional `uuid`
+    - **`user`**: `uuid` (the member id), `first_name`, `last_name`
     - **`status`**: `status_id`, `num_of_rewards`, `reward_status`, optional `partner_status_tier_id`
     - **`extra_data`** (optional): e.g. totals, dates
-  - **`transaction_data`** (optional) — When applicable: `action`, `amount`, `trigger_event_id`, `trigger_name`
+  - **`transaction_data`** (optional) — When applicable: `action`, `amount`, `trigger_event_uuid_id`, `trigger_name`
 
 Example shape (illustrative):
 
@@ -55,7 +55,6 @@ Example shape (illustrative):
   "action": "connect",
   "user_data": {
     "user": {
-      "id": 12345,
       "first_name": "Test",
       "last_name": "User",
       "uuid": "550e8400-e29b-41d4-a716-446655440000"
@@ -69,7 +68,7 @@ Example shape (illustrative):
   "transaction_data": {
     "action": "redeem",
     "amount": 1000,
-    "trigger_event_id": "abc-123",
+    "trigger_event_uuid_id": "f0f8ae48-f005-471c-9a15-ec53c207218c",
     "trigger_name": "connect"
   }
 }

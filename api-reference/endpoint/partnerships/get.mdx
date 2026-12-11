@@ -108,12 +108,8 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
           The date and time when this campaign was activated, in ISO 8601 format. May be null.
         </ResponseField>
 
-        <ResponseField name="template_uuid" type="string">
-          UUID of the template campaign this campaign is based on. May be null.
-        </ResponseField>
-
         <ResponseField name="total_rewards" type="integer">
-          The total amount of rewards distributed through this campaign so far, in the smallest currency unit (for example, cents).
+          The total points distributed through this campaign so far.
         </ResponseField>
 
       </Expandable>
@@ -158,7 +154,6 @@ curl --request GET \
           "start_date": null,
           "end_date": null,
           "activation_date": null,
-          "template_uuid": null,
           "total_rewards": 0
         }
       ]

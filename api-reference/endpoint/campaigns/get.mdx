@@ -6,7 +6,7 @@ api: 'GET https://api-staging.withbenji.com/campaigns/{id}'
 ---
 
 <Note>
-  Get Campaign takes a JWT: super admin, partner API, partner admin, merchant API, merchant admin, or Connect SDK. A member token is refused.
+  Send the partner API key in the `x-api-key` header. A member access token is not required. A member token is refused.
 </Note>
 
 <ParamField path="id" type="string" required>

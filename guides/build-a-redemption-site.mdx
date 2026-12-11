@@ -109,7 +109,7 @@ Rate-limit the public Connect-token route. Anonymous visitors call it.
 
 **2b. The browser opens Connect and posts the exchange token to your server.** See [Initialization](/connect/initialization) and [Methods & Events](/connect/methods). Login `onSuccess` sends the exchange token only. It does not include `user_data` or a points balance.
 
-With any auth type except `DUMMY`, `open()` does not show a modal. The member clicks the Benji button in your container. Keep your own loading timeout. `onLoginDisplayed` is not a substitute for that timeout.
+With any auth type except `DUMMY` (0), `open()` does not show a modal. The member clicks the Benji button in your container. Keep your own loading timeout. `onLoginDisplayed` is not a substitute for that timeout.
 
 ```typescript src/login.ts
 import { ConnectSDK } from "@benji-money/connect-sdk";
@@ -125,9 +125,9 @@ export async function signIn() {
     environment: "sandbox",
     token: mint.token,
     mode: 5,
+    auth_type: 6, // OAUTH_PKCE. LOGIN mode only. Omitted when there is no auth config. Not a mint response field.
     login: { container: "#benji-login" },
     tokenData: {
-      authType: 6, // integer 1 to 6, from Benji at onboarding, not from the mint response
       partnerAuthLink: mint.connect_url,
     },
     onLoginDisplayed: () => { /* hide your loading state; keep your own timeout */ },
@@ -182,7 +182,7 @@ On Sandbox, the exchange token lasts 30 minutes and is single use, and the membe
   Read `access_token_expires_at` from Exchange Token instead of assuming a fixed lifetime.
 </Note>
 
-Exchange returns the member's `user_uuid`, `merchant_uuid`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Read `total_rewards` on the returned row. Get User does not return `partner_id` on that object. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
+Exchange returns the member's `user_uuid`, `merchant_uuid`, and `token_data`. It does not return a points balance. To read the balance, call [Get User](/api-reference/endpoint/users/get) at `/users/{user_id}` with the member's `user_uuid` from Exchange Token and `include=partner_status_tiers`. Send the partner API key in the `x-api-key` header. You can read members who are linked to your program. Fields for other programs are not returned. For example, `/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`. On `data.user.partner_status_tiers`, read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed`. Read `total_rewards` on the returned row. Get User does not return `partner_id` on that object. Use the same `user_uuid` on `GET /users/{user_id}/products`. Cart routes under `/users/{user_id}/partners/{partner_id}/cart` take that member UUID as `{user_id}` and the partner UUID as `{partner_id}`. Get User needs only the `x-api-key`. Those other calls also need the member access token.
 
 ```typescript
 const user = await benji<{ user: { partner_status_tiers: {
@@ -238,8 +238,6 @@ Each row tells you whether the member can redeem the offer (`is_eligible`), why 
 </Tip>
 
 Do not send a user payload (`extra_data`) on eligibility calls. Benji loads the member's balance and tier itself.
-
-A failed eligibility call (for example `504`) can be retried, ideally with a short backoff and fewer IDs per bulk call. A retry issues new redemption tokens, and tokens from the failed call expire unused. If eligibility fails, let the member retry.
 
 ## Step 4: check out
 
@@ -316,10 +314,8 @@ After a successful redemption, drop any eligibility and member data you cached, 
 | `429` | `{"message":"Too Many Requests"}` is the per-second limit. `{"message":"Limit Exceeded"}` is the Sandbox daily limit. The single-use token is not consumed | Back off and retry. A redemption token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token |
 | `500` `unexpected_error` | Benji failed the request. If the same request fails again after a short backoff, retrying will not help. Something in the request data, for example one cart item, triggers it | Retry eligibility at most a few times with backoff, never redeem. Then show the cart without live prices so the member can remove items, and report it to Benji. See [What to send Benji](#what-to-send-benji) |
 | `502` | `reservation_rebook_failed_error`, `cart_redemption_token_service_error`, or an upstream failure | Do not mint a new redemption token |
-| `504` on eligibility | The call failed | Retry, ideally with a short backoff and fewer IDs on a bulk call. A retry issues new redemption tokens, and tokens from the failed call expire unused. If eligibility fails, let the member retry |
-| `504` on redeem | The call failed or timed out | Do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through |
 
-Redeem requests have no client idempotency key. The single-use token is what stops a double charge. After a failed or timed-out redeem, including `504` or `400` (`external_transaction_error`), do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through. Debit or fulfillment may already have finished.
+Redeem requests have no client idempotency key. The single-use token is what stops a double charge. After a failed or timed-out redeem, including `400` (`external_transaction_error`), do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through. Debit or fulfillment may already have finished.
 
 ### What to send Benji
 

@@ -224,7 +224,7 @@ curl --request POST \
 </ResponseExample>
 
 <Warning>
-  There is no client idempotency key. The single-use token is the idempotency control: a reused `token` returns `404` (`resource_not_found_error`). After a failed or timed-out redeem, including `504` or `400` (`external_transaction_error`), do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through. Debit or fulfillment may already have finished, and a second token can charge the member twice.
+  There is no client idempotency key. The single-use token is the idempotency control: a reused `token` returns `404` (`resource_not_found_error`). After a failed or timed-out redeem, including `400` (`external_transaction_error`), do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through. Debit or fulfillment may already have finished, and a second token can charge the member twice.
 </Warning>
 
 <Note>

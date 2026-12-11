@@ -40,15 +40,15 @@ pnpm add @benji-money/connect-sdk
 
 ## How the Benji Connect SDK loads Connect
 
-When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay and loads the Connect experience inside it. With any auth type except `DUMMY`, `open()` does not show a modal. The member clicks the Benji button rendered in `login.container`.
+When you call **`open()`**, the **Benji Connect SDK** creates a modal overlay and loads the Connect experience inside it. With any auth type except `DUMMY` (0), `open()` does not show a modal. The member clicks the Benji button rendered in `login.container`.
 
 ## Login options
 
 | Option | Required | Meaning |
 | --- | --- | --- |
 | `mode` | Login: yes | `5` |
-| `login.container` | Login with any auth type except `DUMMY` | CSS selector or element. Connect renders the sign-in button inside it. Give it a size |
-| `tokenData.authType` | Login | An integer from 1 to 6. Benji gives you this at onboarding. It is not a field on the Create Token response |
+| `login.container` | Login with any auth type except `DUMMY` (0) | CSS selector or element. Connect renders the sign-in button inside it. Give it a size |
+| `auth_type` | Login only | `0` DUMMY, `1` CUSTOM, `2` OKTA_OAUTH, `3` SQUARE_LOYALTY, `4` PARTNER_OTP, `5` PARTNER_ID, `6` OAUTH_PKCE. Omitted when there is no auth config. It is not a field on the Create Token response |
 | `tokenData.partnerAuthLink` | Login | `connect_url` from Create Connect Token |
 | `onLoginDisplayed` | no | Connect has painted the button. Use it to hide your own loading state. Keep your own loading timeout. Do not rely on this callback alone |
 

@@ -7,8 +7,8 @@ api: 'POST https://api-staging.withbenji.com/transactions/{id}/reverse'
 
 <Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
 
-<ParamField path="id" type="string" required>
-  The `reward_transaction_uuid` from [Redeem by Token](/api-reference/endpoint/transactions/redeem).
+<ParamField path="id" type="integer" required>
+  The integer reward transaction id. For example, `5924`.
 </ParamField>
 
 ### Return values
@@ -16,13 +16,18 @@ api: 'POST https://api-staging.withbenji.com/transactions/{id}/reverse'
   A reward_transaction object property
   <Expandable title="properties" defaultOpen="true">
     <ResponseField name="reward_transaction_uuid" type="string">The `reward_transaction_uuid` from [Redeem by Token](/api-reference/endpoint/transactions/redeem).</ResponseField>
-    <ResponseField name="transaction_status" type="string">
-    String representing one of the transaction status values:
+    <ResponseField name="transaction_status" type="integer">
+    The same status scale as [Redeem by Token](/api-reference/endpoint/transactions/redeem). A successful reverse writes `5`, or `8` when the reversal type is void.
         <Expandable title="possible transaction status values" type="enum">
-            - **REVERSED (1)** : Indicating a transaction was successfully reversed <br/>
-            - **FAILED (2)** : Indicating a transaction failed to reverse since it has already been completed  <br/>
-            - **PENDING (3)** : Indicating a transaction is pending and has not been reversed yet  <br/>
-            - **INITIATED (4)** : Indicating a transaction was initiated but not yet reversed  <br/>
+            - **INITIATED (1)** : Transaction has been initiated <br />
+            - **PENDING (2)** : Transaction is pending and has not been confirmed by the partner yet <br />
+            - **COMPLETED (3)** : Transaction has been completed successfully <br />
+            - **ERROR (4)** : An error occurred during processing <br />
+            - **REVERSED (5)** : Transaction was reversed <br />
+            - **FAILED (6)** : Transaction was rejected by the partner <br />
+            - **CANCELLED (7)** : Transaction was cancelled <br />
+            - **VOID (8)** : Transaction was voided because the offer could not be claimed <br />
+            - **VOID_FAILED (9)** : Voiding the transaction failed <br />
         </Expandable>
     </ResponseField>
     
@@ -35,7 +40,7 @@ api: 'POST https://api-staging.withbenji.com/transactions/{id}/reverse'
     "code": "ok",
     "data": {
         "reward_transaction_uuid": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
-        "transaction_status": "REVERSED"
+        "transaction_status": 5
      
     }
 }

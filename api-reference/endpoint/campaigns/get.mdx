@@ -5,7 +5,9 @@ sidebarTitle: 'Get Campaign'
 api: 'GET https://api-staging.withbenji.com/campaigns/{id}'
 ---
 
-<Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
+<Note>
+  Get Campaign takes a JWT: super admin, partner API, partner admin, merchant API, merchant admin, or Connect SDK. A member token is refused.
+</Note>
 
 <ParamField path="id" type="string" required>
   The campaign UUID from [List Campaigns](/api-reference/endpoint/campaigns/list).

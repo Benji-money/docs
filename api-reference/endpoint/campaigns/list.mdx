@@ -5,7 +5,9 @@ sidebarTitle: 'List Campaigns'
 api: 'GET https://api-staging.withbenji.com/campaigns'
 ---
 
-<Note>The `x-api-key` header value to be used on this API is your **partner API key**, which can be generated through the dashboard.</Note>
+<Note>
+  List Campaigns takes any JWT. Partner API and partner admin callers are limited to their own partner.
+</Note>
 
 This endpoint returns all of the partner's campaigns, of every type. It does not accept a `campaign_types` filter. Unknown query fields are dropped.
 

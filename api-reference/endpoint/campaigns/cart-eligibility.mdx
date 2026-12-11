@@ -62,7 +62,7 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
 </ParamField>
 
 <Warning>
-  Do not send `partner_id` or a user payload (`extra_data`) in the body. A body `partner_id` is rejected with `400`. A user payload (`extra_data`) is ignored for partner and member callers and does not cause an error. Benji loads the member's balance and tier itself.
+  Do not send `partner_id` or a user payload (`extra_data`) in the body. A body `partner_id` is rejected with `400`. `extra_data` is ignored for a partner key or member token. Benji loads the member's balance and tier itself.
 </Warning>
 
 ### Response
@@ -110,7 +110,7 @@ Use this endpoint to show live prices for the offers in a member's cart, includi
 </ResponseField>
 
 <ResponseField name="discount_type" type="integer">
-  The type of the applied coupon discount, if any.
+  Integer. `1` is percent, `2` is fixed points, and `null` when no coupon is applied. Any other integer is rejected and the coupon isn't applied.
 </ResponseField>
 
 <ResponseField name="discount_value" type="number">

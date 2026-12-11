@@ -6,7 +6,7 @@ api: 'GET https://api-staging.withbenji.com/users/{user_id}'
 ---
 
 <Note>
-  Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned.
+  Send the partner API key in the `x-api-key` header. You can read members who are linked to your program. Fields for other programs are not returned.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
@@ -18,12 +18,12 @@ api: 'GET https://api-staging.withbenji.com/users/{user_id}'
 </ParamField>
 
 <ParamField query="include" type="string">
-  `partner_status_tiers` includes your program's points on `data.user.partner_status_tiers`. Partners only see their own partner's tier rows, so you do not match on `partner_id`. Read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed` on the returned rows. Send your partner API key.
+  `partner_status_tiers` includes your program's points on `data.user.partner_status_tiers`. Partners only see their own partner's tier rows, so you do not match on `partner_id`. Read `total_rewards`, `total_rewards_earned`, and `total_rewards_redeemed` on the returned rows. Send the partner API key in the `x-api-key` header.
 </ParamField>
 
 ### What you can read
 
-Send your partner API key. You can read members who are linked to your program. Fields for other programs are not returned. Put the member's UUID in the path.
+Send the partner API key in the `x-api-key` header. You can read members who are linked to your program. Fields for other programs are not returned. Put the member's UUID in the path.
 
 ### Response
 
@@ -158,5 +158,5 @@ curl --request GET \
 </ResponseExample>
 
 <Tip>
-This endpoint retrieves a member who is linked to your program. Send your partner API key. Fields for other programs are not returned.
+This endpoint retrieves a member who is linked to your program. Send the partner API key in the `x-api-key` header. Fields for other programs are not returned.
 </Tip>

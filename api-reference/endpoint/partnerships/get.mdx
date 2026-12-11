@@ -29,7 +29,7 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
 <ResponseField name="partnership" type="object" required>
   The partnership object.
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="uuid_id" type="string">
+    <ResponseField name="partnership_uuid" type="string">
       The UUID of the partnership. Use this identifier on this endpoint, as `partnership_id` on [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility) and [Cart Eligibility](/api-reference/endpoint/campaigns/cart-eligibility), and in `partnership_ids` on [Bulk Campaign Eligibility](/api-reference/endpoint/campaigns/bulk-eligibility). May be null.
     </ResponseField>
     <ResponseField name="id" type="integer" required>
@@ -72,7 +72,7 @@ api: "GET https://api-staging.withbenji.com/partnerships/{id}"
       Campaigns associated with this partnership. Returned when `include` contains `campaigns`. May be null when campaigns are not included.
 
       <Expandable title="campaign properties">
-        <ResponseField name="uuid_id" type="string" required>
+        <ResponseField name="campaign_uuid" type="string" required>
           UUID of the campaign.
         </ResponseField>
 
@@ -180,7 +180,7 @@ curl --request GET \
   "data": {
     "partnership": {
       "id": 42,
-      "uuid_id": "550e8400-e29b-41d4-a716-446655440000",
+      "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
       "name": "Test Partnership",
       "description": "A partnership between merchant and loyalty partner",
       "img": "https://example.com/partnership-logo.png",
@@ -194,7 +194,7 @@ curl --request GET \
       "created_date": "2024-11-20T00:30:57.256493+00:00",
       "campaigns": [
         {
-          "uuid_id": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+          "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
           "name": "Redeem perk campaign",
           "description": null,
           "campaign_logo": null,

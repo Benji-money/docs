@@ -51,7 +51,7 @@ Send your partner API key. You can read members who are linked to your program. 
     <ResponseField name="partner_status_tiers" type="array">
       List of partner status tier objects associated with the user. Each object contains details about the user's status with a partner.
       <Expandable title="partner status tier properties">
-        <ResponseField name="uuid_id" type="string">UUID of this user-partner status row.</ResponseField>
+        <ResponseField name="user_partner_status_uuid" type="string">UUID of this user-partner status row.</ResponseField>
         <ResponseField name="user_uuid_id" type="string">UUID of the member. Stable across partners.</ResponseField>
         <ResponseField name="partner_status_tier_uuid" type="string">UUID of the partner status tier.</ResponseField>
         <ResponseField name="external_id" type="string">External system identifier for the partner status tier, if applicable.</ResponseField>
@@ -66,7 +66,7 @@ Send your partner API key. You can read members who are linked to your program. 
     <ResponseField name="merchants" type="array">
       List of merchant association objects for the user. Each object contains details about the user's relationship with a merchant.
       <Expandable title="merchant properties">
-        <ResponseField name="uuid_id" type="string">UUID of this user-merchant row.</ResponseField>
+        <ResponseField name="user_merchant_uuid" type="string">UUID of this user-merchant row.</ResponseField>
         <ResponseField name="merchant_uuid" type="string">UUID of the merchant.</ResponseField>
         <ResponseField name="external_id" type="string">External system identifier for the merchant association, if applicable.</ResponseField>
         <ResponseField name="total_rewards_earned" type="integer">Total rewards earned with this merchant.</ResponseField>
@@ -103,7 +103,7 @@ curl --request GET \
                 {
                     "created_date": "2026-02-09T14:50:17.198641+00:00",
                     "external_id": "4731354127758848",
-                    "uuid_id": "4c8a1e56-2d90-4b3f-a7c1-0e5f6b2d8a47",
+                    "user_merchant_uuid": "4c8a1e56-2d90-4b3f-a7c1-0e5f6b2d8a47",
                     "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
                     "total_rewards_earned": 0,
                     "total_rewards_redeemed": 0
@@ -111,7 +111,7 @@ curl --request GET \
                 {
                     "created_date": "2026-02-11T18:08:18.532675+00:00",
                     "external_id": "daae5365-c895-48bf-bc23-a9861a351e04",
-                    "uuid_id": "d1e6b4a2-7c50-4f8b-9a31-2b0c5e7d4f68",
+                    "user_merchant_uuid": "d1e6b4a2-7c50-4f8b-9a31-2b0c5e7d4f68",
                     "merchant_uuid": "8a4c2e91-6b35-4d70-9f18-1c5a0e3b7d24",
                     "total_rewards_earned": 3327,
                     "total_rewards_redeemed": 0
@@ -122,7 +122,7 @@ curl --request GET \
                     "created_date": "2026-02-08T00:16:10.255945+00:00",
                     "external_id": "4731354127758848",
                     "first_name": "Test",
-                    "uuid_id": "9d4e2b71-3c58-4a6f-8e10-7b2d1c5a0f93",
+                    "user_partner_status_uuid": "9d4e2b71-3c58-4a6f-8e10-7b2d1c5a0f93",
                     "last_name": "User",
                     "partner_status_tier_uuid": "1a6f4c92-8e30-4d7b-9b12-c5e0a3d7f846",
                     "total_rewards": 8696,

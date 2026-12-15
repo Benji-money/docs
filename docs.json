@@ -43,6 +43,12 @@
               "pilot/users",
               "pilot/settings"
             ]
+          },
+          {
+            "group": "Benji Intelligence",
+            "pages": [
+              "intelligence/mcp"
+            ]
           }
         ]
       },

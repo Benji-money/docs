@@ -11,7 +11,7 @@ Login (`mode: 5`) is SDK-only. Hosted Connect does not support it. Your server c
 - Install `@benji-money/connect-sdk@1.1.4-beta.14` with npm and a bundler. `1.1.3` stays on "Loading sign-in…" in Login mode. See [Initialization](/connect/initialization).
 - Create the token with [Create Token](/connect/create_token): `mode: 5` and your partner UUID in `partner_id`. You can only create Login tokens for your own partner.
 - Pass `login.container`, an element that exists when `open()` runs. Give it a size.
-- Benji must register every site origin that shows Connect, for sandbox and for production, during onboarding. Send the scheme, host, and port. Sandbox does not accept `localhost` origins. An unregistered origin makes sign-in hang at loading with no error, and no SDK callback fires.
+- On sandbox, register the page origin on the Allowed Origins tab in Pilot, for the partner that mints the Login token. Include the scheme, host, and port. See [Allowed site origins](/connect/initialization#allowed-site-origins).
 
 ## auth_type
 

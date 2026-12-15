@@ -12,7 +12,17 @@ sidebarTitle: "Initialization"
 
 ## Allowed site origins
 
-Benji must register every site origin that shows Connect, for sandbox and for production, during onboarding. Send the scheme, host, and port. Sandbox does not accept `localhost` origins. An unregistered origin makes sign-in hang at loading with no error, and no SDK callback fires.
+Register the site origins that can show Connect on the partner or merchant that mints the connect token. That is the same entity that owns the API keys and the IP allowlist. Origins belong to that partner or merchant, not to a partnership. For Login (`mode: 5`), that entity is typically the partner.
+
+In Pilot, open Developer Settings and the Allowed Origins tab, in the partner or merchant context, and add or remove origins there. The Allowed Origins tab, and Connect using this list, are available on sandbox. Production Connect does not use this list yet.
+
+On sandbox you can register any scheme, host, and port, including `localhost`. Matching is exact on scheme, host, and port. There are no wildcard subdomains. When Production Connect uses this list, only `https` hostnames on port 443 are allowed: no other ports, and no `http`.
+
+For a Connect load, the allowlist is Benji's own origins plus the origins registered by the entity that minted the token. That list is used for iframe embedding, for the session-create origin check, and for the browser host-origins check used for `postMessage` and the login return. A disallowed origin on session create returns `403` `host_origin_rejected`. An origin that is not allowed also makes sign-in hang at loading with no error, and no SDK callback fires.
+
+The Connect URL must include `connect_token` for the registered origins to apply to embedding. A Connect URL without the token uses only Benji's own origins.
+
+After you add or remove an origin, Connect can take about 60 seconds to pick up the change, or about 10 seconds when the list is empty. If the connect token was created before that entity's origins were recorded, create a new connect token.
 
 <Warning>
   Login with a partner sign-in needs SDK `1.1.4-beta.14`. `1.1.3` stays on "Loading sign-in…" in Login mode.

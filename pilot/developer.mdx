@@ -4,7 +4,7 @@ icon: "display-code"
 description: "Manage API authentication, webhook subscriptions, and platform integrations"
 ---
 
-The Developer page has four tabs: API Tokens, Webhooks, Integrations, and IP Whitelisting. It does not show partner, campaign, or partnership IDs.
+The Developer page has four tabs: API Tokens, Webhooks, Integrations, and IP Whitelisting. On sandbox it also has an Allowed Origins tab. It does not show partner, campaign, or partnership IDs.
 
 ![Developer](/images/Developer.png)
 
@@ -60,6 +60,10 @@ Each webhook displays:
 - **TRANSACTION**: transaction\_authenticated, reward_transaction_created, reward_transaction_status_changed, reward\_transaction\_fraud\_alert
 
 For detailed information about webhook authentication and payload formats, click the info icon next to the Add Webhook button.
+
+### Allowed Origins
+
+On sandbox, partners and merchants add and remove the site origins that can show Connect. Open Developer Settings, then the Allowed Origins tab, in the partner or merchant context. See [Allowed site origins](/connect/initialization#allowed-site-origins).
 
 ### IP Whitelisting
 

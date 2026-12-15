@@ -46,6 +46,7 @@
           },
           {
             "group": "Benji Intelligence",
+            "tag": "Beta",
             "pages": [
               "intelligence/mcp"
             ]

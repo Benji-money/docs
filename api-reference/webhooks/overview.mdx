@@ -1,6 +1,6 @@
 ---
 title: "Benji Platform Webhooks Overview"
-description: "An overview of the Benji Platform webhooks, allowing you to receive real-time updates on users, campaigns, reward transactions, carts, and fraud alerts."
+description: "An overview of the Benji Platform webhooks, allowing you to receive real-time updates on users, reward transactions, carts, and fraud alerts."
 sidebarTitle: "Overview"
 ---
 
@@ -8,7 +8,6 @@ sidebarTitle: "Overview"
 
 The Benji Platform webhooks allow you to receive updates in near real-time on activities in your partnership ecosystem. The following webhook entities are supported:
 - **Users**: Updates on a user's partner connect status and lifecycle on the Benji Platform.
-- **Campaigns**: Updates to relevant campaigns and their lifecycle on the Benji Platform.
 - **Transactions**: Updates on reward transaction statuses and lifecycle, including fraud alerts on standalone reward transactions.
 - **Carts**: Updates when a cart is redeemed, including fraud alerts on a redeemed cart.
 
@@ -24,7 +23,6 @@ Deliveries from the standard webhook sender include the following JSON body para
     Integer representing an enum of one of the following entity type values:
         <Expandable title="possible entity type values" type="enum">
             - **USER (1)** : Indicating a user entity <br/>
-            - **CAMPAIGN (2)** : Indicating a campaign entity  <br/>
             - **TRANSACTION (3)** : Indicating a reward transaction entity  <br />
             - **CART (4)** : Indicating a cart entity
         </Expandable>
@@ -35,23 +33,17 @@ Deliveries from the standard webhook sender include the following JSON body para
   Optional event-specific payload. Omitted when the event has no extra data.
 </ParamField>
 
-### Webhook Authentication
+### Delivery, retries and signatures
 
-In order to optionally authenticate and validate that the webhook was received from the Benji Platform, Benji provides a header value representing a signature that you can then validate.
-The signature is essentially the webhook body, signed with the salt provided in the response from the [subscribe endpoint](/api-reference/webhooks/subscribe), using an HMAC SHA-256 (HS256) algorithm.
-To authenticate the webhook, you can go through the following steps:
-- Store the salt returned in the subscribe API call.
-- When receiving a webhook:
-  - Extract the timestamp from the x-benji-timestamp header value.
-  - Create the signature input by concatenating: **timestamp** and **body**.
-  - Generate a signature using HMAC SHA-256 with your stored salt: HMAC-SHA256(salt, concatenated timestamp and body string).
-- Extract the provided signature from the x-benji-signature header value.
-- Compare your signed body and the signature provided, and continue processing the webhook only if the signatures match.
+Benji delivers webhooks with an asynchronous `POST`. The body is `Content-Type: application/json`. The request times out after 5 seconds. Any HTTP status below 400 is a success. A `4xx` or `5xx`, a timeout, or a network error is a failed attempt.
 
-The webhook will also contain a header including the datetime in GMT format of the event. Typically, you can use this field to validate that this webhook is not a **replay** event.
+Store the salt for your subscription. Benji gives it to you when it configures the subscription. Admins can also copy it from **Developer > Webhooks** in Pilot.
 
-<ParamField header="x-benji-signature" type="string">Signature described above</ParamField>
-<ParamField header="x-benji-timestamp" type="string">String representing the datetime in GMT format of the event</ParamField>
+Each delivery sets `X-Benji-Timestamp` to Unix time in seconds and `X-Benji-Signature` to `sha256=<hex>`. The hex is an HMAC-SHA256 of `<timestamp><raw body>` with no separator, keyed by the subscription salt. Both headers are regenerated on every retry. Verify the signature against the raw body and reject old timestamps.
+
+Benji makes 10 attempts in total: the initial delivery plus 9 retries. The delays before attempts 2 through 10 are 1 minute, 5 minutes, 15 minutes, 1 hour, 6 hours, then 24 hours for the last four. Each delay has about 10% jitter. After the 10th failure, delivery stops.
+
+There is no ordering guarantee and no delivery ID header. Make handlers idempotent using `event_name` and `entity_id`. For `reward_transaction_status_changed`, use `benji_transaction_id` (the `reward_transaction_uuid`) and `status`.
 
 ### Webhook body sample
 
@@ -65,7 +57,7 @@ The webhook will also contain a header including the datetime in GMT format of t
 
 ### Webhook Flow
 A typical webhook flow requires the following steps:
-- **[Subscribe to an event](/api-reference/webhooks/subscribe)** and register your webhook endpoint. The Benji Platform will send any updates to this event to this endpoint using a **POST** request.
+- **Benji registers your endpoint** during onboarding. Self-serve subscription routes are not available. The Benji Platform sends updates to that endpoint with a **POST** request. See [Subscribe](/api-reference/webhooks/subscribe).
 - **Listen to any webhooks** on your registered webhook event endpoint.
 - **Call the Benji Platform API** to retrieve additional information on the entity based on the event_name and the entity_type parameters in the webhook.
 
@@ -75,22 +67,15 @@ The following events and their corresponding entity types are supported:
 <Expandable title="User Events">
     - user_partner_authentication_created : Indicating a user has successfully connected with a partner through the Benji Platform
 </Expandable>
-<Tip>Typically after receiving a user entity webhook event, you will interact with the [get user status](/api-reference/endpoint/status/get) endpoint using the entity_id from the webhook to receive additional user data.</Tip>
-#### Campaign Events
-<Expandable title="Campaign Events">
-    - campaign_updated : Indicating a campaign that you are associated with has been updated
-    - campaign_activated : Indicating a campaign you are associated with has been activated (either manually or by reaching its scheduled date)
-    - campaign_ended : Indicating a campaign has ended (either manually or by surpassing its end date)
-</Expandable>
-<Tip>Typically after receiving a campaign entity webhook event, you will interact with the [get campaign](/api-reference/endpoint/campaigns/get) endpoint using the entity_id from the webhook to receive additional campaign data.</Tip>
+<Tip>Typically after receiving a user entity webhook event, you will interact with [Get User](/api-reference/endpoint/users/get) using the member's UUID to receive additional user data. Send the partner API key in the `x-api-key` header. You can read members who are linked to your program. Fields for other programs are not returned.</Tip>
 #### Transaction Events
 <Expandable title="Transaction Events">
-    - transaction_authenticated : Indicating a [transaction authentication token](/api-reference/endpoint/transactions/authenticate) has been created. This event currently delivers a custom body (`transaction_amount`, `reward_amount`, `redeem_amount`, `external_user_id`, `partner_id`) rather than the standard envelope above.
-    - reward_transaction_created : Indicating a [transaction has been created](/api-reference/endpoint/transactions/create)
-    - reward_transaction_status_changed : Indicating a transaction has been updated, typically meaning a status change on the transaction. This event currently delivers a custom body (`benji_transaction_id`, `status`, `merchant_transaction_id`, `external_partner_transaction_id`) rather than the standard envelope above.
+    - `transaction_authenticated` delivers `transaction_amount`, `reward_amount`, `redeem_amount`, `external_user_id`, and `partner_id`. `partner_id` is the partner UUID.
+    - reward_transaction_created : Indicating a transaction has been created.
+    - `reward_transaction_status_changed` delivers `benji_transaction_id`, `status`, `merchant_transaction_id`, and `external_partner_transaction_id`. `benji_transaction_id` is the `reward_transaction_uuid`.
     - reward_transaction_fraud_alert : Indicating a standalone reward transaction has been flagged for fraud. This event is not sent for transactions that belong to a cart; those are covered by `cart_fraud_alert`.
 </Expandable>
-<Tip>Typically after receiving a transaction entity webhook event, you will interact with the [get reward transaction](/api-reference/endpoint/transactions/get) endpoint using the entity_id from the webhook to receive additional transaction data.</Tip>
+<Tip>Typically after receiving a transaction entity webhook event, you will call [Get User Products](/api-reference/endpoint/users/products) for the member, passing the webhook `entity_id` in `reward_transaction_ids`, to see the claimed offer and its `redemption_code`. To see the updated points balance, call [Get User](/api-reference/endpoint/users/get) with `include=partner_status_tiers`. Send the partner API key in the `x-api-key` header. You can read members who are linked to your program. Fields for other programs are not returned.</Tip>
 
 #### Cart Events
 
@@ -101,7 +86,12 @@ The following events and their corresponding entity types are supported:
 
 #### Fraud alert payloads
 
-Fraud alerts are not a separate webhook entity type. They are events on the **transaction** (`entity_type` 3) and **cart** (`entity_type` 4) types. A subscription is delivered only when the assessment's `fraud_score` falls within that subscription's optional score range (`min_score` and `max_score`, inclusive, from 0 to 1; defaults are 0 and 1). See [Subscribe](/api-reference/webhooks/subscribe).
+Fraud alerts are not a separate webhook entity type. They are events on the **transaction** (`entity_type` 3) and **cart** (`entity_type` 4) types. A fraud alert is delivered to a subscription only when the assessment's `fraud_score` falls within that subscription's score range. Benji sets the range when it configures the subscription:
+
+- `min_score`: the minimum fraud score (inclusive) that triggers delivery. Between 0 and 1. Defaults to 0.
+- `max_score`: the maximum fraud score that triggers delivery. The maximum is exclusive. Between 0 and 1. Defaults to 1.
+
+A subscriber receives alerts where `min_score <= fraud_score < max_score`. If no range is set, that comparison uses the defaults.
 
 Delivered fraud (and cart) webhook bodies use `event_name`, `entity_type`, `entity_id`, and an `event_data` object:
 
@@ -119,7 +109,7 @@ Delivered fraud (and cart) webhook bodies use `event_name`, `entity_type`, `enti
 
 ```json
 {
-    "entity_id": "5924",
+    "entity_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
     "entity_type": 3,
     "event_name": "reward_transaction_fraud_alert",
     "event_data": {
@@ -129,5 +119,5 @@ Delivered fraud (and cart) webhook bodies use `event_name`, `entity_type`, `enti
 ```
 
 - **cart_fraud_alert**: `entity_id` is the cart UUID. `event_data.reward_transaction_ids` is the list of completed reward transaction UUIDs for that cart.
-- **reward_transaction_fraud_alert**: `entity_id` is the reward transaction identifier as a string. `event_data` includes `fraud_score` only.
+- **reward_transaction_fraud_alert**: `entity_id` is the `reward_transaction_uuid`. `event_data` includes `fraud_score` only.
 - **cart_redeemed**: uses the same envelope as `cart_fraud_alert`, with `event_data.reward_transaction_ids` and no `fraud_score`.

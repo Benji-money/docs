@@ -6,7 +6,7 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
 ---
 
 <Note>
-  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
@@ -14,16 +14,25 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
 </ParamField>
 
 <ParamField header="Authorization" type="string" required>
-  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
+  The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
 </ParamField>
 
 <ParamField body="token" type="string" required>
   The single-use `redemption_token` returned for the offer by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). This is the same token used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item). It lasts 600 seconds (10 minutes) and cannot be empty. It is not the `cart_redemption_token` returned by [Validate Cart](/api-reference/endpoint/users/validate-cart).
 </ParamField>
 
-<ParamField body="partnership_id" type="integer" required>
-  The identifier of the partnership the token was issued for. Must be an integer greater than or equal to 1.
+<ParamField body="partnership_id" type="string" required>
+  The UUID of the partnership the token was issued for, the partnership `partnership_uuid`. For example, `550e8400-e29b-41d4-a716-446655440000`.
 </ParamField>
+
+### Access rules
+
+- The redemption token must have been issued to the member the access token belongs to. Otherwise the request returns `401` (`redemption_token_user_mismatch`). That means the token belongs to a different member. It does not mean the member access token expired.
+- The partnership must belong to your partner. Otherwise the request returns `403`.
+- Both checks run **before** the token is used, so a refused request does not burn the token: its owner can still redeem it.
+- A partner API key without a member access token cannot redeem.
+- There is no client idempotency key. A reused `token` returns `404` (`resource_not_found_error`).
+- A successful `200` emits `reward_transaction_created`. Any other outcome emits `reward_transaction_status_changed`.
 
 ### Response
 
@@ -31,40 +40,32 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
   The reward transaction created by the redemption.
 
   <Expandable title="properties" defaultOpen="true">
-    <ResponseField name="id" type="integer">
-      Benji Platform reward transaction identifier
+    <ResponseField name="reward_transaction_uuid" type="string">
+      UUID of the reward transaction
     </ResponseField>
 
-    <ResponseField name="uuid_id" type="string">
-      UUID identifier of the reward transaction
+    <ResponseField name="partner_uuid" type="string">
+      The UUID of the partner whose points were redeemed
     </ResponseField>
 
-    <ResponseField name="partner_id" type="integer">
-      The ID of the partner whose points were redeemed in the Benji Platform
-    </ResponseField>
-
-    <ResponseField name="merchant_id" type="integer">
-      The ID of the merchant that provides the redeemed offer in the Benji Platform
-    </ResponseField>
-
-    <ResponseField name="user_id" type="integer">
-      The ID of the user who redeemed in the Benji Platform
+    <ResponseField name="merchant_uuid" type="string">
+      UUID of the merchant that provides the redeemed offer
     </ResponseField>
 
     <ResponseField name="user_uuid" type="string">
-      The UUID of the user who redeemed in the Benji Platform
+      The UUID of the member who redeemed
     </ResponseField>
 
-    <ResponseField name="campaign_id" type="integer">
-      The ID of the campaign that was redeemed
+    <ResponseField name="campaign_uuid" type="string">
+      UUID of the campaign that was redeemed
     </ResponseField>
 
-    <ResponseField name="campaign_flow_id" type="integer">
-      The ID of the campaign flow that was redeemed
+    <ResponseField name="campaign_flow_uuid" type="string">
+      UUID of the campaign flow that was redeemed
     </ResponseField>
 
-    <ResponseField name="partnership_id" type="integer">
-      The ID of the partnership associated with this transaction in the Benji Platform
+    <ResponseField name="partnership_uuid" type="string">
+      The UUID of the partnership associated with this transaction
     </ResponseField>
 
     <ResponseField name="transaction_amount" type="number">
@@ -110,12 +111,8 @@ api: "POST https://api-staging.withbenji.com/transactions/redeem"
       The identifier of the redemption on the loyalty partner's system
     </ResponseField>
 
-    <ResponseField name="trigger_id" type="integer">
-      The ID of the trigger associated with the redemption, if any
-    </ResponseField>
-
-    <ResponseField name="trigger_event_id" type="integer">
-      The ID of the trigger event associated with the redemption, if any
+    <ResponseField name="trigger_uuid" type="string">
+      UUID of the custom trigger associated with the redemption, if any. `trigger_type` stays an integer enum.
     </ResponseField>
 
     <ResponseField name="trigger_event_uuid_id" type="string">
@@ -143,11 +140,43 @@ curl --request POST \
   --url https://api-staging.withbenji.com/transactions/redeem \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
-  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Authorization: Bearer <member-access-token>' \
   --data '{
     "token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
-    "partnership_id": 42
+    "partnership_id": "550e8400-e29b-41d4-a716-446655440000"
   }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/transactions/redeem",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+        "Authorization": "Bearer <member-access-token>",
+    },
+    json={
+        "token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
+        "partnership_id": "550e8400-e29b-41d4-a716-446655440000",
+    },
+)
+```
+
+```javascript JavaScript
+const response = await fetch("https://api-staging.withbenji.com/transactions/redeem", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-api-key": "<your-partner-api-key>",
+    Authorization: "Bearer <member-access-token>",
+  },
+  body: JSON.stringify({
+    token: "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
+    partnership_id: "550e8400-e29b-41d4-a716-446655440000",
+  }),
+});
 ```
 
 </RequestExample>
@@ -159,23 +188,20 @@ curl --request POST \
     "code": "ok",
     "data": {
         "reward_transaction": {
-            "id": 5924,
-            "uuid_id": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
-            "partner_id": 61,
-            "merchant_id": 93,
-            "user_id": 155,
-            "user_uuid": "77a5ad82-c27a-47fd-b21d-2d19a3ff222d",
-            "campaign_id": 118,
-            "campaign_flow_id": 305,
-            "partnership_id": 42,
+            "reward_transaction_uuid": "6a1f3d0c-92b4-4c5e-8f0d-1b7e4a9c2d35",
+            "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
+            "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
+            "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+            "campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
+            "campaign_flow_uuid": "8e2b6c14-0a73-4d5f-9e21-b7c3a0d4f651",
+            "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
             "transaction_amount": 0.0,
             "reward_amount": 450,
             "original_reward_amount": 500,
             "transaction_type": 2,
             "transaction_status": 3,
             "external_partner_transaction_id": "TX-90311",
-            "trigger_id": null,
-            "trigger_event_id": null,
+            "trigger_uuid": null,
             "trigger_event_uuid_id": null,
             "coupon_id": null,
             "cart_id": null,
@@ -188,13 +214,20 @@ curl --request POST \
 ```json 400
 {
   "code": "external_transaction_error",
-  "message": "Failed to claim product sku-1 for user 155"
+  "message": "Failed to claim product a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71 for user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58"
 }
 ```
 
 ```json 401
 {
   "code": "unauthorized_error",
+  "message": "Unauthorized."
+}
+```
+
+```json 401
+{
+  "code": "redemption_token_user_mismatch",
   "message": "Unauthorized."
 }
 ```
@@ -223,8 +256,12 @@ curl --request POST \
 </ResponseExample>
 
 <Warning>
-  The redemption token lasts 600 seconds (10 minutes) and is consumed as soon as the request is accepted. It cannot be reused, even if the redemption later fails. If a request fails after the token was consumed, or if the token has expired, request eligibility again to get a new token.
+  There is no client idempotency key. The single-use token is the idempotency control: a reused `token` returns `404` (`resource_not_found_error`). After a failed or timed-out redeem, including `400` (`external_transaction_error`), do not send the call again and do not get a new token for the same offer. Check [Get User Products](/api-reference/endpoint/users/products) first to see whether the claim went through. Debit or fulfillment may already have finished, and a second token can charge the member twice.
 </Warning>
+
+<Note>
+  A `429` body is `{"message":"Too Many Requests"}` for the per-second limit and `{"message":"Limit Exceeded"}` for the Sandbox daily limit. The single-use token is not consumed. Back off and retry. The token still expires 10 minutes after eligibility issued it. If it has expired, call eligibility again for a new token. See [Rate limits](/api-reference/introduction#rate-limits).
+</Note>
 
 <Tip>
   To redeem several offers at once, add them to a cart with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), then [Validate Cart](/api-reference/endpoint/users/validate-cart) to get a `cart_redemption_token`, and pass that token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token).

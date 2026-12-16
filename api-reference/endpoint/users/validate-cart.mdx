@@ -6,7 +6,7 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 ---
 
 <Note>
-  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the user access token obtained after a successful [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. See [Exchange Token](/connect/exchange_token) and [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
+  This endpoint requires both your **partner API key** in the `x-api-key` header and a Bearer token in the `Authorization` header. The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). See [API Authentication](/api-reference/authentication). Partner API keys can be generated through the dashboard.
 </Note>
 
 <ParamField header="x-api-key" type="string" required>
@@ -14,54 +14,98 @@ api: "POST https://api-staging.withbenji.com/users/{user_id}/partners/{partner_i
 </ParamField>
 
 <ParamField header="Authorization" type="string" required>
-  A `Bearer` user access token obtained after the [Benji Connect SDK](/connect/methods#onsuccess) `onSuccess` callback. Required together with `x-api-key`. See [Exchange Token](/connect/exchange_token).
+  The Bearer token is the member access token from [Exchange Token](/connect/exchange_token). Required together with `x-api-key`.
 </ParamField>
 
 <ParamField header="X-Fingerprint-Visitor-Id" type="string">
-  The Fingerprint visitor ID of the device the cart owner is using. Send it together with `X-Fingerprint-Event-Id` to register the device against the cart owner. Blank values are ignored.
+  Optional. Both `X-Fingerprint-Visitor-Id` and `X-Fingerprint-Event-Id` are needed to register a device. Blank values are ignored. A missing or bad value never fails the request.
 </ParamField>
 
 <ParamField header="X-Fingerprint-Event-Id" type="string">
-  The Fingerprint event ID of the request that identified the device. Send it together with `X-Fingerprint-Visitor-Id`. Blank values are ignored.
+  Optional. Both `X-Fingerprint-Visitor-Id` and `X-Fingerprint-Event-Id` are needed to register a device. Blank values are ignored. A missing or bad value never fails the request.
 </ParamField>
 
-<ParamField path="user_id" type="integer" required>
-  The Benji Platform identifier of the user who owns the cart.
+<ParamField path="user_id" type="string" required>
+  The member's `user_uuid` from [Exchange Token](/connect/exchange_token). For example, `9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58`.
 </ParamField>
 
-<ParamField path="partner_id" type="integer" required>
-  The Benji Platform identifier of the partner the cart belongs to. A user has one active cart per partner.
+<ParamField path="partner_id" type="string" required>
+  The partner UUID. A member has one active cart per partner. Benji gives you this UUID during onboarding. If you have at least one partnership, you can also read it from `partnerships[].partner_uuid` on [List Partnerships](/api-reference/endpoint/partnerships/list).
 </ParamField>
 
 <ParamField body="coupon_code" type="string">
-  Optional coupon code to apply while refreshing cart eligibility. If you omit this field, Benji uses the coupon already stored on the cart.
+  Coupon code to apply while refreshing cart eligibility. Send `""` to clear the coupon stored on the cart. If you omit this field, Benji keeps the coupon already stored on the cart. There is no separate coupon endpoint.
 </ParamField>
 
 <ParamField body="campaign_flow_ids" type="array">
-  Optional list of campaign flow IDs the cart lines were priced against. When set, eligibility is restricted to these flows. Use this when more than one active flow could match the same offer.
+  Optional list of campaign flow UUIDs the cart lines were priced against. When set, eligibility is restricted to these flows. Use this when more than one active flow could match the same offer.
 </ParamField>
+
+### Access rules
+
+- `user_id` in the path must be the member the access token was issued for.
+- `partner_id` in the path must be your partner, and the member must be linked to your program. A blocked link does not count.
+
+A request that breaks one of these rules returns `403` (`forbidden_error`) and does not issue a `cart_redemption_token`. A bad API key or member access token returns `401`. An unknown member returns `404` (`resource_not_found_error`).
 
 ### Response
 
 <ResponseField name="cart" type="object" required>
-  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item).
+  The user's active cart after eligibility, prices, and item-level `redemption_token` values have been refreshed. The object has the same shape as the `cart` returned by [Get Cart](/api-reference/endpoint/users/get-cart): `user_uuid`, `partner_uuid`, and `items[].partnership_uuid`. Do not use `currency` to format `eligible_price_cents`. `eligible_price_cents` is the points price from eligibility `reward_amount`.
+
+  A `409` for an ineligible item includes `offer_id`. These codes use `This cart item is not eligible.` and `offer_id`: `incomplete_transaction_context`, `transaction_amount_condition_failed`, `item_price_condition_failed`, `product_condition_failed`, `status_tier_condition_failed`, `custom_attribute_condition_failed`, `transaction_session_incomplete`, `user_limit_exceeded`, `user_limit_minimum_not_met`, `insufficient_funds`, `session_expired`, `user_blocked`, `upsell_cart_condition`, `out_of_stock`, `quantity_exceeds_stock`, `quantity_exceeds_purchase_limit`.
+
+  `404` `cart_not_found_error` when there is no active cart. `500` `cart_validation_eligibility_service_error` when cart eligibility cannot be validated.
 </ResponseField>
 
 <ResponseField name="cart_redemption_token" type="string" required>
-  A single-use token that authorizes redemption of every item currently in the cart. It lasts 600 seconds (10 minutes), the same as the perk `redemption_token` returned by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Pass this token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). It is not the perk `redemption_token` used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem).
+  A single-use token that authorizes redemption of every item currently in the cart. It lasts 10 minutes in both Sandbox and Production, the same as the perk `redemption_token` returned by [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Pass this token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). It is not the perk `redemption_token` used by [Add Item to Cart](/api-reference/endpoint/users/add-cart-item) or [Redeem by Token](/api-reference/endpoint/transactions/redeem).
 </ResponseField>
 
 <RequestExample>
 
 ```bash cURL
 curl --request POST \
-  --url https://api-staging.withbenji.com/users/155/partners/61/cart/validate \
+  --url https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/validate \
   --header 'Content-Type: application/json' \
   --header 'x-api-key: <your-partner-api-key>' \
-  --header 'Authorization: Bearer <user-access-token>' \
+  --header 'Authorization: Bearer <member-access-token>' \
   --header 'X-Fingerprint-Visitor-Id: <fingerprint-visitor-id>' \
   --header 'X-Fingerprint-Event-Id: <fingerprint-event-id>' \
   --data '{}'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/validate",
+    headers={
+        "Content-Type": "application/json",
+        "x-api-key": "<your-partner-api-key>",
+        "Authorization": "Bearer <member-access-token>",
+        "X-Fingerprint-Visitor-Id": "<fingerprint-visitor-id>",
+        "X-Fingerprint-Event-Id": "<fingerprint-event-id>",
+    },
+    json={},
+)
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api-staging.withbenji.com/users/9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58/partners/c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90/cart/validate",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "<your-partner-api-key>",
+      Authorization: "Bearer <member-access-token>",
+      "X-Fingerprint-Visitor-Id": "<fingerprint-visitor-id>",
+      "X-Fingerprint-Event-Id": "<fingerprint-event-id>",
+    },
+    body: JSON.stringify({}),
+  },
+);
 ```
 
 </RequestExample>
@@ -74,8 +118,8 @@ curl --request POST \
     "data": {
         "cart": {
             "id": "b1c0f3a8-6c1e-4d52-9f7e-2a4d7b9e5c10",
-            "user_id": 155,
-            "partner_id": 61,
+            "user_uuid": "9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58",
+            "partner_uuid": "c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90",
             "status": 1,
             "coupon_code": null,
             "created_date": "2026-12-02T15:04:11.482913+00:00",
@@ -83,13 +127,13 @@ curl --request POST \
             "items": [
                 {
                     "id": "0e8d1f7b-3a55-4c0a-8d3b-5f0c6a1e9d42",
-                    "partnership_id": 42,
-                    "offer_id": "sku-1",
-                    "merchant_id": 93,
+                    "partnership_uuid": "550e8400-e29b-41d4-a716-446655440000",
+                    "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71",
+                    "merchant_uuid": "3c1e9a70-5b24-4f8d-a6c2-0d7e4b1f9a58",
                     "eligible_price_cents": 450,
                     "currency": "USD",
                     "redemption_token": "3f6c0a52-8d1e-4f0b-9a57-0b6f2f7a7c11",
-                    "eligibility_campaign_id": 118,
+                    "eligibility_campaign_uuid": "7a5d0e3f-8c42-4b1e-9d21-6f1c2b7e3d4a",
                     "coupon_id": null,
                     "eligibility_checked_at": "2026-12-02T15:04:11.590118+00:00",
                     "is_gift": 0,
@@ -105,18 +149,69 @@ curl --request POST \
 }
 ```
 
+```json 401
+{
+  "message": "Unauthorized"
+}
+```
+
+```json 403
+{
+  "code": "forbidden_error",
+  "message": "Access forbidden. Insufficient permissions."
+}
+```
+
 ```json 404
 {
-  "code": "cart_not_found_error",
-  "message": "cart user_id=155, partner_id=61 does not exist."
+  "code": "resource_not_found_error",
+  "message": "user 9b2e4c71-5a3f-4d8e-b6c0-1f7a2d9e3c58 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partner c3a91e27-8f4b-4d6a-b012-7e5d8c1a4f90 does not exist."
+}
+```
+
+```json 404
+{
+  "code": "resource_not_found_error",
+  "message": "partnership 550e8400-e29b-41d4-a716-446655440000 does not exist."
 }
 ```
 
 ```json 409
 {
   "code": "out_of_stock",
-  "message": "This cart item is out of stock.",
-  "offer_id": "sku-1"
+  "message": "This cart item is not eligible.",
+  "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"
+}
+```
+
+```json 409
+{
+  "code": "quantity_exceeds_stock",
+  "message": "This cart item is not eligible.",
+  "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"
+}
+```
+
+```json 409
+{
+  "code": "quantity_exceeds_purchase_limit",
+  "message": "This cart item is not eligible.",
+  "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"
+}
+```
+
+```json 409
+{
+  "code": "insufficient_funds",
+  "message": "This cart item is not eligible.",
+  "offer_id": "a4e8c1d2-6b30-4f7a-9c15-2d8e0b6f4a71"
 }
 ```
 
@@ -127,10 +222,37 @@ curl --request POST \
 }
 ```
 
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient name and email are required when is_gift is 1."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient name must not be blank."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient email must not be blank."
+}
+```
+
+```json 422
+{
+  "code": "cart_gift_validation_error",
+  "message": "Gift recipient email must be valid."
+}
+```
+
 ```json 500
 {
-  "code": "cart_validation_eligibility_service_error",
-  "message": "Failed to validate cart eligibility for partnership_id=42"
+  "code": "cart_validation_eligibility_service_error"
 }
 ```
 
@@ -141,5 +263,5 @@ curl --request POST \
 </Warning>
 
 <Tip>
-  Build the cart first with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), using the perk `redemption_token` from [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Then call this endpoint to issue a `cart_redemption_token`, and pass that token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). The cart token lasts 600 seconds (10 minutes).
+  Build the cart first with [Add Item to Cart](/api-reference/endpoint/users/add-cart-item), using the perk `redemption_token` from [Campaign Eligibility](/api-reference/endpoint/campaigns/eligibility). Then call this endpoint to issue a `cart_redemption_token`, and pass that token to [Redeem Cart by Token](/api-reference/endpoint/transactions/redeem-cart-by-token). The cart token lasts 10 minutes and is single use, in both Sandbox and Production.
 </Tip>

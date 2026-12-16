@@ -8,22 +8,22 @@ sidebarTitle: "Introduction"
 
 ## Overview
 
-The Benji Connect SDK is a JavaScript/TypeScript library that opens a **modal** to the Benji Connect experience. After your user completes the flow, you receive a short-lived token to [exchange](/connect/exchange_token) for API access, plus structured metadata about the user and any transaction context.
+The Benji Connect SDK is a JavaScript/TypeScript library. Connect, Transfer, and Redeem open a modal. [Login](/connect/login) (`mode: 5`) mounts a sign-in button instead. After the member finishes, you receive a short-lived token to [exchange](/connect/exchange_token) for a member access token, plus metadata about the member and any transaction.
 
-**Connect modes** (what the user is doing in the UI—link account, transfer points, redeem points) are determined by the [connect token](/connect/create_token) you create on your server (`mode` and optional `custom_attributes`). See [Connect modes](/connect/modes) for values and usage. That is separate from your **partnership type** in Pilot (e.g. [Direct vs Marketplace](/pilot/concepts)), which describes how the partnership is sourced.
+Modes (link, transfer, redeem, or Login) come from the [Create Token](/connect/create_token) request (`mode` and optional `custom_attributes`). See [modes](/connect/modes).
 
 <Tip>
-  The connect token encodes mode, partnership, and user hints. You create it with your **partner API key** ([Pilot Developer](/pilot/developer)) via the [Create Token](/connect/create_token) API.
+  The connect token encodes mode, partnership, and user hints. You create it with your partner API key ([Pilot Developer](/pilot/developer)) via [Create Token](/connect/create_token).
 </Tip>
 
 ### Benji Connect flow
 
-1. [Create a connect token](/connect/create_token) on your server (`partnership_id`, `mode`, optional `user_external_id`, optional `custom_attributes`, etc.).
-2. [Initialize the Benji Connect SDK](/connect/initialization) with that token, your [environment](/connect/initialization) (`development` | `sandbox` | `production`), and optional callbacks (`onSuccess`, `onError`, `onExit`, `onEvent`).
-3. Call **`open()`** when the user starts Connect (e.g. button click). The **Benji Connect SDK** presents the Connect flow in that modal; the Connect URL includes your token as **`connect_token`** (same idea as [**Benji Hosted Connect**](/connect/hosted/introduction) query parameters).
-4. [Handle callbacks](/connect/methods): completion and errors are described in the Methods & Events page (`onSuccess` receives the exchange token after **`FLOW_SUCCESS`**).
-5. [(Optional) Exchange the token](/connect/exchange_token) from **`onSuccess`** for long-lived `access_token` / `refresh_token` pairs for user-scoped Benji APIs.
+1. [Create Token](/connect/create_token) on your server (`partnership_id`, `mode`, optional `user_external_id`, optional `custom_attributes`).
+2. [Initialize the SDK](/connect/initialization) with that token, your environment (`sandbox` or `production`), and callbacks (`onSuccess`, `onError`, `onExit`, `onEvent`).
+3. Call `open()` when the member starts Connect, for example from a button click. Login (`mode: 5`) is different: call `open()` when the page loads so it can mount the sign-in button. See [Login](/connect/login).
+4. [Handle callbacks](/connect/methods). For Connect (`1`), Transfer (`3`), and Redeem (`4`), the first argument to `onSuccess` is the member access token. For Login (`mode: 5`), that argument is a short-lived exchange token.
+5. For Login only, [exchange that token](/connect/exchange_token) before you call member endpoints. Connect, Transfer, and Redeem already exchange internally, so do not call Exchange Token for those modes. Lifetimes are in [Token lifetimes](/connect/overview#token-lifetimes). There is no refresh endpoint. When the member access token expires, or a member endpoint returns `401`, send the member through Connect again.
 
 <Warning>
-  Treat access and refresh tokens as secrets. Store them securely and rotate using the refresh flow when access tokens expire.
+  Treat the member access token as a secret. Store it on your server only.
 </Warning>
